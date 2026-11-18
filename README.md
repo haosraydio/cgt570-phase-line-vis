@@ -6,3 +6,9 @@ From the repository root, run `npm --prefix web ci` then `npm --prefix web run d
 
 To regenerate data on Windows, run `py -3.12 -m venv .venv`, then `.venv/Scripts/python -m pip install -r requirements.txt`. See [dataset instructions](DATA.md) for per-source commands.
 
+
+## Suggested first comparison
+
+Open IDSSE and keep the two Bayern shots selected. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.
+
+The [report and illustrated cases](docs/REPORT.md), [walkthrough](docs/WALKTHROUGH.md), [method decisions](docs/DECISIONS.md) and [acceptance checks](docs/ACCEPTANCE.md) accompany the implementation. Data and code have separate licenses. Full-match browsing is future work.

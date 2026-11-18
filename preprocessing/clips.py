@@ -1,9 +1,10 @@
 """Build short, direction-normalized clips from kloppy tracking records."""
+
 import json
 from bisect import bisect_left
-from pathlib import Path
+from itertools import combinations, pairwise
 from statistics import median
-from itertools import combinations
+
 from download import OUT
 
 SAMPLES = 51
@@ -12,7 +13,10 @@ SAMPLES = 51
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    temp.write_text(
+        json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+        encoding="utf-8",
+    )
     temp.replace(path)
 
 
@@ -23,7 +27,7 @@ def lock_lines(means, count):
     cost = float("inf")
     for cuts in combinations(range(1, len(order)), count - 1):
         bounds = (0, *cuts, len(order))
-        groups = [order[a:b] for a, b in zip(bounds, bounds[1:])]
+        groups = [order[a:b] for a, b in pairwise(bounds)]
         if len(order) >= 2 * count and min(map(len, groups)) < 2:
             continue
         error = 0
@@ -37,11 +41,32 @@ def lock_lines(means, count):
     return best
 
 
-def build(records, *, clip_id, source, match, team_id, label, start, end, clock, hz,
-          length, width, sign, events=(), phases=(), detected=None, keepers=()):
+def build(
+    records,
+    *,
+    clip_id,
+    source,
+    match,
+    team_id,
+    label,
+    start,
+    end,
+    clock,
+    hz,
+    length,
+    width,
+    sign,
+    events=(),
+    phases=(),
+    detected=None,
+    keepers=(),
+):
     by_id = {f.frame_id: f for f in records if start <= f.frame_id <= end}
     ids = sorted(by_id)
-    if len(ids) < 2 or max(ids[0] - start, end - ids[-1], max(b-a for a,b in zip(ids,ids[1:]))) > hz:
+    if (
+        len(ids) < 2
+        or max(ids[0] - start, end - ids[-1], max(b - a for a, b in pairwise(ids))) > hz
+    ):
         raise ValueError(f"Incomplete tracking in {clip_id}")
     duration = (end - start) / hz
     if not 10 <= duration <= 30:
@@ -50,45 +75,97 @@ def build(records, *, clip_id, source, match, team_id, label, start, end, clock,
     for j in range(SAMPLES):
         target = start + j * (end - start) / (SAMPLES - 1)
         k = bisect_left(ids, target)
-        chosen.append(by_id[min(ids[max(0,k-1):k+1] or ids[-1:], key=lambda n: abs(n-target))])
-    players = sorted({p for f in chosen for p in f.players_data if f.players_data[p].coordinates},
-                     key=lambda p: (str(p.team.team_id) != str(team_id), p.jersey_no or 0, str(p.player_id)))
-    focal = [i for i,p in enumerate(players) if str(p.team.team_id) == str(team_id)]
+        chosen.append(
+            by_id[
+                min(
+                    ids[max(0, k - 1) : k + 1] or ids[-1:],
+                    key=lambda n: abs(n - target),
+                )
+            ]
+        )
+    players = sorted(
+        {p for f in chosen for p in f.players_data if f.players_data[p].coordinates},
+        key=lambda p: (
+            str(p.team.team_id) != str(team_id),
+            p.jersey_no or 0,
+            str(p.player_id),
+        ),
+    )
+    focal = [i for i, p in enumerate(players) if str(p.team.team_id) == str(team_id)]
     if not focal:
         raise ValueError(f"No players for team {team_id}")
 
     def xy(point):
         if point is None:
             return None
-        return [round((point.x - .5) * length * sign, 1), round((point.y - .5) * width * sign, 1)]
+        return [
+            round((point.x - 0.5) * length * sign, 1),
+            round(
+                (point.y - 0.5) * width * sign * (1 if source == "Metrica" else -1), 1
+            ),
+        ]
 
     frames = []
     for f in chosen:
-        positions = [xy(f.players_data[p].coordinates) if p in f.players_data else None for p in players]
-        frame = {"id":f.frame_id, "p":positions, "b":xy(f.ball_coordinates)}
+        positions = [
+            xy(f.players_data[p].coordinates) if p in f.players_data else None
+            for p in players
+        ]
+        frame = {"id": f.frame_id, "p": positions, "b": xy(f.ball_coordinates)}
         if detected is not None:
-            frame["det"] = [detected.get(f.frame_id, {}).get(str(p.player_id)) for p in players]
+            frame["det"] = [
+                detected.get(f.frame_id, {}).get(str(p.player_id)) for p in players
+            ]
         frames.append(frame)
-    means = {i: median(points) for i in focal if
-             (points := [f["p"][i][0] for f in frames if f["p"][i]])}
+    means = {
+        i: median(points)
+        for i in focal
+        if (points := [f["p"][i][0] for f in frames if f["p"][i]])
+    }
     goalies = [i for i in means if str(players[i].player_id) in keepers]
-    for i in goalies or [min(means,key=means.get)]:
+    for i in goalies or [min(means, key=means.get)]:
         del means[i]
-    roster = [{"id":str(p.player_id),"no":p.jersey_no,"name":p.full_name or "",
-               "team":p.team.name or str(p.team.team_id),"own":i in focal} for i,p in enumerate(players)]
+    roster = [
+        {
+            "id": str(p.player_id),
+            "no": p.jersey_no,
+            "name": p.full_name or "",
+            "team": p.team.name or str(p.team.team_id),
+            "own": i in focal,
+        }
+        for i, p in enumerate(players)
+    ]
     if source == "Metrica":
         for p in roster:
             p["name"] = ""
-    summary = dict(id=clip_id,source=source,match=match,team=roster[focal[0]]["team"],
-                   label=label,half=chosen[0].period.id,start=round(clock,2),duration=round(duration,2))
-    clip = dict(**summary,hz=hz,startFrame=start,endFrame=end,sign=sign,size=[length,width],players=roster,
-                lines={k:lock_lines(means,k) for k in (3,4)},frames=frames,events=list(events),phases=list(phases))
-    write_json(OUT / (clip_id + ".json"),clip)
+    summary = {
+        "id": clip_id,
+        "source": source,
+        "match": match,
+        "team": roster[focal[0]]["team"],
+        "label": label,
+        "half": chosen[0].period.id,
+        "start": round(clock, 2),
+        "duration": round(duration, 2),
+    }
+    clip = dict(
+        **summary,
+        hz=hz,
+        startFrame=start,
+        endFrame=end,
+        sign=sign,
+        size=[length, width],
+        players=roster,
+        lines={k: lock_lines(means, k) for k in (3, 4)},
+        frames=frames,
+        events=list(events),
+        phases=list(phases),
+    )
+    write_json(OUT / (clip_id + ".json"), clip)
     return summary
 
 
 def catalog(source, rows):
     index = OUT / "index.json"
     old = json.loads(index.read_text(encoding="utf-8")) if index.exists() else []
-    write_json(index,[c for c in old if c["source"] != source] + rows)
-
+    write_json(index, [c for c in old if c["source"] != source] + rows)

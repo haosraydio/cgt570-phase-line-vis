@@ -1,43 +1,353 @@
-import React,{useEffect,useState} from 'react'
-import {createRoot} from 'react-dom/client'
-import '@fontsource/ibm-plex-sans/latin-400.css'
-import '@fontsource/ibm-plex-sans/latin-600.css'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import {catalog,readClip,clock,colors,lineNames} from './data'
-import Pitch from './Pitch'
-import Metrics from './Metrics'
-import {Timeline,StateReadout} from './Timeline'
-import './style.css'
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import { catalog, readClip, clock, colors, lineNames } from "./data";
+import Pitch from "./Pitch";
+import Metrics from "./Metrics";
+import { Timeline, StateReadout } from "./Timeline";
+import Controls from "./Controls";
+import PlayerCard from "./PlayerCard";
+import "./style.css";
 
+const disclosures = {
+  IDSSE: "Official optical tracking · 25 Hz · DFL / CC BY 4.0",
+  SkillCorner: "Broadcast extrapolation · 10 Hz · hollow = is_detected false",
+  Metrica: "Anonymous tracking · Metrica Sports",
+};
 function useClip(id) {
-  const [state,set]=useState({})
-  useEffect(()=>{
-    const controller=new AbortController()
-    readClip(id,controller.signal).then(clip=>set({id,clip})).catch(e=>{
-      if(!controller.signal.aborted) set({id,error:e.message})
-    })
-    return ()=>controller.abort()
-  },[id])
-  return state.id===id?state:{}
+  const [state, set] = useState({});
+  useEffect(() => {
+    const controller = new AbortController();
+    readClip(id, controller.signal)
+      .then((clip) => {
+        if (!controller.signal.aborted) set({ id, clip });
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) set({ id, error: e.message });
+      });
+    return () => controller.abort();
+  }, [id]);
+  return state.id === id ? state : {};
 }
-
-function App(){
-  const [ids,setIds]=useState(catalog.slice(0,2).map(c=>c.id)), [dual,setDual]=useState(true)
-  const [cursor,setCursor]=useState(1), [options,setOptions]=useState({interval:7,count:3,decay:1.5,players:true,ball:true,opponent:'Fade'})
-  const [activeLine,setActiveLine]=useState(null)
-  const states=[useClip(ids[0]),useClip(ids[1])]
-  const visible=dual?2:1, rows=catalog.filter(c=>c.source===catalog.find(c=>c.id===ids[0]).source)
-  function patch(key,value){setOptions(old=>({...old,[key]:value}))}
-  return <main>
-    <header><div className="brand"><span className="mark" aria-hidden="true">≋</span> Phase Line</div>
-    <div className="layout" aria-label="Pitch layout">{[1,2].map(n=><button key={n} aria-pressed={n===visible} onClick={()=>setDual(n===2)}>{n} {n===1?'pitch':'pitches'}</button>)}</div></header>
-    <section className="title"><h1>Phase comparison</h1><label>Source <select value={rows[0].source} onChange={e=>setIds(catalog.filter(c=>c.source===e.target.value).slice(0,2).map(c=>c.id))}>{[...new Set(catalog.map(c=>c.source))].map(s=><option key={s}>{s}</option>)}</select></label></section>
-    <div className={'selectors grid '+(!dual?'single':'')}>{ids.slice(0,visible).map((id,i)=><label key={i}><b>{i?'B':'A'}</b> Clip <select aria-label={'Clip '+(i?'B':'A')} value={id} onChange={e=>setIds(ids.map((v,j)=>j===i?e.target.value:v))}>{rows.map(c=><option value={c.id} key={c.id}>{c.match} · H{c.half} {clock(c.start)} · {c.label}</option>)}</select></label>)}</div>
-    <Timeline clips={states.slice(0,visible).map(s=>s.clip)} {...{cursor,setCursor}}/>
-    <div className="legend">{lineNames(options.count).map((s,i)=><button key={s} aria-pressed={activeLine===i} onClick={()=>setActiveLine(activeLine===i?null:i)}><i style={{background:colors(options.count)[i]}}/>{s}</button>)}</div>
-    <div className={'grid '+(!dual?'single':'')}>{states.slice(0,visible).map(({clip,error},i)=><article key={i}>{clip?<><div className="sectionhead"><div><small>{i?'B':'A'} / {clip.match}</small><h2>{clip.team} · {clip.label}</h2></div><output>H{clip.half} {clock(clip.start+cursor*clip.duration)}</output></div><StateReadout {...{clip,cursor}}/><div className="direction">↑ Attack</div><Pitch {...{clip,cursor,options,activeLine}}/><Metrics {...{clip,cursor,options,activeLine,setCursor}}/><footer>{clip.source==='Metrica'?'Metrica Sports · anonymous tracking':clip.source==='SkillCorner'?'SkillCorner · broadcast extrapolation · hollow = is_detected false':'IDSSE · official optical tracking · DFL · CC BY 4.0'} <span>{clip.duration.toFixed(1)} s</span></footer></>:<p>{error||'Loading clip…'}</p>}</article>)}</div>
-    <section className="controls"><strong>Exposure</strong><label>Spacing <input type="range" aria-label="Exposure spacing" min="1" max="16" value={options.interval} onChange={e=>patch('interval',+e.target.value)}/></label></section>
-  </main>
+function trim(clip, [lo, hi]) {
+  if (!clip || (lo === 0 && hi === 50)) return clip;
+  const frames = clip.frames.slice(lo, hi + 1),
+    startFrame = frames[0].id,
+    endFrame = frames.at(-1).id;
+  return {
+    ...clip,
+    frames,
+    startFrame,
+    endFrame,
+    start: clip.start + (startFrame - clip.startFrame) / clip.hz,
+    duration: (endFrame - startFrame) / clip.hz,
+    events: clip.events.filter((e) => e.f >= startFrame && e.f <= endFrame),
+    phases: clip.phases
+      .filter((p) => p.b >= startFrame && p.a <= endFrame)
+      .map((p) => ({
+        ...p,
+        a: Math.max(startFrame, p.a),
+        b: Math.min(endFrame, p.b),
+      })),
+  };
 }
-createRoot(document.getElementById('root')).render(<App/>)
-
+function Selector({ side, id, rows, select }) {
+  const row = rows.find((c) => c.id === id);
+  return (
+    <div className="selector">
+      <b>{side}</b>
+      <div>
+        <label>
+          Match{" "}
+          <select
+            aria-label={"Match " + side}
+            value={row.match}
+            onChange={(e) =>
+              select(rows.find((c) => c.match === e.target.value).id)
+            }
+          >
+            {[...new Set(rows.map((c) => c.match))].map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Clip{" "}
+          <select
+            aria-label={"Clip " + side}
+            value={id}
+            onChange={(e) => select(e.target.value)}
+          >
+            {rows
+              .filter((c) => c.match === row.match)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  H{c.half} {clock(c.start)} · {c.label} · {c.team}
+                </option>
+              ))}
+          </select>
+        </label>
+      </div>
+    </div>
+  );
+}
+function App() {
+  const [source, setSource] = useState(
+    catalog.some((c) => c.source === "IDSSE") ? "IDSSE" : catalog[0].source,
+  );
+  const rows = catalog.filter((c) => c.source === source);
+  const [ids, setIds] = useState(() => rows.slice(0, 2).map((c) => c.id));
+  const [dual, setDual] = useState(true),
+    [cursor, setCursor] = useState(1),
+    [playing, setPlaying] = useState(false);
+  const [activeLine, setLine] = useState(null),
+    [selection, setSelection] = useState(null);
+  const [bounds, setBounds] = useState([
+    [0, 50],
+    [0, 50],
+  ]);
+  const [options, setOptions] = useState({
+    interval: 6,
+    count: 3,
+    decay: 1.5,
+    history: 9,
+    players: true,
+    ball: true,
+    opponent: "Fade",
+    phases: true,
+    pressure: false,
+  });
+  const states = [useClip(ids[0]), useClip(ids[1])];
+  const first = states[0].clip,
+    second = states[1].clip;
+  const clips = useMemo(
+    () => [trim(first, bounds[0]), trim(second, bounds[1])],
+    [first, second, bounds],
+  );
+  const visible = dual ? 2 : 1,
+    maxDuration = Math.max(
+      ...clips.slice(0, visible).map((c) => c?.duration || 1),
+    );
+  useEffect(() => {
+    if (!playing) return;
+    let raf,
+      last = performance.now(),
+      progress = cursor;
+    function advance(t) {
+      progress = Math.min(1, progress + (t - last) / (maxDuration * 1000));
+      last = t;
+      setCursor(progress);
+      if (progress < 1) raf = requestAnimationFrame(advance);
+      else setPlaying(false);
+    }
+    raf = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, maxDuration]);
+  function seek(t) {
+    setPlaying(false);
+    setCursor(t);
+  }
+  function reset() {
+    setPlaying(false);
+    setSelection(null);
+    setCursor(1);
+  }
+  function selectSource(value) {
+    reset();
+    setSource(value);
+    setBounds([
+      [0, 50],
+      [0, 50],
+    ]);
+    setIds(
+      catalog
+        .filter((c) => c.source === value)
+        .slice(0, 2)
+        .map((c) => c.id),
+    );
+  }
+  function setSlot(i, id) {
+    reset();
+    setIds(ids.map((v, j) => (j === i ? id : v)));
+    setBounds(bounds.map((v, j) => (j === i ? [0, 50] : v)));
+  }
+  function patch(key, value) {
+    setOptions((old) => ({ ...old, [key]: value }));
+    if (key === "count") setLine(null);
+  }
+  function setBoundary(i, j, index) {
+    const raw = states[i].clip,
+      next = bounds[i].slice();
+    next[j] = index;
+    if (
+      next[1] <= next[0] ||
+      (raw.frames[next[1]].id - raw.frames[next[0]].id) / raw.hz < 10
+    )
+      return;
+    reset();
+    setBounds(bounds.map((b, k) => (k === i ? next : b)));
+  }
+  return (
+    <main>
+      <header>
+        <div className="brand">
+          <span className="mark" aria-hidden="true">
+            ≋
+          </span>{" "}
+          Phase Line
+        </div>
+        <div className="layout" aria-label="Pitch layout">
+          {[1, 2].map((n) => (
+            <button
+              key={n}
+              aria-pressed={n === visible}
+              onClick={() => {
+                setDual(n === 2);
+                setSelection(null);
+              }}
+            >
+              {n} {n === 1 ? "pitch" : "pitches"}
+            </button>
+          ))}
+        </div>
+      </header>
+      <section className="title">
+        <h1>Phase comparison</h1>
+        <label>
+          Source{" "}
+          <select value={source} onChange={(e) => selectSource(e.target.value)}>
+            {[...new Set(catalog.map((c) => c.source))].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+      </section>
+      <div className={"selectors grid " + (!dual ? "single" : "")}>
+        {ids.slice(0, visible).map((id, i) => (
+          <Selector
+            key={i}
+            side={i ? "B" : "A"}
+            {...{ rows, id }}
+            select={(id) => setSlot(i, id)}
+          />
+        ))}
+      </div>
+      <Timeline
+        clips={clips.slice(0, visible)}
+        cursor={cursor}
+        setCursor={seek}
+        phases={options.phases}
+        playing={playing}
+        play={() => {
+          if (cursor >= 1) setCursor(0);
+          setPlaying(!playing);
+        }}
+      />
+      <div className="legend">
+        {lineNames(options.count).map((s, i) => (
+          <button
+            key={s}
+            aria-pressed={activeLine === i}
+            onClick={() => setLine(activeLine === i ? null : i)}
+          >
+            <i style={{ background: colors(options.count)[i] }} />
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className={"grid " + (!dual ? "single" : "")}>
+        {clips.slice(0, visible).map((clip, i) => (
+          <article key={i}>
+            {clip ? (
+              <>
+                <div className="sectionhead">
+                  <div>
+                    <small>
+                      {i ? "B" : "A"} / {clip.label}
+                    </small>
+                    <h2>{clip.team}</h2>
+                  </div>
+                  <output>
+                    H{clip.half} {clock(clip.start + cursor * clip.duration)}
+                  </output>
+                </div>
+                <StateReadout {...{ clip, cursor }} />
+                <div className="direction">↑ Attack</div>
+                <Pitch
+                  {...{ clip, cursor, options, activeLine }}
+                  onLine={setLine}
+                  onPlayer={(index) => {
+                    setPlaying(false);
+                    setSelection([i, index]);
+                  }}
+                />
+                <Metrics
+                  {...{ clip, cursor, options, activeLine }}
+                  setCursor={seek}
+                />
+                <footer>
+                  {disclosures[clip.source]}{" "}
+                  <span>{clip.duration.toFixed(1)} s</span>
+                </footer>
+                <label className="playerselect">
+                  Player{" "}
+                  <select
+                    aria-label={"Inspect player " + (i ? "B" : "A")}
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value !== "") {
+                        setPlaying(false);
+                        setSelection([i, Number(e.target.value)]);
+                      }
+                    }}
+                  >
+                    <option value="">Inspect player…</option>
+                    {clip.players.map((p, j) => (
+                      <option key={p.id} value={j}>
+                        {p.team} · #{p.no} {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <details>
+                  <summary>Clip boundaries</summary>
+                  {["Start", "End"].map((s, j) => (
+                    <label key={s}>
+                      {s}{" "}
+                      <input
+                        aria-label={(i ? "B" : "A") + " " + s}
+                        type="range"
+                        min="0"
+                        max="50"
+                        value={bounds[i][j]}
+                        onChange={(e) => setBoundary(i, j, +e.target.value)}
+                      />
+                      <output>
+                        {clock(clip.start + (j ? clip.duration : 0))}
+                      </output>
+                    </label>
+                  ))}
+                </details>
+              </>
+            ) : (
+              <p>{states[i].error || "Loading clip…"}</p>
+            )}
+          </article>
+        ))}
+      </div>
+      <Controls {...{ options, patch }} />
+      {selection && clips[selection[0]] && (
+        <PlayerCard
+          clip={clips[selection[0]]}
+          playerIndex={selection[1]}
+          cursor={cursor}
+          count={options.count}
+          onClose={() => setSelection(null)}
+        />
+      )}
+    </main>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

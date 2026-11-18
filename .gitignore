@@ -12,3 +12,4 @@ dist/
 .local/
 *.log
 
+.ruff_cache/
