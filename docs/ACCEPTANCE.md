@@ -15,3 +15,5 @@ The production walkthrough ran in Edge at 1280 × 1050 and checked for horizonta
 Run `python preprocessing/validate.py` with the project environment active. It checks every catalog record, ten outfield members per grouping, both shot endpoints, ordered samples, event bounds, detection arrays and monotone cumulative measures including heatmap cells. The shipped catalog has ten clips and 93 player-match cards.
 
 Independent reviewer feedback and course submission requirements are pending. The repository uses a review branch. GitHub returned HTTP 403 for server-enforced branch protection under the current private-repository plan.
+
+After pushing the feature branch, a fresh single-branch clone from GitHub passed npm ci, the Vite production build and the validator. Its production page opened all three sources and loaded player cards without a data/raw/ directory. Pull request #1 contains the milestone commits for review.

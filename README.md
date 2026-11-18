@@ -12,3 +12,5 @@ To regenerate data on Windows, run `py -3.12 -m venv .venv`, then `.venv/Scripts
 Open IDSSE and keep the two Bayern shots selected. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.
 
 The [report and illustrated cases](docs/REPORT.md), [walkthrough](docs/WALKTHROUGH.md), [method decisions](docs/DECISIONS.md) and [acceptance checks](docs/ACCEPTANCE.md) accompany the implementation. Data and code have separate licenses. Full-match browsing is future work.
+
+While [the implementation PR](https://github.com/haosraydio/cgt570-phase-line-vis/pull/1) is under review, clone the runnable branch with `git clone -b feat/phase-comparison https://github.com/haosraydio/cgt570-phase-line-vis.git`.
