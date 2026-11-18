@@ -1,0 +1,14 @@
+data/raw/
+data/processed/pff*/
+data/processed/*pff*
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.env*
+!.env.example
+.codex/
+.local/
+*.log
+
