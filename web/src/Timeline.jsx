@@ -1,4 +1,5 @@
 import React from 'react'
+import {scrub} from './Metrics'
 import {scaleLinear} from 'd3-scale'
 
 export function phaseAt(clip,cursor){
@@ -14,9 +15,7 @@ export function Timeline({clips,cursor,setCursor}){
       if(!c) return null
       const scale=scaleLinear().domain([c.startFrame,c.endFrame]).range([0,100]).clamp(true)
       const phases=c.phases.length?c.phases:[{a:c.startFrame,b:c.endFrame,name:c.label,team:null}]
-      return <div className="trackrow" key={i}><b>{i?'B':'A'}</b><div className="track" onPointerDown={e=>{
-        const rect=e.currentTarget.getBoundingClientRect(); setCursor(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)))
-      }}>
+      return <div className="trackrow" key={i}><b>{i?'B':'A'}</b><div className="track" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e,setCursor)}} onPointerMove={e=>{if(e.buttons===1)scrub(e,setCursor)}}>
         {phases.map(p=><div className="band" key={p.a} style={{left:scale(p.a)+'%',width:(scale(p.b)-scale(p.a))+'%',background:shades[p.name]||'#e3e6de',borderBottomColor:p.team===c.team?'#477855':'#9c7857'}} title={p.name+' · '+(p.team||'Manual window')}>{p.name}</div>)}
         {c.events.map((e,j)=><i className="tick" key={j} title={e.type+' · '+e.team} style={{left:scale(e.f)+'%',height:/SHOT/i.test(e.type)?'100%':'30%'}}/>)}
         <i className="hair" style={{left:cursor*100+'%'}}/></div></div>

@@ -1,0 +1,41 @@
+import React from 'react'
+import {scaleLinear} from 'd3-scale'
+import {colors} from './data'
+
+export function geometry(frame,clip,count){
+  const groups=clip.lines[count].map(indices=>indices.map(i=>frame.p[i]).filter(Boolean))
+  const heights=groups.map(g=>g.reduce((sum,p)=>sum+p[0],0)/g.length+clip.size[0]/2)
+  const widths=groups.map(g=>Math.max(...g.map(p=>p[1]))-Math.min(...g.map(p=>p[1])))
+  const all=groups.flat(), centroid=[0,1].map(axis=>all.reduce((s,p)=>s+p[axis],0)/all.length)
+  const radius=Math.sqrt(all.reduce((s,p)=>s+(p[0]-centroid[0])**2+(p[1]-centroid[1])**2,0)/all.length)
+  return [heights,widths,[radius],heights.slice(1).map((h,i)=>h-heights[i])]
+}
+const measures=[
+  ['Line height','Mean distance from own goal line',110],
+  ['Line width','Lateral span of the selected line',72],
+  ['Compactness','RMS distance of outfield players from their centroid',55],
+  ['Line spacing','Longitudinal gap between adjacent line centers',65]
+]
+export function scrub(e,update){
+  const rect=e.currentTarget.getBoundingClientRect()
+  update(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)))
+}
+export default function Metrics({clip,options,activeLine,cursor,setCursor}){
+  const values=React.useMemo(()=>clip.frames.map(f=>geometry(f,clip,options.count)),[clip,options.count])
+  const row=Math.round(cursor*(values.length-1)), paint=colors(options.count)
+  const x=scaleLinear().domain([0,values.length-1]).range([0,200])
+  return <div className="charts">{measures.map(([name,meaning,max],m)=>{
+    const focus=Math.min(activeLine??0,values[row][m].length-1)
+    const y=scaleLinear().domain([0,max]).range([33,2]).clamp(true)
+    return <div className="chart" key={name} title={meaning}>
+      <div><span>{name}</span><output>{values[row][m][focus].toFixed(1)} m</output></div>
+      <svg viewBox="0 0 200 35" preserveAspectRatio="none" role="img" aria-label={name+' over normalized time'}
+        onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e,setCursor)}} onPointerMove={e=>{if(e.buttons===1)scrub(e,setCursor)}}>
+        {[0,.5,1].map(frac=><line key={frac} x1="0" x2="200" y1={y(frac*max)} y2={y(frac*max)} stroke="#e6e3da" strokeWidth=".6"/>)}
+        {values[0][m].map((_,k)=><polyline key={k} points={values.map((v,i)=>x(i)+','+y(v[m][k])).join(' ')}
+          fill="none" stroke={m===2?'#46554b':paint[k]} opacity={activeLine==null||k===focus?1:.22} strokeWidth={k===focus?1.7:1.1}/>)}
+        <line x1={cursor*200} x2={cursor*200} y1="0" y2="35" stroke="#464840" strokeDasharray="2 2"/>
+      </svg></div>
+  })}</div>
+}
+
