@@ -1,197 +1,228 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { colors } from "./data";
 import { segmentDistance } from "./hit";
+import {
+  WIDTH,
+  HEIGHT,
+  field,
+  grass,
+  surface,
+  dot,
+  indexClip,
+  interpolate,
+} from "./field";
+import { overlays } from "./overlays";
 
-// The same isotropic metric projection drives field markings, data and hit testing.
-export function project([x, y]) {
-  return [38 - y, 57 - x];
+function linePoints(group, positions) {
+  return group
+    .map((i) => positions[i])
+    .filter(Boolean)
+    .sort((a, b) => a[0] - b[0]);
 }
+function lines(g, groups, positions, paint, active, opacity, width) {
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  g.lineWidth = width;
+  groups.forEach((group, k) => {
+    const points = linePoints(group, positions);
+    if (points.length < 2) return;
+    g.globalAlpha = opacity * (active != null && active !== k ? 0.18 : 1);
+    g.beginPath();
+    g.strokeStyle = paint[k];
+    g.moveTo(...points[0]);
+    for (let j = 1; j < points.length; j++) g.lineTo(...points[j]);
+    g.stroke();
+  });
+  g.globalAlpha = 1;
+}
+
 export default function Pitch({
   clip,
-  cursor,
+  clock,
   options,
   onPlayer,
   onLine,
   activeLine,
+  selected,
 }) {
-  const canvas = useRef(null);
-  const index = Math.round(cursor * (clip.frames.length - 1));
+  const node = useRef(null),
+    live = useRef([]);
+  const data = useMemo(() => indexClip(clip), [clip]);
   useEffect(() => {
-    const node = canvas.current;
-    function draw() {
-      const width = Math.round(node.clientWidth * devicePixelRatio);
-      if (!width) return;
-      node.width = width;
-      node.height = Math.round((width * 114) / 76);
-      const g = node.getContext("2d");
-      g.setTransform(width / 76, 0, 0, width / 76, 0, 0);
-      const [length, w] = clip.size;
-      const x = 38 - w / 2,
-        y = 57 - length / 2;
-      g.fillStyle = "#f3f5ee";
-      g.fillRect(x, y, w, length);
-      g.strokeStyle = "#b5bfae";
-      g.lineWidth = 0.19;
-      g.strokeRect(x, y, w, length);
-      function stroke(points) {
-        if (!points.length) return;
-        g.beginPath();
-        points.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b)));
-        g.stroke();
-      }
-      stroke([
-        [x, 57],
-        [x + w, 57],
-      ]);
-      function circle(a, b, r, fill = false) {
-        g.beginPath();
-        g.arc(a, b, r, 0, 2 * Math.PI);
-        fill ? g.fill() : g.stroke();
-      }
-      circle(38, 57, 9.15);
-      for (const dir of [1, -1]) {
-        const edge = 57 - (dir * length) / 2;
-        for (const [box, depth] of [
-          [40.32, 16.5],
-          [18.32, 5.5],
-          [7.32, -1.4],
-        ]) {
-          g.strokeRect(38 - box / 2, edge, box, dir * depth);
+    const canvas = node.current,
+      g = canvas.getContext("2d", { alpha: false });
+    const paint = colors(options.count),
+      groups = clip.lines[options.count];
+    const memberships = clip.players.map((_, i) =>
+      groups.findIndex((line) => line.includes(i)),
+    );
+    const visible = clip.players.map(
+      (p) => p.own || options.opponent !== "Hide",
+    );
+    const positions = new Array(clip.players.length + 1);
+    live.current = positions;
+    let base,
+      history,
+      bucket = -2;
+
+    function render(t) {
+      if (!base) return;
+      const idx = interpolate(data, t, positions);
+      // Exposure sampling stays anchored to clip start as the cursor moves.
+      const last = Math.min(
+        data.times.length - 1,
+        idx - (data.times[idx] >= t ? 1 : 0),
+      );
+      const group = Math.floor(last / options.interval);
+      if (bucket !== group) {
+        bucket = group;
+        const h = history.ctx;
+        h.clearRect(0, 0, WIDTH, HEIGHT);
+        if (options.exposure) {
+          for (
+            let j = Math.max(0, group - options.history + 1);
+            j <= group;
+            j++
+          ) {
+            const sample = j * options.interval;
+            const age =
+              data.times[group * options.interval] - data.times[sample];
+            lines(
+              h,
+              groups,
+              data.frames[sample],
+              paint,
+              activeLine,
+              0.48 * Math.exp(-age * options.decay),
+              0.33,
+            );
+          }
         }
-        g.fillStyle = "#b5bfae";
-        circle(38, edge + dir * 11, 0.25, true);
       }
-      const paint = colors(options.count),
-        groups = clip.lines[options.count];
-      const stride = options.interval;
-      function formation(n, current) {
-        const frame = clip.frames[n];
-        groups.forEach((group, k) => {
-          const points = group
-            .map((i) => frame.p[i])
-            .filter(Boolean)
-            .sort((a, b) => b[1] - a[1])
-            .map(project);
-          g.globalAlpha =
-            (activeLine != null && activeLine !== k ? 0.2 : 1) *
-            (current ? 1 : 0.5 * Math.exp((-(index - n) / 50) * options.decay));
-          g.strokeStyle = paint[k];
-          g.lineWidth = current ? 0.62 : 0.35;
-          g.lineJoin = "round";
-          stroke(points);
-        });
-      }
-      for (
-        let n = Math.max(index % stride, index - options.history * stride);
-        n < index;
-        n += stride
-      )
-        formation(n, false);
-      formation(index, true);
-      g.globalAlpha = 1;
-      const f = clip.frames[index];
-      if (options.players)
-        f.p.forEach((p, i) => {
-          if (!p || (!clip.players[i].own && options.opponent === "Hide"))
-            return;
-          const [a, b] = project(p),
-            k = groups.findIndex((group) => group.includes(i));
-          g.fillStyle = clip.players[i].own ? paint[k] || "#394a43" : "#aeb4a9";
-          g.globalAlpha = clip.players[i].own ? 1 : 0.55;
-          circle(a, b, clip.players[i].own ? 0.9 : 0.63, true);
-          if (f.det && f.det[i] === false) {
-            g.fillStyle = "#f3f5ee";
-            circle(a, b, 0.47, true);
+      g.drawImage(base.node, 0, 0, WIDTH, HEIGHT);
+      if (options.exposure) g.drawImage(history.node, 0, 0, WIDTH, HEIGHT);
+      if (options.formation)
+        lines(g, groups, positions, paint, activeLine, 1, 0.57);
+      const frame = clip.frames[idx],
+        carrier = data.carriers[idx];
+      if (options.players) {
+        clip.players.forEach((p, i) => {
+          if (!visible[i] || !positions[i]) return;
+          const [x, y] = positions[i];
+          g.fillStyle = p.own ? paint[memberships[i]] || "#293d35" : "#607969";
+          g.globalAlpha = p.own ? 1 : 0.62;
+          dot(g, x, y, p.own ? 0.88 : 0.6, true);
+          if (frame.det?.[i] === false) {
+            g.fillStyle = grass;
+            dot(g, x, y, 0.43, true);
+          }
+          if (selected.includes(i)) {
+            g.strokeStyle = p.own ? options.homeColor : options.awayColor;
+            g.lineWidth = 0.28;
+            dot(g, x, y, 1.52, false);
           }
         });
-      g.globalAlpha = 1;
-      const carrier = clip.players.findIndex((p) => p.id === f.carrier);
-      if (carrier >= 0 && f.p[carrier] && options.players) {
-        const [a, b] = project(f.p[carrier]);
-        g.strokeStyle = "#37423b";
-        g.lineWidth = 0.23;
-        if (clip.players[carrier].own || options.opponent !== "Hide")
-          circle(a, b, 1.38);
-        if (options.pressure) {
-          const defendersAreFocal = !clip.players[carrier].own;
-          const depths = f.p
+        g.globalAlpha = 1;
+        if (carrier >= 0 && visible[carrier] && positions[carrier]) {
+          g.strokeStyle = "#253a30";
+          g.lineWidth = 0.22;
+          dot(g, ...positions[carrier], 1.25, false);
+        }
+        if (options.pressure && carrier >= 0 && positions[carrier]) {
+          const defending = !clip.players[carrier].own;
+          const depths = clip.players
             .flatMap((p, i) =>
-              p && clip.players[i].own === defendersAreFocal
-                ? [length / 2 + p[0] * (defendersAreFocal ? 1 : -1)]
+              p.own === defending && positions[i]
+                ? [
+                    clip.size[0] / 2 +
+                      (HEIGHT / 2 - positions[i][1]) * (defending ? 1 : -1),
+                  ]
                 : [],
             )
             .sort((a, b) => a - b);
-          // Median of the three deepest outfielders after excluding the deepest player.
-          const advanced = depths.length >= 5 && depths[2] >= 35;
-          if (advanced)
-            f.p.forEach((p, i) => {
-              if (
-                !p ||
-                clip.players[i].own === clip.players[carrier].own ||
-                Math.hypot(p[0] - f.p[carrier][0], p[1] - f.p[carrier][1]) > 3
-              )
-                return;
-              if (!clip.players[i].own && options.opponent === "Hide") return;
-              const [x, y] = project(p);
-              g.strokeStyle = "#973f36";
-              g.lineWidth = 0.36;
-              circle(x, y, 1.75);
+          if (depths.length >= 5 && depths[2] >= 35)
+            clip.players.forEach((p, i) => {
+              if (p.own !== defending || !visible[i] || !positions[i]) return;
+              const [x, y] = positions[i],
+                [a, b] = positions[carrier];
+              if (Math.hypot(x - a, y - b) <= 3) {
+                g.strokeStyle = "#9a343e";
+                g.lineWidth = 0.32;
+                dot(g, x, y, 1.8, false);
+              }
             });
         }
       }
-      if (f.b && options.ball) {
-        const [a, b] = project(f.b);
-        g.fillStyle = "#202c25";
-        g.strokeStyle = "white";
-        g.lineWidth = 0.34;
-        circle(a, b, 0.78, true);
-        circle(a, b, 0.78);
+      const ball = positions[clip.players.length];
+      if (ball && options.ball) {
+        g.fillStyle = "#232f2c";
+        g.strokeStyle = "#fff";
+        g.lineWidth = 0.3;
+        dot(g, ...ball, 0.82, true);
+        dot(g, ...ball, 0.82, false);
       }
     }
-    const observer = new ResizeObserver(draw);
-    observer.observe(node);
-    draw();
-    return () => observer.disconnect();
-  }, [clip, index, options, activeLine]);
+    function resize() {
+      const width = Math.round(
+        canvas.clientWidth * Math.min(devicePixelRatio, 2),
+      );
+      if (!width || (base && width === canvas.width)) return;
+      canvas.width = width;
+      canvas.height = Math.round((width * HEIGHT) / WIDTH);
+      g.setTransform(width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+      base = surface(width, canvas.height);
+      history = surface(width, canvas.height);
+      bucket = -2;
+      field(base.ctx, clip.size);
+      overlays(base.ctx, clip, data, options, selected);
+      render(clock.value);
+    }
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    clock.listeners.add(render);
+    return () => {
+      clock.listeners.delete(render);
+      observer.disconnect();
+    };
+  }, [clip, clock, data, options, activeLine, selected]);
   function pick(e) {
-    if (!onPlayer) return;
-    const box = canvas.current.getBoundingClientRect();
-    const a = ((e.clientX - box.left) * 76) / box.width,
-      b = ((e.clientY - box.top) * 114) / box.height;
-    let nearest = null,
+    const rect = node.current.getBoundingClientRect();
+    const target = [
+      ((e.clientX - rect.left) * WIDTH) / rect.width,
+      ((e.clientY - rect.top) * HEIGHT) / rect.height,
+    ];
+    const pts = live.current;
+    let nearest = -1,
       distance = 2.5;
-    clip.frames[index].p.forEach((p, i) => {
-      if (!p || (!clip.players[i].own && options.opponent === "Hide")) return;
-      const [x, y] = project(p),
-        d = Math.hypot(a - x, b - y);
+    clip.players.forEach((p, i) => {
+      if (!pts[i] || (!p.own && options.opponent === "Hide")) return;
+      const d = Math.hypot(pts[i][0] - target[0], pts[i][1] - target[1]);
       if (d < distance) {
         nearest = i;
         distance = d;
       }
     });
-    if (options.players && nearest !== null) {
+    if (options.players && nearest >= 0) {
       onPlayer(nearest);
       return;
     }
-    for (const [k, line] of clip.lines[options.count].entries()) {
-      const points = line
-        .map((i) => clip.frames[index].p[i])
-        .filter(Boolean)
-        .sort((p, q) => p[1] - q[1])
-        .map(project);
-      if (
-        points.some(
-          (q, j) => j > 0 && segmentDistance(points[j - 1], q, [a, b]) < 1.3,
-        )
-      ) {
-        onLine(k === activeLine ? null : k);
-        return;
+    if (options.formation)
+      for (const [k, group] of clip.lines[options.count].entries()) {
+        const line = linePoints(group, pts);
+        if (
+          line.some(
+            (p, j) => j > 0 && segmentDistance(line[j - 1], p, target) < 1.3,
+          )
+        ) {
+          onLine(activeLine === k ? null : k);
+          return;
+        }
       }
-    }
   }
   return (
     <canvas
-      ref={canvas}
+      ref={node}
       className="pitch"
       aria-label={clip.team + " attacking upward"}
       onClick={pick}

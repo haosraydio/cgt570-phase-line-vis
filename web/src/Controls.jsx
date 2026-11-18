@@ -1,27 +1,43 @@
 import React from "react";
 
 export default function Controls({ options, patch }) {
-  function slider(label, key, min, max, step, format) {
+  const toggle = (key, label) => (
+    <label key={key} className="check">
+      <input
+        type="checkbox"
+        checked={options[key]}
+        onChange={(e) => patch(key, e.target.checked)}
+      />
+      {label}
+    </label>
+  );
+  function slider(label, key, min, max, step, suffix) {
     return (
-      <label>
-        {label}
+      <label className="setting-slider">
+        <span>{label}</span>
         <input
-          aria-label={label}
           type="range"
+          aria-label={label}
           {...{ min, max, step }}
           value={options[key]}
           onChange={(e) => patch(key, +e.target.value)}
         />
-        <output>{format(options[key])}</output>
+        <output>
+          {key === "heatOpacity"
+            ? Math.round(options[key] * 100) + "%"
+            : options[key] + suffix}
+        </output>
       </label>
     );
   }
   return (
-    <section className="settings">
+    <section className="settings" id="layers">
       <h2>Display settings</h2>
       <div className="settinggrid">
         <fieldset>
           <legend>Formation</legend>
+          {toggle("formation", "Formation lines")}
+          {toggle("exposure", "Multiple exposures")}
           <label>
             Lines{" "}
             <select
@@ -33,6 +49,16 @@ export default function Controls({ options, patch }) {
               <option>4</option>
             </select>
           </label>
+          {slider("Spacing", "interval", 1, 16, 1, " steps")}
+          {slider("Decay", "decay", 0, 4, 0.25, "")}
+          {slider("History", "history", 1, 16, 1, " traces")}
+        </fieldset>
+        <fieldset>
+          <legend>Match state</legend>
+          {toggle("players", "Players")}
+          {toggle("ball", "Ball")}
+          {toggle("phases", "Phase bands")}
+          {toggle("pressure", "Pressure proxy")}
           <label>
             Opponents{" "}
             <select
@@ -46,28 +72,36 @@ export default function Controls({ options, patch }) {
           </label>
         </fieldset>
         <fieldset>
-          <legend>Exposure</legend>
-          {slider("Spacing", "interval", 1, 16, 1, (n) => n + " steps")}
-          {slider("Decay", "decay", 0, 4, 0.25, (n) => n.toFixed(2))}
-          {slider("History", "history", 1, 16, 1, (n) => n + " traces")}
+          <legend>Clip heatmaps</legend>
+          {toggle("teamHeat", "Team heatmaps")}
+          {toggle("playerHeat", "Selected player heatmaps")}
+          {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
+          {slider("Opacity", "heatOpacity", 0.1, 1, 0.05, "")}
+          <div className="swatches">
+            {[
+              ["homeColor", "Focal team"],
+              ["awayColor", "Opponent"],
+            ].map(([key, name]) => (
+              <label key={key}>
+                {name}
+                <input
+                  aria-label={name + " color"}
+                  type="color"
+                  value={options[key]}
+                  onChange={(e) => patch(key, e.target.value)}
+                />
+              </label>
+            ))}
+          </div>
         </fieldset>
         <fieldset>
-          <legend>Layers</legend>
-          {[
-            ["players", "Players"],
-            ["ball", "Ball"],
-            ["phases", "Phase bands"],
-            ["pressure", "Pressure proxy"],
-          ].map(([key, label]) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                checked={options[key]}
-                onChange={(e) => patch(key, e.target.checked)}
-              />
-              {label}
-            </label>
-          ))}
+          <legend>Clip trajectories</legend>
+          {toggle("trails", "Player trajectories")}
+          {toggle("selectedOnly", "Selected players only")}
+          {toggle("ballTrail", "Ball trajectory")}
+          {toggle("ballHighlight", "Highlight ball trail")}
+          {toggle("fadeTrail", "Fade by time")}
+          {slider("Stroke width", "trailWidth", 0.16, 0.96, 0.08, " m")}
         </fieldset>
       </div>
     </section>

@@ -7,6 +7,10 @@ From the repository root, run `npm --prefix web ci` then `npm --prefix web run d
 To regenerate data on Windows, run `py -3.12 -m venv .venv`, then `.venv/Scripts/python -m pip install -r requirements.txt`. See [dataset instructions](DATA.md) for per-source commands.
 
 
+## Playback and clip layers
+
+Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Under Display settings, enable team heatmaps or player and ball trajectories. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
+
 ## Suggested first comparison
 
 Open IDSSE and keep the two Bayern shots selected. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.

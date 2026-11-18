@@ -28,3 +28,11 @@ Skipped. The project contains no official-form PFF delivery or retained dataset-
 ## Collaboration and open items
 
 The private repository belongs to the verified GitHub account. The hosting plan returned HTTP 403 for private branch protection. Use the feature PR and leave the merge to teammate review. No collaborator names were supplied. Brightspace deliverables, deadline and independent walkthrough feedback remain open.
+
+## Playback and spatial layers
+
+- Use a pure white page and panels, cool neutral controls, light green pitches and white pitch markings. The three comparison figures show the revised interface.
+- Advance playback by elapsed high-resolution time on a single requestAnimationFrame clock. Interpolate each coordinate between its neighboring actual source-frame timestamps. Preserve gaps when an endpoint is missing. Keep player IDs, detection and carrier state discrete. At 1× the longer visible clip plays in real time and both pitches stay synchronized by elapsed fraction. Text and chart readouts refresh at up to 8 Hz. Scrubbing pauses immediately.
+- Pre-index projected geometry and carrier IDs. Allocate backing canvases on layout/style changes, composite pitch markings, density and complete trajectories into one cached layer, and refresh exposure history at its sampling boundaries. Draw current positions and lines at display refresh.
+- Clip heatmaps accumulate observed player residence on a 1 m grid with timestamp-based trapezoidal weights. Smooth the grid with a separable Gaussian kernel, truncated at three bandwidths. Density uses a common saturation function across both pitches, normalized by clip time. Team heatmaps sum player contributions. Show selected players with their own team's color. Full-clip trajectories use adjacent valid samples and break across missing positions. Optional fading emphasizes the end of the segment, and the highlighted ball has a violet stroke with a white casing.
+- The options panel controls both pitches. Player selections are independent per pitch. Clicking a player adds them to the local selection. A card's map/trace action isolates that player on the corresponding pitch. Remove selected numbers below the pitch. Heatmaps and trajectories cover the currently trimmed segment. Full-match context remains available in the card.

@@ -17,3 +17,15 @@ Run `python preprocessing/validate.py` with the project environment active. It c
 Independent reviewer feedback and course submission requirements are pending. The repository uses a review branch. GitHub returned HTTP 403 for server-enforced branch protection under the current private-repository plan.
 
 After pushing the feature branch, a fresh single-branch clone from GitHub passed npm ci, the Vite production build and the validator. Its production page opened all three sources and loaded player cards without a data/raw/ directory. Pull request #1 contains the milestone commits for review.
+
+## Frontend refinement
+
+On the production preview in Edge at 1280 × 900, the repeatable browser test measured actual moving player-marker draws across two pitches. Team and selected-player density, player and ball paths, current lines and exposure history were all enabled. Each run sampled about 2.6 seconds. Read the rates as observations on this laptop.
+
+| Speed | Canvas draws/s | Median interval | 95th-percentile interval | Distinct interpolated marker positions |
+| --- | ---: | ---: | ---: | ---: |
+| 0.5× | 60.2 | 16.7 ms | 18.5 ms | 160 |
+| 1× | 60.3 | 16.6 ms | 19.5 ms | 160 |
+| 2× | 60.2 | 16.7 ms | 18.5 ms | 159 |
+
+Checked elapsed playback against each selected speed, pause-on-scrub and both player-card actions. Pixel comparisons confirmed that heatmap, trajectory, filtering, color, width, fade, bandwidth, opacity and ball-highlight controls changed the pitch. The full production walkthrough passed again, including the 390 px layout. With a production preview running and Playwright for Python plus Edge installed, run `python web/tests/playback.py` to repeat the checks.

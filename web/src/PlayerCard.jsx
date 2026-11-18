@@ -13,6 +13,7 @@ export default function PlayerCard({
   cursor,
   count,
   onClose,
+  focusLayer,
 }) {
   const p = clip.players[playerIndex],
     dialog = useRef(null);
@@ -76,6 +77,11 @@ export default function PlayerCard({
         {p.team}
         {position ? " · " + position : ""}
       </p>
+      <div className="card-layers">
+        <span>Selected clip</span>
+        <button onClick={() => focusLayer("heat")}>Map this player</button>
+        <button onClick={() => focusLayer("trail")}>Trace this player</button>
+      </div>
       <div className="scope">
         {["To cursor", "Full match"].map((s, i) => (
           <button

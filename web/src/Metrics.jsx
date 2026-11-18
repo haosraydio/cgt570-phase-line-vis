@@ -86,7 +86,7 @@ export default function Metrics({
                   x2="200"
                   y1={y(frac * max)}
                   y2={y(frac * max)}
-                  stroke="#e6e3da"
+                  stroke="#e4ebeb"
                   strokeWidth=".6"
                 />
               ))}

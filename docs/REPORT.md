@@ -36,6 +36,12 @@ Keep Brisbane in A. Set B to Sydney–Adelaide and Sydney's H1 12:28 clip. The s
 
 ![Brisbane and Sydney compared across two A-League matches](figures/aleague-cross-match.png)
 
+## Following a player through the selected clip
+
+For the first Bayern case, choose #2 and use **Map this player** and **Trace this player**. His blue path crosses the midfield line and finishes alongside the deep line. The colored density field accumulates time spent near each location within the 30-second window. The independently highlighted purple path follows the ball. The layers retain the formation lines as spatial context. Compare bandwidth settings before interpreting a broad patch as a wide running corridor.
+
+![Upamecano's clip density and trajectory with the ball path highlighted in purple](figures/player-layers.png)
+
 ## Interpretation, evaluation and limits
 
 These three cases demonstrate how to locate and describe differences, including comparisons that agree on height and differ on width. They do not establish typical team styles or a measured advantage over animation. The evaluation uses a reproducible implementation walkthrough and a task sheet for a football-familiar reviewer. No independent participant feedback has been collected. [Walkthrough](WALKTHROUGH.md) · [Acceptance record](ACCEPTANCE.md)

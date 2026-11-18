@@ -16,7 +16,7 @@ export function phaseAt(clip, cursor) {
 const shades = {
   "BUILD UP": "#d5e5ed",
   CREATE: "#cee2d6",
-  FINISH: "#f0d8c7",
+  FINISH: "#dfdaf1",
   "MEDIUM BLOCK": "#ded9e7",
 };
 export function Timeline({
@@ -25,6 +25,8 @@ export function Timeline({
   setCursor,
   phases: showPhases,
   playing,
+  speed,
+  setSpeed,
   play,
 }) {
   return (
@@ -32,6 +34,19 @@ export function Timeline({
       <div className="sectionhead">
         <div className="transport">
           <button onClick={play}>{playing ? "Pause" : "Play"}</button>
+          <label className="speed">
+            <select
+              aria-label="Playback speed"
+              value={speed}
+              onChange={(e) => setSpeed(+e.target.value)}
+            >
+              {[0.5, 1, 2].map((n) => (
+                <option key={n} value={n}>
+                  {n}×
+                </option>
+              ))}
+            </select>
+          </label>
           <strong>Shared timeline</strong>
         </div>
         <output>{Math.round(cursor * 100)}%</output>
@@ -66,9 +81,9 @@ export function Timeline({
                     style={{
                       left: scale(p.a) + "%",
                       width: scale(p.b) - scale(p.a) + "%",
-                      background: shades[p.name] || "#e3e6de",
+                      background: shades[p.name] || "#e9eef2",
                       borderBottomColor:
-                        p.team === c.team ? "#477855" : "#9c7857",
+                        p.team === c.team ? "#477855" : "#786889",
                     }}
                     title={p.name + " · " + (p.team || "Manual window")}
                   >

@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import { catalog, readClip, clock, colors, lineNames } from "./data";
+import { usePlayback } from "./usePlayback";
 import Pitch from "./Pitch";
 import Metrics from "./Metrics";
 import { Timeline, StateReadout } from "./Timeline";
@@ -99,9 +100,8 @@ function App() {
   );
   const rows = catalog.filter((c) => c.source === source);
   const [ids, setIds] = useState(() => rows.slice(0, 2).map((c) => c.id));
-  const [dual, setDual] = useState(true),
-    [cursor, setCursor] = useState(1),
-    [playing, setPlaying] = useState(false);
+  const [dual, setDual] = useState(true);
+  const [selected, setSelected] = useState([[], []]);
   const [activeLine, setLine] = useState(null),
     [selection, setSelection] = useState(null);
   const [bounds, setBounds] = useState([
@@ -113,6 +113,20 @@ function App() {
     count: 3,
     decay: 1.5,
     history: 9,
+    formation: true,
+    exposure: true,
+    teamHeat: false,
+    playerHeat: false,
+    bandwidth: 3,
+    heatOpacity: 0.65,
+    trails: false,
+    ballTrail: false,
+    selectedOnly: false,
+    ballHighlight: true,
+    fadeTrail: true,
+    trailWidth: 0.32,
+    homeColor: "#2174aa",
+    awayColor: "#a64b87",
     players: true,
     ball: true,
     opponent: "Fade",
@@ -130,32 +144,44 @@ function App() {
     maxDuration = Math.max(
       ...clips.slice(0, visible).map((c) => c?.duration || 1),
     );
-  useEffect(() => {
-    if (!playing) return;
-    let raf,
-      last = performance.now(),
-      progress = cursor;
-    function advance(t) {
-      progress = Math.min(1, progress + (t - last) / (maxDuration * 1000));
-      last = t;
-      setCursor(progress);
-      if (progress < 1) raf = requestAnimationFrame(advance);
-      else setPlaying(false);
-    }
-    raf = requestAnimationFrame(advance);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, maxDuration]);
-  function seek(t) {
-    setPlaying(false);
-    setCursor(t);
-  }
+  const {
+    clock: playback,
+    cursor,
+    playing,
+    speed,
+    setSpeed,
+    seek,
+    toggle,
+  } = usePlayback(maxDuration);
   function reset() {
-    setPlaying(false);
+    seek(1);
     setSelection(null);
-    setCursor(1);
+  }
+  function openPlayer(side, index) {
+    seek(playback.value);
+    setSelected((current) =>
+      current.map((list, i) =>
+        i === side && !list.includes(index) ? [...list, index] : list,
+      ),
+    );
+    setSelection([side, index]);
+  }
+  function focusLayer(kind) {
+    const [side, index] = selection;
+    setSelected((current) =>
+      current.map((list, i) => (i === side ? [index] : list)),
+    );
+    setOptions((current) => ({
+      ...current,
+      ...(kind === "heat"
+        ? { playerHeat: true }
+        : { trails: true, selectedOnly: true }),
+    }));
+    setSelection(null);
   }
   function selectSource(value) {
     reset();
+    setSelected([[], []]);
     setSource(value);
     setBounds([
       [0, 50],
@@ -170,10 +196,20 @@ function App() {
   }
   function setSlot(i, id) {
     reset();
+    setSelected((current) => current.map((list, j) => (i === j ? [] : list)));
     setIds(ids.map((v, j) => (j === i ? id : v)));
     setBounds(bounds.map((v, j) => (j === i ? [0, 50] : v)));
   }
   function patch(key, value) {
+    if (value && (key === "playerHeat" || key === "selectedOnly")) {
+      setSelected((current) =>
+        current.map((list, i) =>
+          list.length || !clips[i]
+            ? list
+            : [clips[i].lines[options.count][0][0]],
+        ),
+      );
+    }
     setOptions((old) => ({ ...old, [key]: value }));
     if (key === "count") setLine(null);
   }
@@ -240,12 +276,12 @@ function App() {
         setCursor={seek}
         phases={options.phases}
         playing={playing}
-        play={() => {
-          if (cursor >= 1) setCursor(0);
-          setPlaying(!playing);
-        }}
+        play={toggle}
+        speed={speed}
+        setSpeed={setSpeed}
       />
       <div className="legend">
+        <span className="legend-title">Formation lines</span>
         {lineNames(options.count).map((s, i) => (
           <button
             key={s}
@@ -256,6 +292,9 @@ function App() {
             {s}
           </button>
         ))}
+        <a className="settings-link" href="#layers">
+          Display settings ↓
+        </a>
       </div>
       <div className={"grid " + (!dual ? "single" : "")}>
         {clips.slice(0, visible).map((clip, i) => (
@@ -274,14 +313,13 @@ function App() {
                   </output>
                 </div>
                 <StateReadout {...{ clip, cursor }} />
-                <div className="direction">↑ Attack</div>
+                <div className="direction">Attack ↑</div>
                 <Pitch
-                  {...{ clip, cursor, options, activeLine }}
+                  {...{ clip, options, activeLine }}
+                  clock={playback}
+                  selected={selected[i]}
                   onLine={setLine}
-                  onPlayer={(index) => {
-                    setPlaying(false);
-                    setSelection([i, index]);
-                  }}
+                  onPlayer={(index) => openPlayer(i, index)}
                 />
                 <Metrics
                   {...{ clip, cursor, options, activeLine }}
@@ -298,8 +336,7 @@ function App() {
                     value=""
                     onChange={(e) => {
                       if (e.target.value !== "") {
-                        setPlaying(false);
-                        setSelection([i, Number(e.target.value)]);
+                        openPlayer(i, Number(e.target.value));
                       }
                     }}
                   >
@@ -311,6 +348,36 @@ function App() {
                     ))}
                   </select>
                 </label>
+                {selected[i].length > 0 && (
+                  <div className="selected-roster">
+                    <span>Selected</span>
+                    {selected[i].map((j) => (
+                      <button
+                        key={j}
+                        title={
+                          "Remove " +
+                          (clip.players[j].name || "#" + clip.players[j].no)
+                        }
+                        onClick={() =>
+                          setSelected((current) =>
+                            current.map((list, k) =>
+                              k === i ? list.filter((n) => n !== j) : list,
+                            ),
+                          )
+                        }
+                      >
+                        #{clip.players[j].no} ×
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!selected[i].length &&
+                  (options.playerHeat ||
+                    (options.trails && options.selectedOnly)) && (
+                    <p className="note">
+                      Choose a player to display their layer.
+                    </p>
+                  )}
                 <details>
                   <summary>Clip boundaries</summary>
                   {["Start", "End"].map((s, j) => (
@@ -344,6 +411,7 @@ function App() {
           playerIndex={selection[1]}
           cursor={cursor}
           count={options.count}
+          focusLayer={focusLayer}
           onClose={() => setSelection(null)}
         />
       )}
