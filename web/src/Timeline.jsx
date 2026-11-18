@@ -1,0 +1,31 @@
+import React from 'react'
+import {scaleLinear} from 'd3-scale'
+
+export function phaseAt(clip,cursor){
+  const frame=clip.frames[Math.round(cursor*(clip.frames.length-1))]
+  const phase=clip.phases.findLast(p=>p.a<=frame.id && p.b>=frame.id)
+  const player=clip.players.find(p=>p.id===frame.carrier)
+  return {phase:phase?.name||clip.label,team:phase?.team||'Unresolved',player}
+}
+const shades={'BUILD UP':'#d5e5ed',CREATE:'#cee2d6',FINISH:'#f0d8c7','MEDIUM BLOCK':'#ded9e7'}
+export function Timeline({clips,cursor,setCursor}){
+  return <section className="time"><div className="sectionhead"><strong>Shared timeline</strong><output>{Math.round(cursor*100)}%</output></div>
+    {clips.map((c,i)=>{
+      if(!c) return null
+      const scale=scaleLinear().domain([c.startFrame,c.endFrame]).range([0,100]).clamp(true)
+      const phases=c.phases.length?c.phases:[{a:c.startFrame,b:c.endFrame,name:c.label,team:null}]
+      return <div className="trackrow" key={i}><b>{i?'B':'A'}</b><div className="track" onPointerDown={e=>{
+        const rect=e.currentTarget.getBoundingClientRect(); setCursor(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)))
+      }}>
+        {phases.map(p=><div className="band" key={p.a} style={{left:scale(p.a)+'%',width:(scale(p.b)-scale(p.a))+'%',background:shades[p.name]||'#e3e6de',borderBottomColor:p.team===c.team?'#477855':'#9c7857'}} title={p.name+' · '+(p.team||'Manual window')}>{p.name}</div>)}
+        {c.events.map((e,j)=><i className="tick" key={j} title={e.type+' · '+e.team} style={{left:scale(e.f)+'%',height:/SHOT/i.test(e.type)?'100%':'30%'}}/>)}
+        <i className="hair" style={{left:cursor*100+'%'}}/></div></div>
+    })}
+    <input aria-label="Shared time" type="range" min="0" max="100" value={Math.round(cursor*100)} onChange={e=>setCursor(+e.target.value/100)}/>
+  </section>
+}
+export function StateReadout({clip,cursor}){
+  const {phase,team,player}=phaseAt(clip,cursor)
+  return <div className="states"><span>{phase}</span><span>Possession · {team}</span><span>Carrier · {player?'#'+player.no:'—'}</span></div>
+}
+
