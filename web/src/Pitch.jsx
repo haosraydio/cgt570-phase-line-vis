@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { colors } from "./data";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { colors, lineNames } from "./data";
 import { segmentDistance } from "./hit";
 import {
   WIDTH,
@@ -54,6 +54,32 @@ export default function Pitch({
 }) {
   const node = useRef(null),
     live = useRef([]);
+  const pointer = useRef(null);
+  const [hovered, setHovered] = useState(-1);
+  const lastHover = useRef(-1);
+  function updateHover(index) {
+    if (index !== lastHover.current) {
+      lastHover.current = index;
+      setHovered(index);
+    }
+  }
+  function nearestPlayer(target, positions) {
+    if (!options.players || !target) return -1;
+    let nearest = -1,
+      distance = 2.5;
+    clip.players.forEach((p, i) => {
+      if (!positions[i] || (!p.own && options.opponent === "Hide")) return;
+      const d = Math.hypot(
+        positions[i][0] - target[0],
+        positions[i][1] - target[1],
+      );
+      if (d < distance) {
+        nearest = i;
+        distance = d;
+      }
+    });
+    return nearest;
+  }
   const data = useMemo(() => indexClip(clip), [clip]);
   const groups = useMemo(() => {
     const anchor = clip.players.map(
@@ -131,6 +157,8 @@ export default function Pitch({
           0.57,
           options.currentOrder,
         );
+      if (pointer.current)
+        updateHover(nearestPlayer(pointer.current, positions));
       const frame = clip.frames[idx],
         carrier = data.carriers[idx];
       if (options.players) {
@@ -214,23 +242,17 @@ export default function Pitch({
       observer.disconnect();
     };
   }, [clip, clock, data, groups, options, activeLine, selected]);
-  function pick(e) {
+  function coordinates(e) {
     const rect = node.current.getBoundingClientRect();
-    const target = [
+    return [
       ((e.clientX - rect.left) * WIDTH) / rect.width,
       ((e.clientY - rect.top) * HEIGHT) / rect.height,
     ];
-    const pts = live.current;
-    let nearest = -1,
-      distance = 2.5;
-    clip.players.forEach((p, i) => {
-      if (!pts[i] || (!p.own && options.opponent === "Hide")) return;
-      const d = Math.hypot(pts[i][0] - target[0], pts[i][1] - target[1]);
-      if (d < distance) {
-        nearest = i;
-        distance = d;
-      }
-    });
+  }
+  function pick(e) {
+    const target = coordinates(e),
+      pts = live.current,
+      nearest = nearestPlayer(target, pts);
     if (options.players && nearest >= 0) {
       onPlayer(nearest);
       return;
@@ -248,12 +270,39 @@ export default function Pitch({
         }
       }
   }
+  const player = clip.players[hovered];
+  const line = groups.findIndex((g) => g.includes(hovered));
   return (
-    <canvas
-      ref={node}
-      className="pitch"
-      aria-label={clip.team + " attacking upward"}
-      onClick={pick}
-    />
+    <>
+      <canvas
+        ref={node}
+        className="pitch"
+        aria-label={clip.team + " attacking upward"}
+        onPointerMove={(e) => {
+          pointer.current = coordinates(e);
+          updateHover(nearestPlayer(pointer.current, live.current));
+        }}
+        onPointerLeave={() => {
+          pointer.current = null;
+          updateHover(-1);
+        }}
+        onClick={pick}
+      />
+      {player &&
+        options.players &&
+        (player.own || options.opponent !== "Hide") && (
+          <div role="tooltip" className="player-tip">
+            <strong>
+              #{player.no ?? "—"} {player.name || player.team}
+            </strong>
+            <span>
+              {player.role || "Role unavailable"} ·{" "}
+              {line >= 0
+                ? lineNames(options.count)[line]
+                : "Outside focal lines"}
+            </span>
+          </div>
+        )}
+    </>
   );
 }

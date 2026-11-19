@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Controls({ options, patch }) {
+export default function Controls({ options, patch, reset }) {
   const toggle = (key, label) => (
     <label key={key} className="check">
       <input
@@ -11,13 +11,14 @@ export default function Controls({ options, patch }) {
       {label}
     </label>
   );
-  function slider(label, key, min, max, step, suffix) {
+  function slider(label, key, min, max, step, suffix, disabled = false) {
     return (
       <label className="setting-slider">
         <span>{label}</span>
         <input
           type="range"
           aria-label={label}
+          disabled={disabled}
           {...{ min, max, step }}
           value={options[key]}
           onChange={(e) => patch(key, +e.target.value)}
@@ -32,23 +33,14 @@ export default function Controls({ options, patch }) {
   }
   return (
     <section className="settings" id="layers">
-      <h2>Display settings</h2>
+      <div className="settings-head">
+        <h2>Display settings</h2>
+        <button onClick={reset}>Reset settings</button>
+      </div>
       <div className="settinggrid">
         <fieldset>
-          <legend>Formation</legend>
+          <legend>Lines</legend>
           {toggle("formation", "Formation lines")}
-          <label>
-            Exposure mode
-            <select
-              aria-label="Exposure mode"
-              value={options.exposure}
-              onChange={(e) => patch("exposure", e.target.value)}
-            >
-              <option value="current">Current only</option>
-              <option value="fade">Fade over time</option>
-              <option value="persist">Persist all exposures</option>
-            </select>
-          </label>
           {toggle("currentOrder", "Order by current position")}
           <label>
             Lines{" "}
@@ -61,15 +53,51 @@ export default function Controls({ options, patch }) {
               <option>4</option>
             </select>
           </label>
-          {options.exposure !== "current" &&
-            slider("Spacing", "interval", 1, 16, 1, " steps")}
-          {options.exposure === "fade" &&
-            slider("Decay", "decay", 0, 4, 0.25, "")}
-          {options.exposure === "fade" &&
-            slider("History", "history", 1, 16, 1, " traces")}
         </fieldset>
         <fieldset>
-          <legend>Match state</legend>
+          <legend>Exposure</legend>
+          <label>
+            Exposure mode
+            <select
+              aria-label="Exposure mode"
+              value={options.exposure}
+              onChange={(e) => patch("exposure", e.target.value)}
+            >
+              <option value="current">Current only</option>
+              <option value="fade">Fade over time</option>
+              <option value="persist">Persist all exposures</option>
+            </select>
+          </label>
+          {slider(
+            "Spacing",
+            "interval",
+            1,
+            16,
+            1,
+            " steps",
+            options.exposure === "current",
+          )}
+          {slider(
+            "Decay",
+            "decay",
+            0,
+            4,
+            0.25,
+            "",
+            options.exposure !== "fade",
+          )}
+          {slider(
+            "History",
+            "history",
+            1,
+            16,
+            1,
+            " traces",
+            options.exposure !== "fade",
+          )}
+        </fieldset>
+        <fieldset>
+          <legend>Players</legend>
           {toggle("players", "Players")}
           {toggle("ball", "Ball")}
           {toggle("phases", "Phase bands")}
@@ -87,7 +115,7 @@ export default function Controls({ options, patch }) {
           </label>
         </fieldset>
         <fieldset>
-          <legend>Clip heatmaps</legend>
+          <legend>Heatmap</legend>
           {toggle("teamHeat", "Team heatmaps")}
           {toggle("playerHeat", "Selected player heatmaps")}
           {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
@@ -110,7 +138,7 @@ export default function Controls({ options, patch }) {
           </div>
         </fieldset>
         <fieldset>
-          <legend>Clip trajectories</legend>
+          <legend>Trajectories</legend>
           {toggle("trails", "Player trajectories")}
           {toggle("selectedOnly", "Selected players only")}
           {toggle("ballTrail", "Ball trajectory")}

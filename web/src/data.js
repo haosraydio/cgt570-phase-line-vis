@@ -20,10 +20,17 @@ export const catalog = matches.flatMap((m) =>
 );
 export const assetUrl = (name) =>
   import.meta.env.BASE_URL + "segments/" + name + ".json";
+const rosters = import.meta.glob("../../data/processed/rosters/*.json", {
+  import: "default",
+});
 export async function readClip(id, signal) {
   const response = await fetch(assetUrl(id), { signal });
   if (!response.ok) throw Error("Could not open the selected clip.");
-  return response.json();
+  const clip = await response.json();
+  const roles =
+    await rosters["../../data/processed/rosters/" + clip.statsKey + ".json"]();
+  clip.players = clip.players.map((p) => ({ ...p, role: roles[p.id] || null }));
+  return clip;
 }
 export const clock = (t) =>
   Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");

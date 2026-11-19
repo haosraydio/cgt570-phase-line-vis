@@ -1,0 +1,185 @@
+import { catalog, matches } from "./data";
+
+export const examples = {
+  IDSSE: ["idsse-J03WMX-75094", "idsse-J03WMX-136121"],
+  SkillCorner: ["sc-1925299-10437", "sc-1925299-15041"],
+  Metrica: ["metrica-1789", "metrica-89505"],
+};
+export const defaults = {
+  interval: 6,
+  count: 3,
+  decay: 1.5,
+  history: 9,
+  formation: true,
+  exposure: "fade",
+  currentOrder: false,
+  teamHeat: false,
+  playerHeat: false,
+  bandwidth: 3,
+  heatOpacity: 0.65,
+  trails: false,
+  ballTrail: false,
+  selectedOnly: false,
+  ballHighlight: true,
+  fadeTrail: true,
+  trailWidth: 0.32,
+  homeColor: "#2174aa",
+  awayColor: "#a64b87",
+  players: true,
+  ball: true,
+  opponent: "Fade",
+  phases: true,
+  pressure: false,
+};
+const ranges = {
+  interval: [1, 16, 1],
+  decay: [0, 4, 0.25],
+  history: [1, 16, 1],
+  bandwidth: [1, 8, 0.5],
+  heatOpacity: [0.1, 1, 0.05],
+  trailWidth: [0.16, 0.96, 0.08],
+};
+const choices = {
+  count: [3, 4],
+  exposure: ["current", "fade", "persist"],
+  opponent: ["Fade", "Hide"],
+};
+function validSetting(key, v) {
+  if (choices[key]) return choices[key].includes(v);
+  if (ranges[key]) {
+    const [lo, hi, step] = ranges[key],
+      n = (v - lo) / step;
+    return (
+      Number.isFinite(v) &&
+      v >= lo &&
+      v <= hi &&
+      Math.abs(n - Math.round(n)) < 1e-7
+    );
+  }
+  return typeof defaults[key] === "boolean"
+    ? typeof v === "boolean"
+    : typeof v === "string" && /^#[\da-f]{6}$/i.test(v);
+}
+export function filtersFor(id) {
+  return {
+    match: catalog.find((c) => c.id === id)?.matchKey || "",
+    team: "",
+    half: "",
+    label: "",
+  };
+}
+export function accepts(row, filters) {
+  return (
+    (!filters.match || row.matchKey === filters.match) &&
+    (!filters.team || row.team === filters.team) &&
+    (!filters.half || String(row.half) === filters.half) &&
+    (!filters.label || row.label === filters.label)
+  );
+}
+export function readView() {
+  const params = new URLSearchParams(location.search);
+  let input = {};
+  try {
+    input = JSON.parse(params.get("view")) || {};
+  } catch {
+    /* Use defaults for incomplete links. */
+  }
+  const source = Object.hasOwn(examples, input.source) ? input.source : "IDSSE";
+  const rows = catalog.filter((r) => r.source === source),
+    ms = matches.filter((m) => m.source === source);
+  const options = { ...defaults };
+  for (const k of Object.keys(defaults))
+    if (validSetting(k, input.options?.[k])) options[k] = input.options[k];
+  const slots = examples[source].map((fallback, i) => {
+    const saved = input.slots?.[i],
+      filters = filtersFor(saved?.id ?? fallback);
+    const f = saved?.filters;
+    if (f) {
+      for (const [k, values] of Object.entries({
+        match: ms.map((m) => m.key),
+        half: ["1", "2"],
+        team: ms.flatMap((m) => m.teams),
+        label: ms.flatMap((m) => m.labels),
+      })) {
+        if (f[k] === "" || values.includes(f[k])) filters[k] = f[k];
+      }
+    }
+    const available = rows.filter((r) => accepts(r, filters));
+    const row =
+      available.find((r) => r.id === (saved?.id ?? fallback)) || available[0];
+    let bounds = [0, 50];
+    const b = saved?.bounds;
+    if (
+      Array.isArray(b) &&
+      b.length === 2 &&
+      b.every(Number.isInteger) &&
+      b[0] >= 0 &&
+      b[1] <= 50 &&
+      (row?.duration * (b[1] - b[0])) / 50 >= 10
+    )
+      bounds = b;
+    const selected = Array.isArray(saved?.selected)
+      ? [
+          ...new Set(
+            saved.selected.filter(
+              (n) => Number.isInteger(n) && n >= 0 && n < 64,
+            ),
+          ),
+        ]
+      : [];
+    return { id: row?.id || "", filters, bounds, selected };
+  });
+  return {
+    source,
+    slots,
+    options,
+    dual: input.dual !== false,
+    speed: [0.5, 1, 2].includes(input.speed) ? input.speed : 1,
+    cursor: Number.isFinite(input.cursor)
+      ? Math.max(0, Math.min(1, input.cursor))
+      : 1,
+    activeLine:
+      Number.isInteger(input.activeLine) &&
+      input.activeLine >= 0 &&
+      input.activeLine < options.count
+        ? input.activeLine
+        : null,
+  };
+}
+export function storeView(view) {
+  const url = new URL(location.href);
+  const options = Object.fromEntries(
+    Object.entries(view.options).filter(([k, v]) => defaults[k] !== v),
+  );
+  const slots = view.slots.map((s) => ({
+    ...s,
+    filters: s.filters,
+    selected: s.selected.length ? s.selected : undefined,
+    bounds: s.bounds[0] || s.bounds[1] !== 50 ? s.bounds : undefined,
+  }));
+  url.searchParams.set(
+    "view",
+    JSON.stringify({
+      ...view,
+      slots,
+      options,
+      cursor: +view.cursor.toFixed(5),
+    }),
+  );
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+export function otherHalf(row, rows) {
+  if (!row) return null;
+  const candidates = rows.filter(
+    (c) => c.matchKey === row.matchKey && c.half !== row.half,
+  );
+  const score = (c) =>
+    (c.team === row.team ? 2 : 0) + (c.label === row.label ? 1 : 0);
+  return candidates.sort(
+    (a, b) =>
+      score(b) - score(a) ||
+      Math.abs(a.duration - row.duration) -
+        Math.abs(b.duration - row.duration) ||
+      a.start - b.start,
+  )[0];
+}

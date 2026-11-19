@@ -1,23 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
+import { accepts } from "./view";
 import { clock } from "./data";
 
-const empty = { match: "", team: "", half: "", label: "" };
-function accepts(row, filters) {
-  return Object.entries(filters).every(
-    ([k, v]) => !v || String(k === "match" ? row.matchKey : row[k]) === v,
-  );
-}
-function Selector({ index, side, id, matches, rows, select }) {
-  const [filters, setFilters] = useState(() => ({
-    ...empty,
-    match: rows.find((r) => r.id === id)?.matchKey || "",
-  }));
+function Selector({ index, side, id, matches, rows, select, filters }) {
   const filtered = rows.filter((r) => accepts(r, filters));
   const update = (key, value) => {
     const next = { ...filters, [key]: value };
-    setFilters(next);
     const choices = rows.filter((r) => accepts(r, next));
-    select(index, choices.some((r) => r.id === id) ? id : choices[0]?.id || "");
+    select(
+      index,
+      choices.some((r) => r.id === id) ? id : choices[0]?.id || "",
+      next,
+    );
   };
   const control = (key, label, choices, all) => (
     <label>
@@ -25,6 +19,7 @@ function Selector({ index, side, id, matches, rows, select }) {
       <select
         aria-label={label + " " + side}
         value={filters[key]}
+        title={choices.find(([v]) => v === filters[key])?.[1] || all}
         onChange={(e) => update(key, e.target.value)}
       >
         <option value="">{all}</option>
@@ -91,6 +86,11 @@ function Selector({ index, side, id, matches, rows, select }) {
           <select
             aria-label={"Clip " + side}
             value={id}
+            title={
+              filtered.find((c) => c.id === id)?.team +
+              " · " +
+              (filtered.find((c) => c.id === id)?.label || "")
+            }
             disabled={!filtered.length}
             onChange={(e) => select(index, e.target.value)}
           >

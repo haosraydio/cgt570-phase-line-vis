@@ -51,3 +51,7 @@ The release covers 30 matches, 1,022 qualifying segments and 930 player-match ca
 | 0.5× | 60.3 | 16.6 ms | 17.9 ms |
 | 1× | 60.3 | 16.7 ms | 17.8 ms |
 | 2× | 60.2 | 16.7 ms | 18.6 ms |
+
+## Stable workspace
+
+At 390 px the original SkillCorner pair had a 35 px difference in pitch top positions. After reserving the slots, the production Edge regression measured 0.000 px movement at 390, 1280, 1440 and 1920 px through delayed loading, match and source changes, an empty filter, swapping, the other-half shortcut, opening a card, layer changes and reload. The maximum measured CLS was 0.0011. Keyboard stepping, speeds, pitch layouts, pause and modal dismissal passed. The catalog and playback suites passed, with 60.0 moving Canvas draws/s at all three playback speeds. Run the geometry regression with `python web/tests/layout.py` against the production preview.

@@ -52,7 +52,13 @@ export function Timeline({
         <output>{Math.round(cursor * 100)}%</output>
       </div>
       {clips.map((c, i) => {
-        if (!c) return null;
+        if (!c)
+          return (
+            <div className="trackrow" key={i}>
+              <b>{i ? "B" : "A"}</b>
+              <div className="track" />
+            </div>
+          );
         const scale = scaleLinear()
           .domain([c.startFrame, c.endFrame])
           .range([0, 100])
@@ -118,15 +124,22 @@ export function Timeline({
   );
 }
 export function StateReadout({ clip, cursor }) {
-  const { phase, team, player, estimated } = phaseAt(clip, cursor);
+  const state = clip ? phaseAt(clip, cursor) : {};
+  const labels = [
+    state.phase || "—",
+    "Possession · " + (state.team || "—"),
+    "Carrier · " +
+      (state.player
+        ? "#" + state.player.no + (state.estimated ? " (near ball)" : "")
+        : "—"),
+  ];
   return (
     <div className="states">
-      <span>{phase}</span>
-      <span>Possession · {team}</span>
-      <span>
-        Carrier ·{" "}
-        {player ? "#" + player.no + (estimated ? " (near ball)" : "") : "—"}
-      </span>
+      {labels.map((s, i) => (
+        <span key={i} title={s}>
+          {s}
+        </span>
+      ))}
     </div>
   );
 }

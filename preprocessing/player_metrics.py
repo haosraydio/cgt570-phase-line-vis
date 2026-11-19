@@ -228,6 +228,10 @@ def compute(key, clips, source, loader):
     )
     events = defaultdict(list)
     roles = loader(players, events)
+    write_json(
+        OUT / "rosters" / (key + ".json"),
+        {pid: roles[pid] for pid in sorted(players) if roles.get(pid)},
+    )
     for pid, player in players.items():
         player.capture_before(math.inf)
         records = sorted(events[pid])

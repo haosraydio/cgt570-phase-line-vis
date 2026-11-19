@@ -44,3 +44,11 @@ The private repository belongs to the verified GitHub account. The hosting plan 
 - Retain phase records when the corresponding broadcast samples are missing. Render gaps in trajectories and chart paths, mark unavailable readouts and suppress empty lines. A phase extending beyond its tracked half never borrows coordinates from the next half.
 - The default line order follows left-to-right screen position at the trimmed segment start, with each missing player's earliest observed position as its fallback. The same connections drive the current line, all exposures and hit testing. The optional **Order by current position** control re-sorts each visible line at draw time. Role changes remain visible without automatic re-anchoring.
 - **Current only** draws the live lines. **Fade over time** uses the spacing, history-count and decay controls. **Persist all exposures** retains every spaced sample from the start through the cursor. Older traces are thinner and less opaque, so they appear lighter on the pitch. Seeking backward rebuilds that history. The final cursor position displays the entire segment’s exposures.
+
+## Stable comparison workspace
+
+Both panels reserve the same header, state, clock, pitch, chart, player-selection and boundary-control slots at each breakpoint. Missing data uses that geometry. Long labels expose their full text on hover. The player card opens in the native modal layer and the trim controls open over the panel.
+
+A shared URL stores the source, both clip selections and filters, trims, selected players, paused cursor, speed, layout, focused line and display settings. Reset settings restores the display defaults. Swapping moves each complete selection to the opposite panel. The other-half shortcut searches A’s match, prioritizing the same focal team, then segment type, then closest duration and earliest start. A missing candidate disables the shortcut.
+
+Outside form controls, Space plays or pauses, arrows step to the adjacent sample on the first available pitch, brackets change speed, and 1 or 2 changes the layout. Escape closes the modal card. Per-match role dictionaries supply hover labels without fetching a full player card.

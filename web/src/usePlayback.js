@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 
 // One continuous clock drives both canvases. React only samples it for text and charts.
-export function usePlayback(duration) {
-  const [clock] = useState(() => ({ value: 1, listeners: new Set() }));
-  const [cursor, setCursor] = useState(1),
+export function usePlayback(duration, initial) {
+  const [clock] = useState(() => ({
+    value: initial.cursor,
+    listeners: new Set(),
+  }));
+  const [cursor, setCursor] = useState(initial.cursor),
     [playing, setPlaying] = useState(false),
-    [speed, setSpeed] = useState(1);
+    [speed, setSpeed] = useState(initial.speed);
   const publish = useCallback(
     (value) => {
       clock.value = Math.max(0, Math.min(1, value));
