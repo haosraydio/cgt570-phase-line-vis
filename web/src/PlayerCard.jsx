@@ -1,11 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
-import { lineNames } from "./data";
+import { assetUrl, lineNames } from "./data";
 
-const files = import.meta.glob("../../data/processed/players/*/*.json", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+function unpack(card) {
+  const totals = Array(7).fill(0),
+    heat = Array(48).fill(0),
+    frames = {};
+  for (const row of card.samples) {
+    for (let i = 0; i < 7; i++) totals[i] += row[i];
+    for (let i = 7; i < row.length; i += 2) heat[row[i]] += row[i + 1];
+    frames[totals[0]] = [
+      totals[1],
+      totals[2],
+      totals[3] / 10,
+      totals[4],
+      totals[5],
+      card.full[5] === null ? null : totals[6],
+      heat.slice(),
+    ];
+  }
+  return { role: card.role, full: card.full, frames };
+}
 
 export default function PlayerCard({
   clip,
@@ -29,14 +43,14 @@ export default function PlayerCard({
     const controller = new AbortController();
     setData(null);
     setError("");
-    const key =
-      "../../data/processed/players/" + clip.statsKey + "/" + p.id + ".json";
     async function read() {
-      if (!files[key])
-        throw Error("Player measures are unavailable for this clip.");
-      const response = await fetch(files[key], { signal: controller.signal });
+      const response = await fetch(
+        assetUrl("players/" + clip.statsKey + "/" + p.id),
+        { signal: controller.signal },
+      );
       if (!response.ok) throw Error("Could not load player measures.");
-      setData(await response.json());
+      const card = await response.json();
+      if (!controller.signal.aborted) setData(unpack(card));
     }
     read().catch((e) => {
       if (!controller.signal.aborted) setError(e.message);

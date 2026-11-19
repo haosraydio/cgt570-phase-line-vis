@@ -9,8 +9,10 @@ export function geometry(frame, clip, count) {
   const heights = groups.map(
     (g) => g.reduce((sum, p) => sum + p[0], 0) / g.length + clip.size[0] / 2,
   );
-  const widths = groups.map(
-    (g) => Math.max(...g.map((p) => p[1])) - Math.min(...g.map((p) => p[1])),
+  const widths = groups.map((g) =>
+    g.length
+      ? Math.max(...g.map((p) => p[1])) - Math.min(...g.map((p) => p[1]))
+      : NaN,
   );
   const all = groups.flat(),
     centroid = [0, 1].map(
@@ -64,7 +66,11 @@ export default function Metrics({
           <div className="chart" key={name} title={meaning}>
             <div>
               <span>{name}</span>
-              <output>{values[row][m][focus].toFixed(1)} m</output>
+              <output>
+                {Number.isFinite(values[row][m][focus])
+                  ? values[row][m][focus].toFixed(1) + " m"
+                  : "Unavailable"}
+              </output>
             </div>
             <svg
               viewBox="0 0 200 35"
@@ -91,10 +97,19 @@ export default function Metrics({
                 />
               ))}
               {values[0][m].map((_, k) => (
-                <polyline
+                <path
                   key={k}
-                  points={values
-                    .map((v, i) => x(i) + "," + y(v[m][k]))
+                  d={values
+                    .map((v, i) =>
+                      Number.isFinite(v[m][k])
+                        ? (i && Number.isFinite(values[i - 1][m][k])
+                            ? "L"
+                            : "M") +
+                          x(i) +
+                          "," +
+                          y(v[m][k])
+                        : "",
+                    )
                     .join(" ")}
                   fill="none"
                   stroke={m === 2 ? "#46554b" : paint[k]}

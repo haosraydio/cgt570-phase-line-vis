@@ -1,12 +1,11 @@
 import csv
 import itertools
+import json
+from statistics import median
 
 from clips import build, catalog
-from download import RAW
+from download_metrica import directory
 from kloppy import metrica
-
-BASE = RAW / "metrica"
-WINDOWS = [(1789, 2289, 1), (89505, 90005, -1)]
 
 
 def phase_bands(events, start, end, half):
@@ -36,49 +35,115 @@ def phase_bands(events, start, end, half):
     return bands
 
 
-def main():
-    data = metrica.load_tracking_csv(
-        str(BASE / "RawTrackingData_Home_Team.csv"),
-        str(BASE / "RawTrackingData_Away_Team.csv"),
-        sample_rate=0.2,
-        coordinates="kloppy",
-    )
-    with (BASE / "RawEventsData.csv").open() as handle:
-        events = list(csv.DictReader(handle))
+def load_game(game):
+    base = directory(game)
+    if game == 3:
+        data = metrica.load_tracking_epts(
+            base / "metadata.xml",
+            base / "tracking.txt",
+            coordinates="kloppy",
+            sample_rate=0.2,
+        )
+        raw = json.loads((base / "events.json").read_text())["data"]
+        events = [
+            {
+                "Team": e["team"]["name"],
+                "Type": e["type"]["name"],
+                "Period": e["period"],
+                "Start Frame": e["start"]["frame"],
+                "From": (e["from"] or {}).get("id"),
+                "End X": e["end"]["x"],
+            }
+            for e in raw
+            if e.get("team")
+        ]
+    else:
+        data = metrica.load_tracking_csv(
+            str(base / "RawTrackingData_Home_Team.csv"),
+            str(base / "RawTrackingData_Away_Team.csv"),
+            coordinates="kloppy",
+            sample_rate=0.2,
+        )
+        with (base / "RawEventsData.csv").open() as stream:
+            events = list(csv.DictReader(stream))
+        for e in events:
+            e["From"] = e["From"].replace("Player", e["Team"].lower() + "_")
+    # Determine attack direction from shot endpoints for each team and half.
+    teams = data.metadata.teams
+    signs = {}
+    for half in (1, 2):
+        votes = [
+            ((float(e["End X"]) - 0.5) * (1 if e["Team"] == teams[0].name else -1))
+            for e in events
+            if int(e["Period"]) == half
+            and e["Type"] == "SHOT"
+            and e["End X"] not in (None, "")
+        ]
+        home_sign = 1 if median(votes) > 0 else -1
+        signs.update(
+            {(teams[0].name, half): home_sign, (teams[1].name, half): -home_sign}
+        )
+    return data, events, signs
+
+
+def prepare(game):
+    data, events, signs = load_game(game)
+    hz = data.metadata.frame_rate
+    teams = {team.name: team.team_id for team in data.metadata.teams}
+    first = {
+        half: min(f.frame_id for f in data.records if f.period and f.period.id == half)
+        for half in (1, 2)
+    }
     rows = []
-    for start, end, sign in WINDOWS:
+    match = f"Sample Game {game}"
+    for shot in events:
+        if shot["Type"] != "SHOT":
+            continue
+        half = int(shot["Period"])
+        team = shot["Team"]
+        end = int(shot["Start Frame"])
+        start = max(first[half], end - 20 * hz)
+        if end - start < 10 * hz:
+            continue
         ticks = [
             {
                 "f": int(e["Start Frame"]),
                 "type": e["Type"],
                 "team": e["Team"],
-                "player": e["From"].replace("Player", e["Team"].lower() + "_"),
+                "player": e["From"],
             }
             for e in events
-            if start <= int(e["Start Frame"]) <= end
+            if int(e["Period"]) == half and start <= int(e["Start Frame"]) <= end
         ]
-        team = data.metadata.teams[0]
+        clip_id = (
+            f"metrica-{start}"
+            if game == 1 and start in (1789, 89505)
+            else f"metrica-{game}-shot-{end}"
+        )
         rows.append(
             build(
                 data.records,
-                clip_id=f"metrica-{start}",
+                clip_id=clip_id,
                 source="Metrica",
-                match="Sample Game 1",
-                team_id=team.team_id,
+                match=match,
+                team_id=teams[team],
                 label="Shot approach",
                 start=start,
                 end=end,
-                clock=start / 25,
-                hz=25,
+                clock=start / hz,
+                hz=hz,
                 length=105,
                 width=68,
-                sign=sign,
+                sign=signs[team, half],
+                lateral_sign=-1 if game == 3 else 1,
                 events=ticks,
-                phases=phase_bands(events, start, end, 1 if sign == 1 else 2),
+                phases=phase_bands(events, start, end, half),
             )
         )
-    catalog("Metrica", rows)
+    catalog(f"metrica-{game}", "Metrica", match, teams, rows)
+    print(match, len(rows), flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    for game in (1, 2, 3):
+        prepare(game)

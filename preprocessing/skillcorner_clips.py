@@ -4,6 +4,7 @@ import csv
 import io
 import itertools
 import json
+from types import SimpleNamespace
 
 from clips import build, catalog, write_json
 from download import OUT, RAW
@@ -17,7 +18,6 @@ def read_rows(path):
 
 
 def recommendations(rows):
-    seen = set()
     for a, b, c in zip(rows, rows[1:], rows[2:]):
         chain = [a, b, c]
         if [r["team_in_possession_phase_type"] for r in chain] != [
@@ -26,11 +26,7 @@ def recommendations(rows):
             "finish",
         ]:
             continue
-        team = a["team_in_possession_id"]
-        if (
-            team in seen
-            or len({(r["period"], r["team_in_possession_id"]) for r in chain}) != 1
-        ):
+        if len({(r["period"], r["team_in_possession_id"]) for r in chain}) != 1:
             continue
         if any(
             u["frame_end"] != v["frame_start"]
@@ -39,7 +35,6 @@ def recommendations(rows):
         ):
             continue
         if 100 <= int(c["frame_end"]) - int(a["frame_start"]) <= 300:
-            seen.add(team)
             yield chain, False
     for r in rows:
         if (
@@ -47,7 +42,6 @@ def recommendations(rows):
             and 100 <= int(r["frame_end"]) - int(r["frame_start"]) <= 300
         ):
             yield [r], True
-            break
 
 
 def prepare(match):
@@ -55,36 +49,42 @@ def prepare(match):
     meta = json.loads((base / "match.json").read_text(encoding="utf-8"))
     events = read_rows(base / "dynamic_events.csv")
     options = list(recommendations(read_rows(base / "phases_of_play.csv")))
-    spans = {
-        int(chain[0]["frame_start"]): int(chain[-1]["frame_end"])
+    wanted = {
+        round(
+            int(chain[0]["frame_start"])
+            + j * (int(chain[-1]["frame_end"]) - int(chain[0]["frame_start"])) / 50
+        )
         for chain, _ in options
+        for j in range(51)
     }
-    chunks = {a: [] for a in spans}
+    raw_frames = {}
+    lines = []
     with (base / "tracking_extrapolated.jsonl").open("rb") as raw:
         for line in raw:
-            row = json.loads(line)
-            for a, b in spans.items():
-                if a <= row["frame"] <= b:
-                    chunks[a].append(line)
+            frame = json.loads(line)
+            if frame["frame"] in wanted:
+                raw_frames[frame["frame"]] = frame
+                lines.append(line)
+    data = skillcorner.load(
+        str(base / "match.json"),
+        io.BytesIO(b"".join(lines)),
+        coordinates="kloppy",
+        data_version="V3",
+        include_empty_frames=True,
+    )
+    records = {f.frame_id: f for f in data.records}
+    periods = {p.id: p for p in data.metadata.periods}
+    detected = {
+        n: {str(p["player_id"]): p["is_detected"] for p in f["player_data"]}
+        for n, f in raw_frames.items()
+    }
     teams = {str(meta[k]["id"]): meta[k]["name"] for k in ("home_team", "away_team")}
     rows = []
+    used = set()
     for chain, defending in options:
         first = chain[0]
         start = int(first["frame_start"])
-        end = spans[start]
-        data = skillcorner.load(
-            str(base / "match.json"),
-            io.BytesIO(b"".join(chunks[start])),
-            coordinates="kloppy",
-            data_version="V3",
-        )
-        raw_frames = [json.loads(line) for line in chunks[start]]
-        detected = {
-            f["frame"]: {
-                str(p["player_id"]): p["is_detected"] for p in f["player_data"]
-            }
-            for f in raw_frames
-        }
+        end = int(chain[-1]["frame_end"])
         possession = first["team_in_possession_id"]
         focal = next(t for t in teams if t != possession) if defending else possession
         sign = 1 if first["attacking_side"] == "left_to_right" else -1
@@ -112,15 +112,34 @@ def prepare(match):
             }
             for e in events
             if e["event_type"] == "player_possession"
+            and e["period"] == first["period"]
             and start <= int(e["frame_end"]) <= end
         ]
         minute, sec = first["time_start"].split(":")
+        clip_id = f"sc-{match}-{start}"
+        if clip_id in used:
+            clip_id += "-block"
+        used.add(clip_id)
+        half = int(first["period"])
+        samples = []
+        for j in range(51):
+            n = round(start + j * (end - start) / 50)
+            f = records.get(n)
+            if f is None or f.period.id != half:
+                f = SimpleNamespace(
+                    frame_id=n,
+                    period=periods[half],
+                    players_data={},
+                    ball_coordinates=None,
+                )
+            samples.append(f)
         row = build(
-            data.records,
-            clip_id=f"sc-{match}-{start}",
+            samples,
+            clip_id=clip_id,
             source="SkillCorner",
             match=" vs ".join(teams.values()),
             team_id=focal,
+            team_name=teams[focal],
             label="Medium block" if defending else "BUILD UP–FINISH",
             start=start,
             end=end,
@@ -140,14 +159,24 @@ def prepare(match):
         )
         path = OUT / (row["id"] + ".json")
         clip = json.loads(path.read_text(encoding="utf-8"))
-        possessions = {f["frame"]: f["possession"]["player_id"] for f in raw_frames}
         for f in clip["frames"]:
-            carrier = possessions[f["id"]]
+            raw = raw_frames.get(f["id"])
+            carrier = (
+                raw["possession"]["player_id"]
+                if raw and raw["period"] == half
+                else None
+            )
+            if raw is None or raw["period"] != half:
+                f["det"] = [None] * len(f["p"])
             f["carrier"] = str(carrier) if carrier is not None else None
         write_json(path, clip)
         rows.append(row)
+    catalog(
+        "sc-" + match, "SkillCorner", " vs ".join(teams.values()), teams.values(), rows
+    )
     return rows
 
 
 if __name__ == "__main__":
-    catalog("SkillCorner", [row for match in MATCHES for row in prepare(match)])
+    for match in MATCHES:
+        prepare(match)

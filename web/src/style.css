@@ -740,3 +740,46 @@ input[type="checkbox"] {
     margin-top: 5px;
   }
 }
+
+.selector > .selection-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.selector .facets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(66px, 0.52fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.selector .selection-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.selector {
+  align-items: flex-start;
+}
+.selector b {
+  margin-top: 18px;
+}
+@media (max-width: 600px) {
+  .title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title label {
+    width: 100%;
+  }
+  .title select {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1;
+  }
+  .selectors.grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .selector .facets {
+    grid-template-columns: minmax(0, 1fr) minmax(78px, 0.6fr) minmax(0, 1fr);
+  }
+}

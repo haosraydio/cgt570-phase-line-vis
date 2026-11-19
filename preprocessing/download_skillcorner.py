@@ -1,9 +1,31 @@
 import hashlib
+import json
 
 from download import RAW, fetch
 
 REV = "4340d274572876239c154c90bc507a9b3250a656"
-MATCHES = ("1925299", "1996435")
+MATCHES = (
+    "1874553",
+    "1886347",
+    "1899585",
+    "1925299",
+    "1927964",
+    "1953632",
+    "1959846",
+    "1986691",
+    "1996435",
+    "1996436",
+    "2006229",
+    "2006363",
+    "2007448",
+    "2007721",
+    "2010085",
+    "2011166",
+    "2013725",
+    "2015213",
+    "2016236",
+    "2017461",
+)
 
 
 def download(match):
@@ -28,5 +50,15 @@ def download(match):
 
 
 if __name__ == "__main__":
+    index = fetch(
+        f"https://raw.githubusercontent.com/SkillCorner/opendata/{REV}/data/matches.json",
+        RAW / "skillcorner" / "matches.json",
+    )
+    listed = sorted(
+        str(row["id"]) for row in json.loads(index.read_text(encoding="utf-8"))
+    )
+    if listed != sorted(MATCHES):
+        raise ValueError("The pinned index and the released match inventory disagree")
     for match in MATCHES:
         download(match)
+        print(match, flush=True)

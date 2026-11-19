@@ -7,7 +7,7 @@ from datetime import datetime
 
 from clips import build, catalog
 from download import RAW
-from download_idsse import MATCH
+from download_idsse import MATCHES
 from kloppy import sportec
 from lxml import etree as ET
 
@@ -152,7 +152,11 @@ def candidates(base):
 
 def tracking_subset(base, windows):
     root = ET.Element("Positions")
-    wanted = {i for c in windows for i in range(c["start"], c["end"] + 1)}
+    wanted = {
+        round(c["start"] + j * (c["end"] - c["start"]) / 50)
+        for c in windows
+        for j in range(51)
+    }
     for group in sets(base / "tracking.xml"):
         section = ET.SubElement(root, "FrameSet", dict(group.attrib))
         for frame in group:
@@ -170,22 +174,8 @@ def prepare(match):
         "Qualifying shots:",
         [(r["half"], r["team"], r["end"], r["rear"]) for r in options],
     )
-    pair = next(
-        (
-            [a, b]
-            for rear in (True, False)
-            for a in options
-            for b in options
-            if a["half"] < b["half"]
-            and a["team"] == b["team"]
-            and (not rear or a["rear"] and b["rear"])
-        ),
-        None,
-    )
-    chosen = pair or options[:2]
-    if len(chosen) < 2:
-        raise ValueError("Need two qualifying shot-ending possessions")
-    data = tracking_subset(base, chosen)
+    chosen = options
+    data = tracking_subset(base, chosen) if chosen else None
     general = meta.find(".//General")
     teams = {e.get("TeamId"): e.get("TeamName") for e in meta.iter("Team")}
     keepers = {
@@ -198,8 +188,10 @@ def prepare(match):
     for c in chosen:
         team = c["team"]
         label = "Buildup to shot" if c["rear"] else "Possession to shot"
-        for tick in c["events"]:
-            tick["team"] = teams.get(tick["team"], "Unresolved")
+        ticks = [
+            {**tick, "team": teams.get(tick["team"], "Unresolved")}
+            for tick in c["events"]
+        ]
         output.append(
             build(
                 data.records,
@@ -216,16 +208,25 @@ def prepare(match):
                 length=float(env.get("PitchX")),
                 width=float(env.get("PitchY")),
                 keepers=keepers,
-                events=c["events"],
+                events=ticks,
                 phases=[
                     {"a": c["start"], "b": c["end"], "name": label, "team": teams[team]}
                 ],
             )
         )
+    catalog(
+        "idsse-" + match,
+        "IDSSE",
+        general.get("MatchTitle").replace(":", " vs "),
+        teams.values(),
+        output,
+    )
     return output
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--match", default=MATCH)
-    catalog("IDSSE", prepare(parser.parse_args().match))
+    parser.add_argument("--match", choices=MATCHES)
+    match = parser.parse_args().match
+    for key in [match] if match else MATCHES:
+        prepare(key)

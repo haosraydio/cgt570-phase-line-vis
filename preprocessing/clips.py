@@ -3,6 +3,7 @@
 import json
 from bisect import bisect_left
 from itertools import combinations, pairwise
+from math import isfinite
 from statistics import median
 
 from download import OUT
@@ -60,6 +61,8 @@ def build(
     phases=(),
     detected=None,
     keepers=(),
+    lateral_sign=None,
+    team_name=None,
 ):
     by_id = {f.frame_id: f for f in records if start <= f.frame_id <= end}
     ids = sorted(by_id)
@@ -92,16 +95,24 @@ def build(
         ),
     )
     focal = [i for i, p in enumerate(players) if str(p.team.team_id) == str(team_id)]
-    if not focal:
+    if not focal and not team_name:
         raise ValueError(f"No players for team {team_id}")
 
     def xy(point):
-        if point is None:
+        if point is None or not (isfinite(point.x) and isfinite(point.y)):
             return None
         return [
             round((point.x - 0.5) * length * sign, 1),
             round(
-                (point.y - 0.5) * width * sign * (1 if source == "Metrica" else -1), 1
+                (point.y - 0.5)
+                * width
+                * sign
+                * (
+                    lateral_sign
+                    if lateral_sign is not None
+                    else (1 if source == "Metrica" else -1)
+                ),
+                1,
             ),
         ]
 
@@ -123,7 +134,7 @@ def build(
         if (points := [f["p"][i][0] for f in frames if f["p"][i]])
     }
     goalies = [i for i in means if str(players[i].player_id) in keepers]
-    for i in goalies or [min(means, key=means.get)]:
+    for i in goalies or ([min(means, key=means.get)] if means else []):
         del means[i]
     roster = [
         {
@@ -142,7 +153,7 @@ def build(
         "id": clip_id,
         "source": source,
         "match": match,
-        "team": roster[focal[0]]["team"],
+        "team": team_name or roster[focal[0]]["team"],
         "label": label,
         "half": chosen[0].period.id,
         "start": round(clock, 2),
@@ -156,7 +167,10 @@ def build(
         sign=sign,
         size=[length, width],
         players=roster,
-        lines={k: lock_lines(means, k) for k in (3, 4)},
+        lines={
+            k: (lock_lines(means, k) if len(means) >= k else [[] for _ in range(k)])
+            for k in (3, 4)
+        },
         frames=frames,
         events=list(events),
         phases=list(phases),
@@ -165,7 +179,29 @@ def build(
     return summary
 
 
-def catalog(source, rows):
-    index = OUT / "index.json"
-    old = json.loads(index.read_text(encoding="utf-8")) if index.exists() else []
-    write_json(index, [c for c in old if c["source"] != source] + rows)
+def catalog(key, source, match, teams, rows):
+    """One compact match index. Independent match rebuilds never overwrite another."""
+    labels = sorted({r["label"] for r in rows})
+    teams = list(dict.fromkeys([*teams, *(r["team"] for r in rows)]))
+    segments = [
+        [
+            r["id"],
+            teams.index(r["team"]),
+            labels.index(r["label"]),
+            r["half"],
+            r["start"],
+            r["duration"],
+        ]
+        for r in rows
+    ]
+    write_json(
+        OUT / "catalog" / (key + ".json"),
+        {
+            "key": key,
+            "source": source,
+            "match": match,
+            "teams": teams,
+            "labels": labels,
+            "segments": segments,
+        },
+    )

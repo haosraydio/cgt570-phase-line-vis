@@ -8,7 +8,7 @@ CGT 570 Information Visualization · Purdue · Fall 2026 · Group project report
 
 **RQ-I.** Which structural differences can the aligned traces reveal in these examples, and how can the reader trace a team-level observation to an individual player?
 
-We rotate each focal team's attack upward, lock outfield membership for the source window and connect the members laterally at each instant. Both canvases use one physical scale. Brushing identifies the same fraction of elapsed time in each clip. Static history preserves where the lines have been while the current, saturated lines show where they are now. The four metric plots let a reader check a visual impression in meters. Choosing a different number of lines changes the partition and can change the conclusion. Detailed definitions and thresholds are in [Decisions](DECISIONS.md).
+We rotate each focal team's attack upward, lock outfield membership for the source window and connect the members in their starting lateral order. A crossing can reveal a change in their relative positions. Readers can switch to current lateral order to examine the line envelope. Both canvases use one physical scale. Brushing identifies the same fraction of elapsed time in each clip. Static history preserves where the lines have been while the current, saturated lines show where they are now. The four metric plots let a reader check a visual impression in meters. Choosing a different number of lines changes the partition and can change the conclusion. Detailed definitions and thresholds are in [Decisions](DECISIONS.md).
 
 ## Related work and perceptual rationale
 

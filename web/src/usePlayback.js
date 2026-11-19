@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 // One continuous clock drives both canvases. React only samples it for text and charts.
 export function usePlayback(duration) {
@@ -6,15 +6,21 @@ export function usePlayback(duration) {
   const [cursor, setCursor] = useState(1),
     [playing, setPlaying] = useState(false),
     [speed, setSpeed] = useState(1);
-  function publish(value) {
-    clock.value = Math.max(0, Math.min(1, value));
-    for (const draw of clock.listeners) draw(clock.value);
-  }
-  function seek(value) {
-    setPlaying(false);
-    publish(value);
-    setCursor(clock.value);
-  }
+  const publish = useCallback(
+    (value) => {
+      clock.value = Math.max(0, Math.min(1, value));
+      for (const draw of clock.listeners) draw(clock.value);
+    },
+    [clock],
+  );
+  const seek = useCallback(
+    (value) => {
+      setPlaying(false);
+      publish(value);
+      setCursor(clock.value);
+    },
+    [clock, publish],
+  );
   function toggle() {
     if (playing) {
       seek(clock.value);
@@ -43,6 +49,6 @@ export function usePlayback(duration) {
     }
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
-  }, [clock, playing, duration, speed]);
+  }, [clock, playing, duration, speed, publish]);
   return { clock, cursor, playing, speed, setSpeed, seek, toggle };
 }

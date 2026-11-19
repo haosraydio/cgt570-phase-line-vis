@@ -13,18 +13,25 @@ import {
 } from "./field";
 import { overlays } from "./overlays";
 
-function linePoints(group, positions) {
-  return group
-    .map((i) => positions[i])
-    .filter(Boolean)
-    .sort((a, b) => a[0] - b[0]);
+function linePoints(group, positions, currentOrder) {
+  const points = group.map((i) => positions[i]).filter(Boolean);
+  return currentOrder ? points.sort((a, b) => a[0] - b[0]) : points;
 }
-function lines(g, groups, positions, paint, active, opacity, width) {
+function lines(
+  g,
+  groups,
+  positions,
+  paint,
+  active,
+  opacity,
+  width,
+  currentOrder,
+) {
   g.lineJoin = "round";
   g.lineCap = "round";
   g.lineWidth = width;
   groups.forEach((group, k) => {
-    const points = linePoints(group, positions);
+    const points = linePoints(group, positions, currentOrder);
     if (points.length < 2) return;
     g.globalAlpha = opacity * (active != null && active !== k ? 0.18 : 1);
     g.beginPath();
@@ -48,11 +55,18 @@ export default function Pitch({
   const node = useRef(null),
     live = useRef([]);
   const data = useMemo(() => indexClip(clip), [clip]);
+  const groups = useMemo(() => {
+    const anchor = clip.players.map(
+      (_, i) => data.frames.find((frame) => frame[i])?.[i][0] ?? Infinity,
+    );
+    return clip.lines[options.count].map((line) =>
+      [...line].sort((a, b) => anchor[a] - anchor[b] || a - b),
+    );
+  }, [clip, data, options.count]);
   useEffect(() => {
     const canvas = node.current,
       g = canvas.getContext("2d", { alpha: false });
-    const paint = colors(options.count),
-      groups = clip.lines[options.count];
+    const paint = colors(options.count);
     const memberships = clip.players.map((_, i) =>
       groups.findIndex((line) => line.includes(i)),
     );
@@ -78,9 +92,10 @@ export default function Pitch({
         bucket = group;
         const h = history.ctx;
         h.clearRect(0, 0, WIDTH, HEIGHT);
-        if (options.exposure) {
+        if (options.exposure !== "current") {
+          const persistent = options.exposure === "persist";
           for (
-            let j = Math.max(0, group - options.history + 1);
+            let j = persistent ? 0 : Math.max(0, group - options.history + 1);
             j <= group;
             j++
           ) {
@@ -93,16 +108,29 @@ export default function Pitch({
               data.frames[sample],
               paint,
               activeLine,
-              0.48 * Math.exp(-age * options.decay),
-              0.33,
+              persistent
+                ? 0.14 + 0.4 * (1 - age)
+                : 0.48 * Math.exp(-age * options.decay),
+              persistent ? 0.12 + 0.3 * (1 - age) : 0.33,
+              options.currentOrder,
             );
           }
         }
       }
       g.drawImage(base.node, 0, 0, WIDTH, HEIGHT);
-      if (options.exposure) g.drawImage(history.node, 0, 0, WIDTH, HEIGHT);
+      if (options.exposure !== "current")
+        g.drawImage(history.node, 0, 0, WIDTH, HEIGHT);
       if (options.formation)
-        lines(g, groups, positions, paint, activeLine, 1, 0.57);
+        lines(
+          g,
+          groups,
+          positions,
+          paint,
+          activeLine,
+          1,
+          0.57,
+          options.currentOrder,
+        );
       const frame = clip.frames[idx],
         carrier = data.carriers[idx];
       if (options.players) {
@@ -185,7 +213,7 @@ export default function Pitch({
       clock.listeners.delete(render);
       observer.disconnect();
     };
-  }, [clip, clock, data, options, activeLine, selected]);
+  }, [clip, clock, data, groups, options, activeLine, selected]);
   function pick(e) {
     const rect = node.current.getBoundingClientRect();
     const target = [
@@ -208,8 +236,8 @@ export default function Pitch({
       return;
     }
     if (options.formation)
-      for (const [k, group] of clip.lines[options.count].entries()) {
-        const line = linePoints(group, pts);
+      for (const [k, group] of groups.entries()) {
+        const line = linePoints(group, pts, options.currentOrder);
         if (
           line.some(
             (p, j) => j > 0 && segmentDistance(line[j - 1], p, target) < 1.3,

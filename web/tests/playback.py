@@ -19,6 +19,25 @@ CanvasRenderingContext2D.prototype.arc = function(x,y,r,...rest) {
   }
   return originalArc.call(this,x,y,r,...rest);
 };
+const ctx = CanvasRenderingContext2D.prototype;
+for (const method of ['moveTo','lineTo']) {
+  const original=ctx[method];
+  ctx[method]=function(x,y,...rest) {
+    if (window.lineAudit) {
+      if(method==='moveTo') this.auditPath=[];
+      if(this.auditPath) this.auditPath.push(x);
+    }
+    return original.call(this,x,y,...rest);
+  };
+}
+const stroke=ctx.stroke;
+ctx.stroke=function(...args) {
+  if(window.lineAudit && this.strokeStyle==='#009e73' && this.auditPath) {
+    window.lineAudit.push({width:this.lineWidth,alpha:this.globalAlpha,x:this.auditPath.slice(),
+      live:this.canvas===document.querySelector('canvas.pitch'),off:!this.canvas.isConnected});
+  }
+  return stroke.apply(this,args);
+};
 """
 
 
@@ -62,9 +81,45 @@ def main(url):
             change(label, lambda control: control.press("ArrowRight"))
         for label in ("Focal team color", "Opponent color"):
             change(label, lambda control: control.fill("#c53954"))
-        for label in ("Formation lines", "Multiple exposures"):
+        page.evaluate("window.lineAudit=[]")
+        for label in ("Formation lines", "Order by current position"):
             toggle(label)
             toggle(label)
+        geometries = page.evaluate(
+            "window.lineAudit.filter(p=>p.live && Math.abs(p.width-.57)<.001).map(p=>p.x)"
+        )
+        assert any(xs == sorted(xs) for xs in geometries)
+        assert geometries[-1] != sorted(geometries[-1]), (
+            "Locked midfield must retain the observed crossing"
+        )
+        mode = page.get_by_label("Exposure mode", exact=True)
+        change("Exposure mode", lambda c: c.select_option("current"))
+        current = pixels()
+        mode.select_option("fade")
+        page.get_by_label("Spacing", exact=True).press("Home")
+        page.get_by_label("History", exact=True).press("Home")
+        fading = pixels()
+        page.evaluate("window.lineAudit=[]")
+
+        mode.select_option("persist")
+        persistent = pixels()
+        history = page.evaluate("window.lineAudit.filter(p=>p.off)")
+        assert len(history) >= 50, (
+            "The entire sampled history must survive a one-trace fade limit"
+        )
+        assert (
+            history[0]["alpha"] < history[49]["alpha"]
+            and history[0]["width"] < history[49]["width"]
+        )
+        page.evaluate("window.lineAudit=null")
+
+        assert len({current, fading, persistent}) == 3
+        page.get_by_label("Shared time").press("Home")
+        assert pixels() != persistent
+        page.get_by_label("Shared time").press("End")
+        assert pixels() == persistent, (
+            "Seeking must reconstruct the same exposure history"
+        )
         page.get_by_label("Inspect player A").select_option(index=3)
         page.get_by_role("button", name="Map this player").click()
         expect(page.get_by_role("dialog")).to_have_count(0)

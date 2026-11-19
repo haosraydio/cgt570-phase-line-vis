@@ -1,14 +1,27 @@
-import index from "../../data/processed/index.json";
-const files = import.meta.glob("../../data/processed/*.json", {
-  query: "?url",
-  import: "default",
+const manifests = import.meta.glob("../../data/processed/catalog/*.json", {
   eager: true,
+  import: "default",
 });
-export const catalog = index;
+export const matches = Object.values(manifests);
+export const catalog = matches.flatMap((m) =>
+  m.segments
+    .map(([id, team, label, half, start, duration]) => ({
+      id,
+      matchKey: m.key,
+      source: m.source,
+      match: m.match,
+      team: m.teams[team],
+      label: m.labels[label],
+      half,
+      start,
+      duration,
+    }))
+    .sort((a, b) => a.half - b.half || a.start - b.start),
+);
+export const assetUrl = (name) =>
+  import.meta.env.BASE_URL + "segments/" + name + ".json";
 export async function readClip(id, signal) {
-  const response = await fetch(files["../../data/processed/" + id + ".json"], {
-    signal,
-  });
+  const response = await fetch(assetUrl(id), { signal });
   if (!response.ok) throw Error("Could not open the selected clip.");
   return response.json();
 }

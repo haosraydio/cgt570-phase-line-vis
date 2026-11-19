@@ -1,6 +1,6 @@
 """Compute player cards from full match feeds. Geometry remains a separate clip asset."""
 
-import csv
+import argparse
 import json
 import math
 from bisect import bisect_left, bisect_right
@@ -10,8 +10,8 @@ from xml.etree.ElementTree import parse
 
 from clips import write_json
 from download import OUT, RAW
-from download_skillcorner import MATCHES
 from idsse_clips import actions, ball_clock, event_log, sets
+from metrica_clips import load_game
 from skillcorner_clips import read_rows
 
 HZ = 5
@@ -61,35 +61,32 @@ class Player:
         self.heat[r * 6 + c] += 1
 
 
-def metrica_data(players, events):
-    base = RAW / "metrica"
-    for side in ("Home", "Away"):
-        with (base / f"RawTrackingData_{side}_Team.csv").open() as stream:
-            reader = csv.reader(stream)
-            next(reader)
-            numbers = next(reader)[3:-2:2]
-            next(reader)
-            for row in reader:
-                n = int(row[1])
-                if n % 5:
-                    continue
-                half = int(row[0])
-                sign = (1 if side == "Home" else -1) * (1 if half == 1 else -1)
-                for i, no in enumerate(numbers):
-                    pid = side.lower() + "_" + no
-                    if pid not in players:
-                        continue
-                    x, y = map(float, row[3 + 2 * i : 5 + 2 * i])
-                    if math.isfinite(x) and math.isfinite(y):
-                        players[pid].add(
-                            n, half, (x - 0.5) * 105, (0.5 - y) * 68, sign, 105, 68, 25
-                        )
-    for e in read_rows(base / "RawEventsData.csv"):
-        kind = e["Type"]
-        if kind not in {"PASS", "SHOT", "RECOVERY", "BALL LOST"}:
+def metrica_data(game, players, events):
+    data, log, signs = load_game(game)
+    for frame in data.records:
+        if not frame.period:
             continue
-        pid = e["Team"].lower() + "_" + e["From"].removeprefix("Player")
-        events[pid].append((int(e["Start Frame"]), kind == "PASS", kind == "PASS"))
+        half = frame.period.id
+        for p, track in frame.players_data.items():
+            xy = track.coordinates
+            if not xy or not math.isfinite(xy.x + xy.y):
+                continue
+            players[p.player_id].add(
+                frame.frame_id,
+                half,
+                (xy.x - 0.5) * 105,
+                (xy.y - 0.5) * 68 * (-1 if game == 3 else 1),
+                signs[p.team.name, half],
+                105,
+                68,
+                25,
+            )
+    for e in log:
+        kind = e["Type"]
+        if kind in {"PASS", "SHOT", "RECOVERY", "BALL LOST"}:
+            events[e["From"]].append(
+                (int(e["Start Frame"]), kind == "PASS", kind == "PASS")
+            )
     return {}
 
 
@@ -107,7 +104,7 @@ def skillcorner_data(match, players, events):
             home_sign = 1 if m["home_team_side"][half - 1] == "left_to_right" else -1
             for p in row["player_data"]:
                 pid = str(p["player_id"])
-                if pid in players and p["x"] is not None and p["y"] is not None:
+                if p["x"] is not None and p["y"] is not None:
                     sign = (
                         home_sign
                         if roster[pid]["team_id"] == m["home_team"]["id"]
@@ -144,9 +141,10 @@ def idsse_data(match, players, events):
         for e in log
         if e[0].tag == "KickOff" and e[0].get("GameSection")
     }
+    roster = {p.get("PersonId") for p in meta.iter("Player")}
     for group in sets(base / "tracking.xml"):
         pid = group.get("PersonId")
-        if pid not in players:
+        if pid not in roster:
             continue
         half = group.get("GameSection")
         sign = 1 if left[half] == group.get("TeamId") else -1
@@ -197,12 +195,37 @@ def attach_counts(snapshot, counts, frame, source):
     ]
 
 
+def pack(snapshots):
+    """Frame and metric deltas, followed by changes to the 48 density cells."""
+    previous = [0] * 7
+    heat = [0] * 48
+    rows = []
+    for frame, values in sorted(snapshots.items()):
+        absolute = [
+            frame,
+            *values[:2],
+            round(values[2] * 10),
+            *values[3:5],
+            values[5] or 0,
+        ]
+        row = [v - p for v, p in zip(absolute, previous)]
+        for cell, (old, new) in enumerate(zip(heat, values[6])):
+            if old != new:
+                row.extend([cell, new - old])
+        rows.append(row)
+        previous = absolute
+        heat = values[6]
+    return rows
+
+
 def compute(key, clips, source, loader):
     targets = defaultdict(set)
     for clip in clips:
         for p in clip["players"]:
             targets[p["id"]].update(f["id"] for f in clip["frames"])
-    players = {pid: Player(frames) for pid, frames in targets.items()}
+    players = defaultdict(
+        lambda: Player(()), {pid: Player(frames) for pid, frames in targets.items()}
+    )
     events = defaultdict(list)
     roles = loader(players, events)
     for pid, player in players.items():
@@ -220,7 +243,7 @@ def compute(key, clips, source, loader):
             OUT / "players" / key / (pid + ".json"),
             {
                 "role": roles.get(pid),
-                "frames": snapshots,
+                "samples": pack(snapshots),
                 "full": attach_counts(player.snapshot(), counts, math.inf, source),
             },
         )
@@ -245,34 +268,29 @@ def compute(key, clips, source, loader):
         write_json(OUT / (c["id"] + ".json"), c)
 
 
-def main():
-    index = json.loads((OUT / "index.json").read_text(encoding="utf-8"))
-
-    def clips(prefix):
-        return [
-            json.loads((OUT / (c["id"] + ".json")).read_text(encoding="utf-8"))
-            for c in index
-            if c["id"].startswith(prefix)
-        ]
-
-    compute("metrica-1", clips("metrica-"), "Metrica", metrica_data)
-    for match in MATCHES:
-        compute(
-            "sc-" + match,
-            clips("sc-" + match),
-            "SkillCorner",
-            partial(skillcorner_data, match),
-        )
-    for match in sorted(
-        {c["id"].split("-")[1] for c in index if c["source"] == "IDSSE"}
-    ):
-        compute(
-            "idsse-" + match,
-            clips("idsse-" + match),
-            "IDSSE",
-            partial(idsse_data, match),
-        )
+def prepare(key):
+    manifest = json.loads(
+        (OUT / "catalog" / (key + ".json")).read_text(encoding="utf-8")
+    )
+    source = manifest["source"]
+    match = key.split("-", 1)[1]
+    clips = [
+        json.loads((OUT / (row[0] + ".json")).read_text(encoding="utf-8"))
+        for row in manifest["segments"]
+    ]
+    if source == "Metrica":
+        loader = partial(metrica_data, int(match))
+    elif source == "IDSSE":
+        loader = partial(idsse_data, match)
+    else:
+        loader = partial(skillcorner_data, match)
+    compute(key, clips, source, loader)
+    print(key, len(clips), flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--match", nargs="+")
+    args = parser.parse_args()
+    for key in args.match or sorted(p.stem for p in (OUT / "catalog").glob("*.json")):
+        prepare(key)

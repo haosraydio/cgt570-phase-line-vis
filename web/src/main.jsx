@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import { catalog, readClip, clock, colors, lineNames } from "./data";
+import Selector from "./Selector";
+import { matches, catalog, readClip, clock, colors, lineNames } from "./data";
 import { usePlayback } from "./usePlayback";
 import Pitch from "./Pitch";
 import Metrics from "./Metrics";
@@ -20,6 +21,7 @@ const disclosures = {
 function useClip(id) {
   const [state, set] = useState({});
   useEffect(() => {
+    if (!id) return;
     const controller = new AbortController();
     readClip(id, controller.signal)
       .then((clip) => {
@@ -54,52 +56,24 @@ function trim(clip, [lo, hi]) {
       })),
   };
 }
-function Selector({ side, id, rows, select }) {
-  const row = rows.find((c) => c.id === id);
-  return (
-    <div className="selector">
-      <b>{side}</b>
-      <div>
-        <label>
-          Match{" "}
-          <select
-            aria-label={"Match " + side}
-            value={row.match}
-            onChange={(e) =>
-              select(rows.find((c) => c.match === e.target.value).id)
-            }
-          >
-            {[...new Set(rows.map((c) => c.match))].map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Clip{" "}
-          <select
-            aria-label={"Clip " + side}
-            value={id}
-            onChange={(e) => select(e.target.value)}
-          >
-            {rows
-              .filter((c) => c.match === row.match)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  H{c.half} {clock(c.start)} · {c.label} · {c.team}
-                </option>
-              ))}
-          </select>
-        </label>
-      </div>
-    </div>
-  );
-}
+const examples = {
+  IDSSE: ["idsse-J03WMX-75094", "idsse-J03WMX-136121"],
+  SkillCorner: ["sc-1925299-10437", "sc-1925299-15041"],
+  Metrica: ["metrica-1789", "metrica-89505"],
+};
 function App() {
   const [source, setSource] = useState(
     catalog.some((c) => c.source === "IDSSE") ? "IDSSE" : catalog[0].source,
   );
-  const rows = catalog.filter((c) => c.source === source);
-  const [ids, setIds] = useState(() => rows.slice(0, 2).map((c) => c.id));
+  const rows = useMemo(
+    () => catalog.filter((c) => c.source === source),
+    [source],
+  );
+  const sourceMatches = useMemo(
+    () => matches.filter((m) => m.source === source),
+    [source],
+  );
+  const [ids, setIds] = useState(() => examples[source]);
   const [dual, setDual] = useState(true);
   const [selected, setSelected] = useState([[], []]);
   const [activeLine, setLine] = useState(null),
@@ -114,7 +88,8 @@ function App() {
     decay: 1.5,
     history: 9,
     formation: true,
-    exposure: true,
+    exposure: "fade",
+    currentOrder: false,
     teamHeat: false,
     playerHeat: false,
     bandwidth: 3,
@@ -133,7 +108,7 @@ function App() {
     phases: true,
     pressure: false,
   });
-  const states = [useClip(ids[0]), useClip(ids[1])];
+  const states = [useClip(ids[0]), useClip(dual ? ids[1] : null)];
   const first = states[0].clip,
     second = states[1].clip;
   const clips = useMemo(
@@ -153,10 +128,10 @@ function App() {
     seek,
     toggle,
   } = usePlayback(maxDuration);
-  function reset() {
+  const reset = useCallback(() => {
     seek(1);
     setSelection(null);
-  }
+  }, [seek]);
   function openPlayer(side, index) {
     seek(playback.value);
     setSelected((current) =>
@@ -187,26 +162,24 @@ function App() {
       [0, 50],
       [0, 50],
     ]);
-    setIds(
-      catalog
-        .filter((c) => c.source === value)
-        .slice(0, 2)
-        .map((c) => c.id),
-    );
+    setIds(examples[value]);
   }
-  function setSlot(i, id) {
-    reset();
-    setSelected((current) => current.map((list, j) => (i === j ? [] : list)));
-    setIds(ids.map((v, j) => (j === i ? id : v)));
-    setBounds(bounds.map((v, j) => (j === i ? [0, 50] : v)));
-  }
+  const setSlot = useCallback(
+    (i, id) => {
+      reset();
+      setSelected((current) => current.map((list, j) => (i === j ? [] : list)));
+      setIds((old) => old.map((v, j) => (j === i ? id : v)));
+      setBounds((old) => old.map((v, j) => (j === i ? [0, 50] : v)));
+    },
+    [reset],
+  );
   function patch(key, value) {
     if (value && (key === "playerHeat" || key === "selectedOnly")) {
       setSelected((current) =>
         current.map((list, i) =>
           list.length || !clips[i]
             ? list
-            : [clips[i].lines[options.count][0][0]],
+            : clips[i].lines[options.count][0].slice(0, 1),
         ),
       );
     }
@@ -253,9 +226,16 @@ function App() {
         <h1>Phase comparison</h1>
         <label>
           Source{" "}
-          <select value={source} onChange={(e) => selectSource(e.target.value)}>
+          <select
+            aria-label="Source"
+            value={source}
+            onChange={(e) => selectSource(e.target.value)}
+          >
             {[...new Set(catalog.map((c) => c.source))].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {s} · {matches.filter((m) => m.source === s).length} matches ·{" "}
+                {catalog.filter((c) => c.source === s).length} segments
+              </option>
             ))}
           </select>
         </label>
@@ -263,10 +243,12 @@ function App() {
       <div className={"selectors grid " + (!dual ? "single" : "")}>
         {ids.slice(0, visible).map((id, i) => (
           <Selector
-            key={i}
+            key={source + i}
+            matches={sourceMatches}
             side={i ? "B" : "A"}
             {...{ rows, id }}
-            select={(id) => setSlot(i, id)}
+            select={setSlot}
+            index={i}
           />
         ))}
       </div>
@@ -313,7 +295,12 @@ function App() {
                   </output>
                 </div>
                 <StateReadout {...{ clip, cursor }} />
-                <div className="direction">Attack ↑</div>
+                <div className="direction">
+                  Attack ↑
+                  {!clip.frames[
+                    Math.round(cursor * (clip.frames.length - 1))
+                  ].p.some(Boolean) && " · Tracking unavailable at this time"}
+                </div>
                 <Pitch
                   {...{ clip, options, activeLine }}
                   clock={playback}
@@ -399,7 +386,11 @@ function App() {
                 </details>
               </>
             ) : (
-              <p>{states[i].error || "Loading clip…"}</p>
+              <p>
+                {!ids[i]
+                  ? "No segments match these filters."
+                  : states[i].error || "Loading clip…"}
+              </p>
             )}
           </article>
         ))}

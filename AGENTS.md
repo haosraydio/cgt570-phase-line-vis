@@ -22,7 +22,7 @@ Use Python 3.12 with venv or uv and prefer kloppy (Metrica, SkillCorner, sportec
 
 ## Datasets
 
-Prototype on Metrica sample-data (three anonymous matches). The two primary sources are SkillCorner Open Data (ten 2024/25 A-League games, MIT, existing Phases of Play) and IDSSE (Bassek et al., 2025, seven games, CC BY 4.0, acknowledge DFL). Preserve SkillCorner is_detected and disclose broadcast extrapolation. Skip body pose. Use IDSSE IDs from paper Table 1: J03WMX, J03WN1, J03WPY, J03WOH, J03WQQ, J03WOY, J03WR9. Disregard the two inconsistent IDs on the mirror card. PFF is optional under specification section 4. Serve only compact pre-cut JSON to browsers.
+Prototype on Metrica sample-data (three anonymous matches). The two primary sources are SkillCorner Open Data (all twenty indexed 2024/25 A-League games, MIT, existing Phases of Play) and IDSSE (Bassek et al., 2025, seven games, CC BY 4.0, acknowledge DFL). Preserve SkillCorner is_detected and disclose broadcast extrapolation. Skip body pose. Use IDSSE IDs from paper Table 1: J03WMX, J03WN1, J03WPY, J03WOH, J03WQQ, J03WOY, J03WR9. Disregard the two inconsistent IDs on the mirror card. PFF is optional under specification section 4. Serve only compact pre-cut JSON to browsers.
 
 ## Product and methods
 

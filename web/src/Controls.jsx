@@ -37,7 +37,19 @@ export default function Controls({ options, patch }) {
         <fieldset>
           <legend>Formation</legend>
           {toggle("formation", "Formation lines")}
-          {toggle("exposure", "Multiple exposures")}
+          <label>
+            Exposure mode
+            <select
+              aria-label="Exposure mode"
+              value={options.exposure}
+              onChange={(e) => patch("exposure", e.target.value)}
+            >
+              <option value="current">Current only</option>
+              <option value="fade">Fade over time</option>
+              <option value="persist">Persist all exposures</option>
+            </select>
+          </label>
+          {toggle("currentOrder", "Order by current position")}
           <label>
             Lines{" "}
             <select
@@ -49,9 +61,12 @@ export default function Controls({ options, patch }) {
               <option>4</option>
             </select>
           </label>
-          {slider("Spacing", "interval", 1, 16, 1, " steps")}
-          {slider("Decay", "decay", 0, 4, 0.25, "")}
-          {slider("History", "history", 1, 16, 1, " traces")}
+          {options.exposure !== "current" &&
+            slider("Spacing", "interval", 1, 16, 1, " steps")}
+          {options.exposure === "fade" &&
+            slider("Decay", "decay", 0, 4, 0.25, "")}
+          {options.exposure === "fade" &&
+            slider("History", "history", 1, 16, 1, " traces")}
         </fieldset>
         <fieldset>
           <legend>Match state</legend>

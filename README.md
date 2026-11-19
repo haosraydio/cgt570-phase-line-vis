@@ -11,6 +11,12 @@ To regenerate data on Windows, run `py -3.12 -m venv .venv`, then `.venv/Scripts
 
 Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Under Display settings, enable team heatmaps or player and ball trajectories. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
 
+## Browse the matches
+
+The catalog covers 20 SkillCorner A-League matches, seven IDSSE Bundesliga matches and three Metrica sample games. Choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
+
+Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
+
 ## Suggested first comparison
 
 Open IDSSE and keep the two Bayern shots selected. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.
