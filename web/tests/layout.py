@@ -3,9 +3,10 @@
 import os
 import sys
 from pathlib import Path
+
 from playwright.sync_api import expect, sync_playwright
 
-MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.states,.pitch-slot,.charts,.settings')].map(el=>{
+MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
  const r=el.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]
 })"""
 OBSERVE = """window.shifts=[];new PerformanceObserver(list=>{
@@ -57,6 +58,10 @@ def verify(browser, url, width):
             "(xs)=>xs.map(x=>x.getBoundingClientRect().toJSON())"
         )
         assert abs(slots[0]["y"] - slots[1]["y"]) <= 0.5
+        for canvas in page.locator("canvas.pitch").all():
+            assert canvas.evaluate(
+                """c=>{const a=c.getBoundingClientRect(),b=c.parentElement.getBoundingClientRect();return ['left','top','width','height'].every(k=>Math.abs(a[k]-b[k])<=.5)}"""
+            ), label
         assert abs(slots[0]["height"] / slots[0]["width"] - 1.5) < 0.01
 
     for route in delayed:
@@ -88,11 +93,32 @@ def verify(browser, url, width):
         page.get_by_text("No segments match these filters.", exact=True)
     ).to_be_visible()
     check("zero segments")
+    if width == 1280:
+        shared = browser.new_page()
+        shared.goto(page.url, wait_until="networkidle")
+        expect(
+            shared.get_by_text("No segments match these filters.", exact=True)
+        ).to_be_visible()
+        assert (
+            shared.get_by_label("Match A", exact=True).input_value() == "idsse-J03WN1"
+        )
+        shared.close()
     picker("Match A").select_option("idsse-J03WMX")
     expect(page.locator("canvas.pitch")).to_have_count(2)
+    card_requests = []
+    page.route("**/segments/players/**/*.json", lambda r: card_requests.append(r))
     picker("Inspect player A").select_option(index=1)
     expect(page.get_by_role("dialog")).to_be_visible()
     check("player card")
+    note = page.locator(".card-measures + .note")
+    pending = note.bounding_box()
+    assert card_requests
+    for route in card_requests:
+        route.continue_()
+    page.unroute("**/segments/players/**/*.json")
+    expect(page.get_by_text("Passes completed", exact=True)).to_be_visible()
+    assert abs(note.bounding_box()["y"] - pending["y"]) <= 0.5
+    check("populated player card")
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
     picker("Lines").select_option("4")
@@ -107,6 +133,9 @@ def verify(browser, url, width):
         and picker("Exposure mode").input_value() == "persist"
     )
     check("reloaded view")
+    expect(page.locator(".selected-roster").first.get_by_role("button")).to_have_count(
+        1
+    )
     page.get_by_role("button", name="Reset settings").click()
     assert picker("Lines").input_value() == "3"
     expect(picker("Team heatmaps")).not_to_be_checked()

@@ -1,3 +1,4 @@
+import { dash } from "./markers";
 import React from "react";
 import { scaleLinear } from "d3-scale";
 import { colors } from "./data";
@@ -47,6 +48,7 @@ export default function Metrics({
   activeLine,
   cursor,
   setCursor,
+  subdued = false,
 }) {
   const values = React.useMemo(
     () => clip.frames.map((f) => geometry(f, clip, options.count)),
@@ -113,7 +115,16 @@ export default function Metrics({
                     .join(" ")}
                   fill="none"
                   stroke={m === 2 ? "#46554b" : paint[k]}
-                  opacity={activeLine == null || k === focus ? 1 : 0.22}
+                  strokeDasharray={
+                    m === 2 ? undefined : dash(options.count, k).join(" ")
+                  }
+                  opacity={
+                    subdued
+                      ? 0.35
+                      : activeLine == null || k === focus
+                        ? 1
+                        : 0.22
+                  }
                   strokeWidth={k === focus ? 1.7 : 1.1}
                 />
               ))}

@@ -23,8 +23,8 @@ export const defaults = {
   ballHighlight: true,
   fadeTrail: true,
   trailWidth: 0.32,
-  homeColor: "#2174aa",
-  awayColor: "#a64b87",
+  homeColor: "#15557d",
+  awayColor: "#98420f",
   players: true,
   ball: true,
   opponent: "Fade",
@@ -42,7 +42,7 @@ const ranges = {
 const choices = {
   count: [3, 4],
   exposure: ["current", "fade", "persist"],
-  opponent: ["Fade", "Hide"],
+  opponent: ["Fade", "Emphasize", "Hide"],
 };
 function validSetting(key, v) {
   if (choices[key]) return choices[key].includes(v);
@@ -115,7 +115,7 @@ export function readView() {
       b.every(Number.isInteger) &&
       b[0] >= 0 &&
       b[1] <= 50 &&
-      (row?.duration * (b[1] - b[0])) / 50 >= 10
+      b[0] < b[1]
     )
       bounds = b;
     const selected = Array.isArray(saved?.selected)
@@ -151,21 +151,31 @@ export function storeView(view) {
   const options = Object.fromEntries(
     Object.entries(view.options).filter(([k, v]) => defaults[k] !== v),
   );
-  const slots = view.slots.map((s) => ({
-    ...s,
-    filters: s.filters,
-    selected: s.selected.length ? s.selected : undefined,
-    bounds: s.bounds[0] || s.bounds[1] !== 50 ? s.bounds : undefined,
-  }));
-  url.searchParams.set(
-    "view",
-    JSON.stringify({
-      ...view,
-      slots,
-      options,
-      cursor: +view.cursor.toFixed(5),
-    }),
-  );
+  const slots = view.slots.map((s, i) => {
+    const stored = {},
+      baseline = filtersFor(s.id);
+    if (s.id !== examples[view.source][i]) stored.id = s.id;
+    const filters = Object.fromEntries(
+      Object.entries(s.filters).filter(
+        ([key, value]) => baseline[key] !== value,
+      ),
+    );
+    if (Object.keys(filters).length) stored.filters = filters;
+    if (s.selected.length) stored.selected = s.selected;
+    if (s.bounds[0] !== 0 || s.bounds[1] !== 50) stored.bounds = s.bounds;
+    return stored;
+  });
+  const saved = {};
+  if (view.source !== "IDSSE") saved.source = view.source;
+  if (slots.some((s) => Object.keys(s).length)) saved.slots = slots;
+  if (Object.keys(options).length) saved.options = options;
+  if (!view.dual) saved.dual = false;
+  if (view.speed !== 1) saved.speed = view.speed;
+  if (view.cursor !== 1) saved.cursor = +view.cursor.toFixed(5);
+  if (view.activeLine != null) saved.activeLine = view.activeLine;
+  if (Object.keys(saved).length)
+    url.searchParams.set("view", JSON.stringify(saved));
+  else url.searchParams.delete("view");
   if (url.href !== location.href) history.replaceState(history.state, "", url);
 }
 export function otherHalf(row, rows) {

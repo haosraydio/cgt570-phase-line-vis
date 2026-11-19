@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { clock } from "./data";
 import { StateReadout } from "./Timeline";
 import Pitch from "./Pitch";
@@ -14,6 +14,7 @@ export default function Panel({
   selected,
   bounds,
   disclosure,
+  assignments,
   status,
   onPlayer,
   onLine,
@@ -22,6 +23,24 @@ export default function Panel({
   seek,
 }) {
   const frame = clip?.frames[Math.round(cursor * (clip.frames.length - 1))];
+  const opponent = clip?.players.find((p) => !p.own)?.team;
+  const invert = assignments.get(clip?.team) === 1;
+  const paint = useMemo(
+    () =>
+      invert
+        ? {
+            ...options,
+            homeColor: options.awayColor,
+            awayColor: options.homeColor,
+          }
+        : options,
+    [options, invert],
+  );
+  const teamInk = (p) => (p.own ? paint.homeColor : paint.awayColor);
+  const visible =
+    clip?.players.map((p) => p.own || options.opponent !== "Hide") || [];
+  const drawn = (i) => options.players && visible[i] && frame?.p[i];
+  const missing = frame?.p.filter((p, i) => !p && visible[i]).length || 0;
   const direction = clip
     ? "Attack ↑" +
       (!frame.p.some(Boolean) ? " · Tracking unavailable at this time" : "")
@@ -41,6 +60,29 @@ export default function Panel({
             : "—"}
         </output>
       </div>
+      <div className="team-key" aria-label={"Team colors " + side}>
+        {[
+          [clip?.team, paint.homeColor, true],
+          [opponent, paint.awayColor, false],
+        ].map(
+          ([name, color, own]) =>
+            name &&
+            (own || options.opponent !== "Hide") && (
+              <span
+                key={name}
+                title={(own ? "Focal team · " : "Opponent · ") + name}
+                style={{ "--team-ink": color }}
+              >
+                <i
+                  className={
+                    !own && options.opponent === "Fade" ? "outlined" : ""
+                  }
+                />
+                {name}
+              </span>
+            ),
+        )}
+      </div>
       <StateReadout {...{ clip, cursor }} />
       <div className="direction" title={direction}>
         {direction}
@@ -48,7 +90,8 @@ export default function Panel({
       <div className="pitch-slot">
         {clip ? (
           <Pitch
-            {...{ clip, options, activeLine, selected, onPlayer, onLine }}
+            {...{ clip, activeLine, selected, onPlayer, onLine }}
+            options={paint}
             clock={clockRef}
           />
         ) : (
@@ -57,8 +100,52 @@ export default function Panel({
           </div>
         )}
       </div>
+      <div className="marker-key" aria-label={"Marker legend " + side}>
+        {clip?.players.some((p, i) => p.keeper && drawn(i)) && (
+          <span title="Goalkeeper">
+            <i className="keeper-symbol" />
+            Keeper
+          </span>
+        )}
+        {clip?.players.some((p, i) => p.id === frame.carrier && drawn(i)) && (
+          <span title="Ball carrier">
+            <i className="carrier-symbol" />
+            Carrier
+          </span>
+        )}
+        {frame?.det?.some((d, i) => d === false && drawn(i)) && (
+          <span title="Broadcast-extrapolated player position">
+            <i className="estimate-symbol" />
+            Estimated
+          </span>
+        )}
+        {options.ball && frame?.b && (
+          <span>
+            <i className="ball-symbol" />
+            Ball
+          </span>
+        )}
+        {valid.some(drawn) && (
+          <span>
+            <i className="selected-symbol" />
+            Selected
+          </span>
+        )}
+        {options.players && missing > 0 && (
+          <span
+            className="missing"
+            title="Players without a position at this time"
+          >
+            {missing} missing
+          </span>
+        )}
+      </div>
       {clip ? (
-        <Metrics {...{ clip, cursor, options, activeLine }} setCursor={seek} />
+        <Metrics
+          subdued={selected.length > 0 && activeLine == null}
+          {...{ clip, cursor, options, activeLine }}
+          setCursor={seek}
+        />
       ) : (
         <div className="charts placeholders" aria-hidden="true">
           {["Height", "Width", "Compactness", "Spacing"].map((k) => (
@@ -86,6 +173,7 @@ export default function Panel({
           {clip?.players.map((p, j) => (
             <option key={p.id} value={j}>
               {p.team} · #{p.no} {p.name}
+              {frame.p[j] ? "" : " · No position"}
             </option>
           ))}
         </select>
@@ -100,6 +188,7 @@ export default function Panel({
                 title={
                   "Remove " + (clip.players[j].name || "#" + clip.players[j].no)
                 }
+                style={{ borderLeft: "4px solid " + teamInk(clip.players[j]) }}
                 onClick={() => remove(j)}
               >
                 #{clip.players[j].no} ×

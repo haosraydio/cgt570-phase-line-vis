@@ -24,6 +24,7 @@ function unpack(card) {
 export default function PlayerCard({
   clip,
   playerIndex,
+  teamColor,
   cursor,
   count,
   onClose,
@@ -62,7 +63,7 @@ export default function PlayerCard({
   const line = clip.lines[count].findIndex((indices) =>
     indices.includes(playerIndex),
   );
-  const position = [data?.role, line >= 0 ? lineNames(count)[line] : null]
+  const position = [p.role, line >= 0 ? lineNames(count)[line] : null]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -85,7 +86,12 @@ export default function PlayerCard({
           Close ×
         </button>
       </div>
-      <p className="shirt">#{p.no ?? "—"}</p>
+      <p
+        className="shirt"
+        style={{ borderLeft: "5px solid " + teamColor, paddingLeft: 8 }}
+      >
+        #{p.no ?? "—"}
+      </p>
       <h2>{p.name || "No. " + p.no}</h2>
       <p>
         {p.team}
@@ -107,48 +113,54 @@ export default function PlayerCard({
           </button>
         ))}
       </div>
-      {stats ? (
-        <>
-          <dl>
-            {[
-              ["Distance", (stats[0] / 1000).toFixed(2) + " km"],
-              ["Sprints", stats[1]],
-              ["Top speed", stats[2].toFixed(1) + " km/h"],
-              ["Event touches", stats[3]],
-              ["Passes completed", stats[4]],
-              ["Pass attempts", stats[5] ?? "Unavailable"],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Position density</h3>
-          <div
-            className="heat"
-            role="img"
-            aria-label="Player position density, attacking up"
-          >
-            {stats[6].map((v, i) => (
-              <i
-                key={i}
-                style={{
-                  backgroundColor:
-                    "rgba(0,114,178," +
-                    (v
-                      ? 0.09 + 0.85 * Math.sqrt(v / Math.max(...stats[6], 1))
-                      : 0) +
-                    ")",
-                }}
-              />
-            ))}
-          </div>
-          <p className="note">↑ Own attack · darker cells show more time.</p>
-        </>
-      ) : (
-        <p>{error || "Loading player measures…"}</p>
-      )}
+      <div className="card-measures" aria-busy={!stats && !error}>
+        {stats ? (
+          <>
+            <dl>
+              {[
+                ["Distance", (stats[0] / 1000).toFixed(2) + " km"],
+                ["Sprints", stats[1]],
+                ["Top speed", stats[2].toFixed(1) + " km/h"],
+                ["Event touches", stats[3]],
+                ["Passes completed", stats[4]],
+                ["Pass attempts", stats[5] ?? "Unavailable"],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3>Position density</h3>
+            <div
+              className="heat"
+              role="img"
+              aria-label="Player position density, attacking up"
+            >
+              {stats[6].map((v, i) => (
+                <i
+                  key={i}
+                  style={{
+                    backgroundColor:
+                      teamColor +
+                      Math.round(
+                        (v
+                          ? 0.09 +
+                            0.85 * Math.sqrt(v / Math.max(...stats[6], 1))
+                          : 0) * 255,
+                      )
+                        .toString(16)
+                        .padStart(2, "0"),
+                  }}
+                />
+              ))}
+            </div>
+            <p className="note">↑ Own attack · darker cells show more time.</p>
+          </>
+        ) : (
+          <p>{error || "Loading player measures…"}</p>
+        )}
+      </div>
       <p className="note">
         {full ? "Across both halves." : "From kickoff to the selected frame."}{" "}
         Movement sampled at 5 Hz. Sprints ≥25 km/h for 1 s. Event touches count

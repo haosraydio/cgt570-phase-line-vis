@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { colors, lineNames } from "./data";
+import { marker, contrastText, dash } from "./markers";
 import { segmentDistance } from "./hit";
 import {
   WIDTH,
   HEIGHT,
   field,
-  grass,
   surface,
   dot,
   indexClip,
@@ -34,12 +34,14 @@ function lines(
     const points = linePoints(group, positions, currentOrder);
     if (points.length < 2) return;
     g.globalAlpha = opacity * (active != null && active !== k ? 0.18 : 1);
+    g.setLineDash(dash(groups.length, k));
     g.beginPath();
     g.strokeStyle = paint[k];
     g.moveTo(...points[0]);
     for (let j = 1; j < points.length; j++) g.lineTo(...points[j]);
     g.stroke();
   });
+  g.setLineDash([]);
   g.globalAlpha = 1;
 }
 
@@ -54,6 +56,8 @@ export default function Pitch({
 }) {
   const node = useRef(null),
     live = useRef([]);
+  const hitRadius = useRef(2.5);
+  const redraw = useRef(null);
   const pointer = useRef(null);
   const [hovered, setHovered] = useState(-1);
   const lastHover = useRef(-1);
@@ -66,7 +70,7 @@ export default function Pitch({
   function nearestPlayer(target, positions) {
     if (!options.players || !target) return -1;
     let nearest = -1,
-      distance = 2.5;
+      distance = hitRadius.current;
     clip.players.forEach((p, i) => {
       if (!positions[i] || (!p.own && options.opponent === "Hide")) return;
       const d = Math.hypot(
@@ -99,6 +103,19 @@ export default function Pitch({
     const visible = clip.players.map(
       (p) => p.own || options.opponent !== "Hide",
     );
+    const inks = clip.players.map((p) =>
+      p.own ? options.homeColor : options.awayColor,
+    );
+    const numberInks = inks.map(contrastText);
+    const order = clip.players
+      .map((_, i) => i)
+      .sort(
+        (a, b) =>
+          Number(selected.includes(a)) - Number(selected.includes(b)) ||
+          Number(clip.players[a].own) - Number(clip.players[b].own),
+      );
+    const lineFocus = activeLine ?? (selected.length ? -1 : null);
+    let radius = 1.55;
     const positions = new Array(clip.players.length + 1);
     live.current = positions;
     let base,
@@ -133,7 +150,7 @@ export default function Pitch({
               groups,
               data.frames[sample],
               paint,
-              activeLine,
+              lineFocus,
               persistent
                 ? 0.14 + 0.4 * (1 - age)
                 : 0.48 * Math.exp(-age * options.decay),
@@ -152,7 +169,7 @@ export default function Pitch({
           groups,
           positions,
           paint,
-          activeLine,
+          lineFocus,
           1,
           0.57,
           options.currentOrder,
@@ -162,28 +179,35 @@ export default function Pitch({
       const frame = clip.frames[idx],
         carrier = data.carriers[idx];
       if (options.players) {
-        clip.players.forEach((p, i) => {
+        g.font = "600 " + radius * 1.3 + "px 'IBM Plex Sans',sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        const drawPlayer = (i) => {
           if (!visible[i] || !positions[i]) return;
-          const [x, y] = positions[i];
-          g.fillStyle = p.own ? paint[memberships[i]] || "#293d35" : "#607969";
-          g.globalAlpha = p.own ? 1 : 0.62;
-          dot(g, x, y, p.own ? 0.88 : 0.6, true);
-          if (frame.det?.[i] === false) {
-            g.fillStyle = grass;
-            dot(g, x, y, 0.43, true);
-          }
-          if (selected.includes(i)) {
-            g.strokeStyle = p.own ? options.homeColor : options.awayColor;
-            g.lineWidth = 0.28;
-            dot(g, x, y, 1.52, false);
-          }
-        });
+          const p = clip.players[i],
+            chosen = selected.includes(i),
+            hot = lastHover.current === i;
+          const muted = selected.length
+            ? !chosen
+            : activeLine != null && memberships[i] !== activeLine;
+          g.globalAlpha = hot || chosen ? 1 : muted ? 0.46 : 1;
+          marker(g, ...positions[i], {
+            r: radius,
+            keeper: p.keeper,
+            number: p.no,
+            ink: inks[i],
+            numberInk: numberInks[i],
+            subtle: !p.own && options.opponent === "Fade",
+            extrapolated: frame.det?.[i] === false,
+            selected: chosen,
+            hovered: hot,
+            carrier: carrier === i,
+          });
+        };
+        for (const i of order) if (i !== lastHover.current) drawPlayer(i);
+        if (lastHover.current >= 0 && lastHover.current < clip.players.length)
+          drawPlayer(lastHover.current);
         g.globalAlpha = 1;
-        if (carrier >= 0 && visible[carrier] && positions[carrier]) {
-          g.strokeStyle = "#253a30";
-          g.lineWidth = 0.22;
-          dot(g, ...positions[carrier], 1.25, false);
-        }
         if (options.pressure && carrier >= 0 && positions[carrier]) {
           const defending = !clip.players[carrier].own;
           const depths = clip.players
@@ -211,11 +235,13 @@ export default function Pitch({
       }
       const ball = positions[clip.players.length];
       if (ball && options.ball) {
-        g.fillStyle = "#232f2c";
-        g.strokeStyle = "#fff";
-        g.lineWidth = 0.3;
-        dot(g, ...ball, 0.82, true);
-        dot(g, ...ball, 0.82, false);
+        g.fillStyle = "#ffffff";
+        g.strokeStyle = "#142526";
+        g.lineWidth = radius * 0.2;
+        dot(g, ...ball, radius * 0.55, true);
+        dot(g, ...ball, radius * 0.55, false);
+        g.fillStyle = "#142526";
+        dot(g, ...ball, radius * 0.19, true);
       }
     }
     function resize() {
@@ -223,6 +249,8 @@ export default function Pitch({
         canvas.clientWidth * Math.min(devicePixelRatio, 2),
       );
       if (!width || (base && width === canvas.width)) return;
+      radius = Math.max(1.5, (8.3 * WIDTH) / canvas.clientWidth);
+      hitRadius.current = Math.max(2.5, radius * 1.12);
       canvas.width = width;
       canvas.height = Math.round((width * HEIGHT) / WIDTH);
       g.setTransform(width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
@@ -233,6 +261,7 @@ export default function Pitch({
       overlays(base.ctx, clip, data, options, selected);
       render(clock.value);
     }
+    redraw.current = () => render(clock.value);
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -240,6 +269,7 @@ export default function Pitch({
     return () => {
       clock.listeners.delete(render);
       observer.disconnect();
+      redraw.current = null;
     };
   }, [clip, clock, data, groups, options, activeLine, selected]);
   function coordinates(e) {
@@ -281,10 +311,12 @@ export default function Pitch({
         onPointerMove={(e) => {
           pointer.current = coordinates(e);
           updateHover(nearestPlayer(pointer.current, live.current));
+          redraw.current?.();
         }}
         onPointerLeave={() => {
           pointer.current = null;
           updateHover(-1);
+          redraw.current?.();
         }}
         onClick={pick}
       />

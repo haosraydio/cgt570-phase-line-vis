@@ -77,9 +77,9 @@ button:disabled {
   --charts: 149px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--head) var(--state) 24px auto var(
-      --charts
-    ) 36px 36px 32px 22px;
+  grid-template-rows:
+    var(--head) var(--state) 24px auto var(--charts)
+    36px 36px 32px 22px;
   align-content: start;
 }
 .panel-head {
@@ -323,4 +323,209 @@ button:disabled {
 }
 .player-tip span {
   font-size: 11px;
+}
+.match-panel {
+  grid-template-rows:
+    var(--head) 26px var(--state) 24px auto 28px var(--charts)
+    36px 36px 32px 22px;
+}
+.team-key,
+.marker-key {
+  display: flex;
+  align-items: center;
+  gap: 5px 12px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+}
+.team-key > span {
+  display: block;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.team-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--team-ink);
+  border: 2px solid var(--team-ink);
+  margin-right: 5px;
+}
+.team-key i.outlined {
+  background: white;
+}
+.marker-key {
+  justify-content: center;
+  gap: 5px 10px;
+  line-height: 14px;
+}
+.marker-key span {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.marker-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+}
+.keeper-symbol {
+  border-radius: 2px;
+  background: #3a4c50;
+}
+.carrier-symbol {
+  background: #233231;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.estimate-symbol {
+  border: 1.5px dashed #364e4b;
+  border-radius: 50%;
+}
+.ball-symbol {
+  border: 1px solid #253637;
+  border-radius: 50%;
+  background: white;
+  position: relative;
+}
+.ball-symbol::after {
+  content: "";
+  background: #253637;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+}
+.selected-symbol {
+  border-radius: 50%;
+  border: 2px solid #162e28;
+  outline: 1px solid #fff;
+  background: #bcdabc;
+}
+@media (max-width: 700px) {
+  .match-panel {
+    grid-template-rows:
+      var(--head) 38px var(--state) 24px auto 54px var(--charts)
+      36px 36px 32px 22px;
+  }
+  .team-key {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+  }
+  .team-key > span {
+    max-width: 100%;
+    line-height: 17px;
+  }
+  .marker-key {
+    align-content: center;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 10px;
+  }
+  .legend button svg {
+    width: 9px;
+  }
+}
+.match-panel .direction {
+  height: 16px;
+  line-height: 16px;
+}
+.card-measures {
+  display: grid;
+  grid-template-rows: 234px 26px 165px 30px;
+  height: 455px;
+  margin-top: 12px;
+}
+.card-measures dl {
+  margin: 0;
+}
+.card-measures .heat {
+  margin: 0;
+}
+.card-measures .note {
+  margin: 0;
+}
+.team-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.team-key > span {
+  max-width: 100%;
+}
+.marker-key {
+  display: grid;
+  grid-template-areas: "keeper carrier estimate ball selected missing";
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+.marker-key span {
+  font-size: 10px;
+  justify-self: start;
+}
+.marker-key span:has(.keeper-symbol) {
+  grid-area: keeper;
+}
+.marker-key span:has(.carrier-symbol) {
+  grid-area: carrier;
+}
+.marker-key span:has(.estimate-symbol) {
+  grid-area: estimate;
+}
+.marker-key span:has(.ball-symbol) {
+  grid-area: ball;
+}
+.marker-key span:has(.selected-symbol) {
+  grid-area: selected;
+}
+.marker-key .missing {
+  grid-area: missing;
+}
+.legend {
+  display: grid;
+  grid-template-columns: 94px repeat(4, 92px) 1fr;
+  gap: 4px;
+}
+.legend button {
+  grid-column: calc(var(--depth-slot) + 1);
+  overflow: hidden;
+  justify-content: flex-start;
+}
+.legend button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.legend .settings-link {
+  grid-column: 6;
+  justify-self: end;
+}
+@media (max-width: 700px) {
+  .team-key {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .marker-key {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "keeper carrier ball" "estimate selected missing";
+    grid-auto-rows: 16px;
+  }
+  .legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 2px;
+  }
+  .legend button {
+    grid-column: var(--depth-slot);
+  }
+  .legend .settings-link {
+    grid-column: 5;
+  }
 }

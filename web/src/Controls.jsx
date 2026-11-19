@@ -109,21 +109,15 @@ export default function Controls({ options, patch, reset }) {
               value={options.opponent}
               onChange={(e) => patch("opponent", e.target.value)}
             >
-              <option>Fade</option>
+              <option value="Fade">Subtle</option>
+              <option>Emphasize</option>
               <option>Hide</option>
             </select>
           </label>
-        </fieldset>
-        <fieldset>
-          <legend>Heatmap</legend>
-          {toggle("teamHeat", "Team heatmaps")}
-          {toggle("playerHeat", "Selected player heatmaps")}
-          {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
-          {slider("Opacity", "heatOpacity", 0.1, 1, 0.05, "")}
           <div className="swatches">
             {[
-              ["homeColor", "Focal team"],
-              ["awayColor", "Opponent"],
+              ["homeColor", "Team 1"],
+              ["awayColor", "Team 2"],
             ].map(([key, name]) => (
               <label key={key}>
                 {name}
@@ -136,6 +130,13 @@ export default function Controls({ options, patch, reset }) {
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Heatmap</legend>
+          {toggle("teamHeat", "Team heatmaps")}
+          {toggle("playerHeat", "Selected player heatmaps")}
+          {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
+          {slider("Opacity", "heatOpacity", 0.1, 1, 0.05, "")}
         </fieldset>
         <fieldset>
           <legend>Trajectories</legend>

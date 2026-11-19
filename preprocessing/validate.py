@@ -170,8 +170,12 @@ def main(with_raw=False):
         folder = OUT / "players" / key
         files = {p.stem: p for p in folder.glob("*.json")}
         assert files and set(targets) <= files.keys(), key
+        roster = load(OUT / "rosters" / (key + ".json"))
+        assert roster.keys() <= files.keys(), key
         for pid, path in files.items():
-            validate_card(load(path), targets[pid])
+            card = load(path)
+            assert roster.get(pid) == card["role"], (key, pid)
+            validate_card(card, targets[pid])
         cards += len(files)
         if with_raw:
             audit_raw(match, actual)

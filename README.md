@@ -17,6 +17,10 @@ The catalog covers 20 SkillCorner A-League matches, seven IDSSE Bundesliga match
 
 Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
 
+Use **Swap A/B** to exchange the complete panel selections or **Same match, other half** to find a counterpart for A. Copy the browser address to share the paused view. Numbered jerseys use the team colors in each panel key. Click a player to follow their line across the pitch, charts and card.
+
+With focus outside a form control, Space plays or pauses, the arrow keys step left or right, brackets change playback speed, and 1 or 2 selects the pitch count. Escape closes a player card.
+
 ## Suggested first comparison
 
 Open IDSSE and keep the two Bayern shots selected. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.

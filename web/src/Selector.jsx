@@ -4,6 +4,17 @@ import { clock } from "./data";
 
 function Selector({ index, side, id, matches, rows, select, filters }) {
   const filtered = rows.filter((r) => accepts(r, filters));
+  const row = filtered.find((r) => r.id === id);
+  const description =
+    row &&
+    "H" +
+      row.half +
+      " " +
+      clock(row.start) +
+      " · " +
+      row.label +
+      " · " +
+      row.team;
   const update = (key, value) => {
     const next = { ...filters, [key]: value };
     const choices = rows.filter((r) => accepts(r, next));
@@ -86,11 +97,7 @@ function Selector({ index, side, id, matches, rows, select, filters }) {
           <select
             aria-label={"Clip " + side}
             value={id}
-            title={
-              filtered.find((c) => c.id === id)?.team +
-              " · " +
-              (filtered.find((c) => c.id === id)?.label || "")
-            }
+            title={description || "No matching segments"}
             disabled={!filtered.length}
             onChange={(e) => select(index, e.target.value)}
           >

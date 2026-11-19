@@ -12,12 +12,10 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 INSTRUMENT = """
-const originalArc = CanvasRenderingContext2D.prototype.arc;
-CanvasRenderingContext2D.prototype.arc = function(x,y,r,...rest) {
-  if (window.capture && r === .88 && this.canvas === window.target && this.fillStyle === window.markerColor) {
-    window.capture.push([performance.now(),x,y]);
-  }
-  return originalArc.call(this,x,y,r,...rest);
+const originalText=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(label,x,y,...rest){
+  if(window.capture && this.canvas===window.target && String(label)==='38')window.capture.push([performance.now(),x,y]);
+  return originalText.call(this,label,x,y,...rest);
 };
 const ctx = CanvasRenderingContext2D.prototype;
 for (const method of ['moveTo','lineTo']) {
@@ -32,7 +30,7 @@ for (const method of ['moveTo','lineTo']) {
 }
 const stroke=ctx.stroke;
 ctx.stroke=function(...args) {
-  if(window.lineAudit && this.strokeStyle==='#009e73' && this.auditPath) {
+  if(window.lineAudit && this.strokeStyle==='#63526c' && this.auditPath) {
     window.lineAudit.push({width:this.lineWidth,alpha:this.globalAlpha,x:this.auditPath.slice(),
       live:this.canvas===document.querySelector('canvas.pitch'),off:!this.canvas.isConnected});
   }
@@ -79,7 +77,7 @@ def main(url):
             toggle(label)
         for label in ("Bandwidth", "Opacity", "Stroke width"):
             change(label, lambda control: control.press("ArrowRight"))
-        for label in ("Focal team color", "Opponent color"):
+        for label in ("Team 1 color", "Team 2 color"):
             change(label, lambda control: control.fill("#c53954"))
         page.evaluate("window.lineAudit=[]")
         for label in ("Formation lines", "Order by current position"):
@@ -136,10 +134,9 @@ def main(url):
 
         for speed in (0.5, 1, 2):
             page.get_by_label("Playback speed").select_option(str(speed))
-            # Count one real interpolated marker per draw on A. The first defender
-            # of each new render is sampled below, without forcing pixel readback.
+            # Measure draws of Bayern #38 on A, independently of team palette or focus.
             page.evaluate(
-                """() => {window.target=document.querySelector('canvas.pitch');window.markerColor='#0072b2';window.capture=[]}"""
+                """() => {window.target=document.querySelector('canvas.pitch');window.capture=[]}"""
             )
             page.get_by_role("button", name="Play", exact=True).click()
             page.wait_for_timeout(2600)

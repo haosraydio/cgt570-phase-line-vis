@@ -6,7 +6,7 @@ Use the shipped examples and the default three-line grouping. Record the clip ID
 
 1. Open IDSSE. Compare Bayern's first-half and second-half shot possessions. Move the cursor to the start, midpoint and shot. Describe one change in line spacing, citing a meter value in each panel.
 2. Select Midfield. Brush the height chart in A. Check that B shows the same percentage of its own clip. Switch to one pitch and return to two. Compare the static exposure with Play.
-3. Select SkillCorner. Set A to Brisbane and B to Perth in the same match. Observe the phase bands, the line structure and a hollow player marker. In B, choose Sydney vs Adelaide, filter to Sydney and BUILD UP–FINISH, and select the first-half clip at 12:28. Explain how the tracking source affects the interpretation.
+3. Select SkillCorner. Set A to Brisbane and B to Perth in the same match. Observe the phase bands, the line structure and a dashed player border. In B, choose Sydney vs Adelaide, filter to Sydney and BUILD UP–FINISH, and select the first-half clip at 12:28. Explain how the tracking source affects the interpretation.
 4. Click a visible player. Read distance and event touches at the cursor, then switch to Full match. Describe which playing interval each number covers. Inspect the heatmap. Close the card with Escape.
 5. Select four lines, change exposure spacing and decay, hide opponents, then restore them. Toggle pressure and the ball. Trim a clip while retaining at least ten seconds.
 

@@ -51,10 +51,14 @@ export function Timeline({
         </div>
         <output>{Math.round(cursor * 100)}%</output>
       </div>
-      {clips.map((c, i) => {
+      {[clips[0], clips[1]].map((c, i) => {
         if (!c)
           return (
-            <div className="trackrow" key={i}>
+            <div
+              className="trackrow"
+              key={i}
+              style={{ visibility: i >= clips.length ? "hidden" : "visible" }}
+            >
               <b>{i ? "B" : "A"}</b>
               <div className="track" />
             </div>

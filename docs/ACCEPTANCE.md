@@ -55,3 +55,16 @@ The release covers 30 matches, 1,022 qualifying segments and 930 player-match ca
 ## Stable workspace
 
 At 390 px the original SkillCorner pair had a 35 px difference in pitch top positions. After reserving the slots, the production Edge regression measured 0.000 px movement at 390, 1280, 1440 and 1920 px through delayed loading, match and source changes, an empty filter, swapping, the other-half shortcut, opening a card, layer changes and reload. The maximum measured CLS was 0.0011. Keyboard stepping, speeds, pitch layouts, pause and modal dismissal passed. The catalog and playback suites passed, with 60.0 moving Canvas draws/s at all three playback speeds. Run the geometry regression with `python web/tests/layout.py` against the production preview.
+
+## Numbered jerseys and linked selection
+
+Edge opened both pitches for IDSSE, SkillCorner and Metrica. The player regression hovered and clicked an actual midfield jersey on each pitch, checked its number and line in the card, verified the selected legend entry and chart emphasis, and switched opponents between subtle and emphasized. Brisbane and Perth retained their respective colors when their focal roles reversed. The three case figures and player-layer figure were refreshed.
+
+| Production check | Observed result |
+| --- | --- |
+| Layout at 390 / 1280 / 1440 / 1920 px | Maximum movement of the measured slots was 0.000 px at every width. CLS was 0.000000 / 0.000039 / 0.000185 / 0.000104 respectively. |
+| Loading and sharing | Delayed clip and card requests retained their final geometry, including the card’s explanatory note. A copied zero-result view opened in a fresh browser context. Reload restored layer options and player selection. |
+| Playback at 0.5× / 1× / 2× | 60.0 / 60.1 / 60.0 Canvas draws per second. Median interval was 16.7 ms at all speeds. The 95th-percentile intervals were 17.8 / 17.7 / 18.1 ms. The test sampled the moving jersey of Bayern #38 on pitch A with persistent exposures and spatial layers enabled. |
+| Data and build | Vite production build, catalog regression and validator passed for 30 matches, 1,022 segments and 930 cards. Validation also compared each match’s role dictionary with the player cards. |
+
+Run `python web/tests/layout.py`, `python web/tests/players.py`, `python web/tests/catalog.py` and `python web/tests/playback.py` with the production preview running. These are browser and data checks. Independent reader feedback on the new visual encoding is still pending.
