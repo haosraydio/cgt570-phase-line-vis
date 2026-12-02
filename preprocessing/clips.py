@@ -176,7 +176,7 @@ def build(
         phases=list(phases),
     )
     write_json(OUT / (clip_id + ".json"), clip)
-    return summary
+    return {**summary, "comparable": any(clip["lines"][3])}
 
 
 def catalog(key, source, match, teams, rows, *, info=None):
@@ -194,6 +194,7 @@ def catalog(key, source, match, teams, rows, *, info=None):
         ]
         for r in rows
     ]
+    unavailable = [r["id"] for r in rows if r.get("comparable") is False]
     write_json(
         OUT / "catalog" / (key + ".json"),
         {
@@ -204,5 +205,6 @@ def catalog(key, source, match, teams, rows, *, info=None):
             "labels": labels,
             "segments": segments,
             **(info or {}),
+            **({"unavailable": unavailable} if unavailable else {}),
         },
     )

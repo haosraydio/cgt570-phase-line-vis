@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import launch_browser
+from browser import analysis_url, launch_browser
 
 
 def main(url):
@@ -28,7 +28,7 @@ def main(url):
                 errors.append(f"{res.status} {res.url}") if res.status >= 400 else None
             ),
         )
-        page.goto(url, wait_until="networkidle")
+        page.goto(analysis_url(url), wait_until="networkidle")
         assert len([u for u in requested if "/segments/" in u]) == 2
         expect(page.locator("canvas.pitch")).to_have_count(2)
         page.get_by_role("button", name="1 pitch", exact=True).click()

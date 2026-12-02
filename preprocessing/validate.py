@@ -211,17 +211,21 @@ def main(with_raw=False):
         counts["both"] += "date" in match and "score" in match
         targets = defaultdict(set)
         actual = []
+        unavailable = []
         for row in match["segments"]:
             cid = row[0]
             assert cid not in seen
             seen.add(cid)
             clip = load(OUT / (cid + ".json"))
             ids = validate_clip(clip, match, row)
+            if not any(clip["lines"]["3"]):
+                unavailable.append(cid)
             actual.append(
                 (clip["half"], clip["startFrame"], clip["endFrame"], clip["label"])
             )
             for p in clip["players"]:
                 targets[p["id"]].update(ids)
+        assert match.get("unavailable", []) == unavailable, key
         folder = OUT / "players" / key
         files = {p.stem: p for p in folder.glob("*.json")}
         assert files and set(targets) <= files.keys(), key

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import launch_browser
+from browser import analysis_url, launch_browser
 
 MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
  const r=el.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]
@@ -38,7 +38,7 @@ def verify(browser, url, width):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     delayed = []
     page.route("**/segments/*.json", lambda route: delayed.append(route))
-    page.goto(url, wait_until="domcontentloaded")
+    page.goto(analysis_url(url), wait_until="domcontentloaded")
     expect(page.locator(".pitch-placeholder")).to_have_count(2)
     page.evaluate("document.fonts.ready")
     initial = page.evaluate(MEASURE)

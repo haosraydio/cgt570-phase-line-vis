@@ -173,9 +173,7 @@ export function storeView(view) {
   if (view.speed !== 1) saved.speed = view.speed;
   if (view.cursor !== 1) saved.cursor = +view.cursor.toFixed(5);
   if (view.activeLine != null) saved.activeLine = view.activeLine;
-  if (Object.keys(saved).length)
-    url.searchParams.set("view", JSON.stringify(saved));
-  else url.searchParams.delete("view");
+  url.searchParams.set("view", JSON.stringify(saved));
   if (url.href !== location.href) history.replaceState(history.state, "", url);
 }
 export function otherHalf(row, rows) {

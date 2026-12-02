@@ -35,6 +35,8 @@ SkillCorner supplies `date_time`, the nested competition and season names in `co
 
 Metrica Games 1 and 2 supply Home and Away labels and elapsed event times. Their files have no explicit fixture date or final score. Game 3's EPTS match session reports a start on 2019-02-21, competition “Demo” and Team A 0–2 Team B. Its `kickoff` stores the reported session start. The file supplies no season. All three games stay in Anonymized.
 
+The optional `unavailable` list contains segment IDs with no usable automatic three-line grouping. Deep dive excludes these segments while the analysis selector retains them. The offline validator checks the list against the released geometry.
+
 The source-specific clip builders populate these fields when writing a catalog. With raw metadata cached, run `python preprocessing/match_metadata.py` from the repo venv to refresh only the manifests. Run `python preprocessing/validate.py` for offline schema, home/away and coverage checks. Adding `--with-raw` also compares the released fields with provider records and audits the segment cuts.
 
 ## Released match inventory

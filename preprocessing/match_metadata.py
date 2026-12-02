@@ -99,5 +99,7 @@ if __name__ == "__main__":
 
     for path in sorted((OUT / "catalog").glob("*.json")):
         manifest = json.loads(path.read_text("utf-8"))
-        original = {k: v for k, v in manifest.items() if k not in FIELDS}
-        write_json(path, {**original, **match_info(manifest["key"], manifest["teams"])})
+        info = match_info(manifest["key"], manifest["teams"])
+        # Keep other catalog fields, including segment availability, in builder order.
+        updated = {k: v for k, v in manifest.items() if k not in FIELDS or k in info}
+        write_json(path, {**updated, **info})

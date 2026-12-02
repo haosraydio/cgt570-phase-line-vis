@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import launch_browser
+from browser import analysis_url, launch_browser
 
 ROOT = Path(__file__).resolve().parents[2] / "data" / "processed"
 
@@ -18,7 +18,7 @@ def main(url):
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(url, wait_until="networkidle")
+        page.goto(analysis_url(url), wait_until="networkidle")
         for source in ("IDSSE", "SkillCorner", "Metrica"):
             page.get_by_label("Source", exact=True).select_option(source)
             expect(page.locator("canvas.pitch")).to_have_count(2)

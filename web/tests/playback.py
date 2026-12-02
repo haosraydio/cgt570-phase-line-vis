@@ -11,7 +11,7 @@ import sys
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import launch_browser
+from browser import analysis_url, launch_browser
 
 INSTRUMENT = """
 const originalText=CanvasRenderingContext2D.prototype.fillText;
@@ -48,7 +48,7 @@ def main(url):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script(INSTRUMENT)
-        page.goto(url, wait_until="networkidle")
+        page.goto(analysis_url(url), wait_until="networkidle")
         chart = page.locator("canvas.pitch").first
         expect(chart).to_be_visible()
         assert (

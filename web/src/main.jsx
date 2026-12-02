@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
@@ -19,8 +25,11 @@ import {
   storeView,
 } from "./view";
 import Panel from "./Panel";
+import Landing, { Brand } from "./Landing";
+import Tutorial, { firstTutorial } from "./Tutorial";
 import "./style.css";
 import "./layout.css";
+import "./entry.css";
 
 const disclosures = {
   IDSSE: "Official optical tracking · 25 Hz · DFL / CC BY 4.0",
@@ -66,7 +75,9 @@ function trim(clip, [lo, hi]) {
       })),
   };
 }
-function App() {
+function Analysis({ onMatches, guideOnEntry }) {
+  const helpButton = useRef(null);
+  const [guide, setGuide] = useState(guideOnEntry);
   const [initial] = useState(readView);
   const [source, setSource] = useState(initial.source);
   const rows = useMemo(
@@ -288,6 +299,7 @@ function App() {
         e.ctrlKey ||
         e.metaKey ||
         selection ||
+        guide ||
         e.target.closest("input,select,textarea,[contenteditable=true]")
       )
         return;
@@ -336,29 +348,39 @@ function App() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [selection, clips, visible, playback, seek, toggle, setSpeed]);
+  }, [selection, guide, clips, visible, playback, seek, toggle, setSpeed]);
   return (
     <main>
       <header>
-        <div className="brand">
-          <span className="mark" aria-hidden="true">
-            ≋
-          </span>{" "}
-          Phase Line
-        </div>
-        <div className="layout" aria-label="Pitch layout">
-          {[1, 2].map((n) => (
-            <button
-              key={n}
-              aria-pressed={n === visible}
-              onClick={() => {
-                setDual(n === 2);
-                setSelection(null);
-              }}
-            >
-              {n} {n === 1 ? "pitch" : "pitches"}
-            </button>
-          ))}
+        <Brand />
+        <div className="analysis-nav">
+          <button onClick={onMatches}>Matches</button>
+          <button
+            ref={helpButton}
+            className="guide-button"
+            aria-label="Open tutorial"
+            title="Open tutorial"
+            onClick={() => {
+              seek(playback.value);
+              setGuide(true);
+            }}
+          >
+            ?
+          </button>
+          <div className="layout" aria-label="Pitch layout">
+            {[1, 2].map((n) => (
+              <button
+                key={n}
+                aria-pressed={n === visible}
+                onClick={() => {
+                  setDual(n === 2);
+                  setSelection(null);
+                }}
+              >
+                {n} {n === 1 ? "pitch" : "pitches"}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
       <section className="title">
@@ -486,6 +508,14 @@ function App() {
           restoreFocusedLine(defaults.count);
         }}
       />
+      {guide && (
+        <Tutorial
+          onClose={() => {
+            setGuide(false);
+            helpButton.current.focus({ preventScroll: true });
+          }}
+        />
+      )}
       {selection && clips[selection[0]] && (
         <PlayerCard
           clip={clips[selection[0]]}
@@ -502,6 +532,42 @@ function App() {
         />
       )}
     </main>
+  );
+}
+const isAnalysis = () => new URLSearchParams(location.search).has("view");
+
+function App() {
+  const [analysis, setAnalysis] = useState(isAnalysis);
+  const [teamKey, setTeamKey] = useState("");
+  const [guideOnEntry, setGuideOnEntry] = useState(false);
+  useEffect(() => {
+    const restore = () => {
+      setGuideOnEntry(false);
+      setAnalysis(isAnalysis());
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  function navigate(view) {
+    const url = new URL(location.href);
+    url.hash = "";
+    if (view) url.searchParams.set("view", JSON.stringify(view));
+    else url.searchParams.delete("view");
+    history.pushState(null, "", url);
+    setGuideOnEntry(Boolean(view) && firstTutorial());
+    setAnalysis(Boolean(view));
+    window.scrollTo(0, 0);
+  }
+  return analysis ? (
+    <Analysis onMatches={() => navigate(null)} guideOnEntry={guideOnEntry} />
+  ) : (
+    <Landing
+      {...{ teamKey, setTeamKey }}
+      onDive={(source, pair) =>
+        navigate({ source, slots: pair.map(({ id }) => ({ id })) })
+      }
+    />
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
