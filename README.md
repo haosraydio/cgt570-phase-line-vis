@@ -4,12 +4,12 @@ A Purdue CGT 570 group project for comparing short football phases. Both teams u
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-Use the repo `.venv` for Python. All seven browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+Use the repo `.venv` for Python. All eight browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers
 
-Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Under Display settings, enable team heatmaps or player and ball trajectories. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
+Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Player and ball trajectories are on by default. They grow from the clip start to the cursor, including from −5 s in recovery mode. Scrubbing backward shortens them. **Fade by time** uses the shared fade time and minimum opacity. Heatmaps still cover the full trimmed clip. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
 
 ## Browse the matches
 

@@ -70,3 +70,44 @@ test("a shared club keeps its ink across fixtures, swaps and manual overrides", 
   assert.deepEqual(colors, fixtureColors(pair.reverse(), manual));
   assert.equal(colors["sc-1802"], "#6600aa");
 });
+
+test("trail geometry stops at the interpolated cursor and never crosses a tracking gap", async () => {
+  const { drawTrailSegments } = await import("../src/trajectories.js");
+  const data = {
+    times: [0, 0.25, 0.5, 0.75, 1],
+    frames: [[[0, 0]], [[1, 0]], [null], [[3, 0]], [[4, 0]]],
+  };
+  const styles = [{ indices: [0], ink: "#000000", width: 0.24, alpha: 0.54 }];
+  const options = { fadeTrail: true, fadeSeconds: 3, opacityFloor: 0.14 };
+  function strokes(last, now, tip) {
+    const segments = [];
+    const ctx = {
+      beginPath() {},
+      stroke() {},
+      moveTo() {},
+      lineTo(x) {
+        segments.push([x, this.globalAlpha]);
+      },
+    };
+    drawTrailSegments(
+      ctx,
+      data,
+      styles,
+      tip ? last : 1,
+      last,
+      now,
+      20,
+      options,
+      tip,
+    );
+    return segments;
+  }
+  assert.deepEqual(strokes(0, 0), []);
+  assert.deepEqual(strokes(1, 2.5, [[0.5, 0]]), [[0.5, 0.54]]);
+  assert.deepEqual(strokes(2, 6, [null]), []);
+  assert.deepEqual(
+    strokes(4, 20).map(([x]) => x),
+    [1, 4],
+  );
+  assert.ok(strokes(4, 20)[0][1] < strokes(1, 5)[0][1]);
+});

@@ -14,6 +14,9 @@ export default function Controls({
   const [colorSide, setColorSide] = useState(0);
   const side = fixtures[colorSide] ? colorSide : fixtures[0] ? 0 : 1;
   const fixture = fixtures[side];
+  const fadeDisabled =
+    options.exposure !== "fade" &&
+    !(options.fadeTrail && (options.trails || options.ballTrail));
   const toggle = (key, label) => (
     <label key={key} className="check">
       <input
@@ -102,7 +105,7 @@ export default function Controls({
             30,
             0.5,
             " s",
-            options.exposure !== "fade",
+            fadeDisabled,
             "Every interval halves the opacity above the minimum. Shorter times fade traces faster.",
           )}
           {slider(
@@ -122,7 +125,7 @@ export default function Controls({
             0.48,
             0.01,
             "",
-            options.exposure !== "fade",
+            fadeDisabled,
             "Older traces stay at least this visible.",
           )}
         </fieldset>

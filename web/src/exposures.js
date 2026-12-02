@@ -16,6 +16,6 @@ export function exposureSamples(data, duration, spacing) {
   );
 }
 
-export function fadedOpacity(age, halfLife, floor) {
-  return floor + (0.48 - floor) * 2 ** (-age / halfLife);
+export function fadedOpacity(age, halfLife, floor, initial = 0.48) {
+  return floor + (initial - floor) * 2 ** (-age / halfLife);
 }

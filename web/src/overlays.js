@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT } from "./field";
+import { WIDTH, HEIGHT } from "./field.js";
 
 function rasterHeat(g, data, indices, color, sigma, opacity) {
   if (!indices.length || !opacity) return;
@@ -61,22 +61,6 @@ function rasterHeat(g, data, indices, color, sigma, opacity) {
   ctx.putImageData(image, 0, 0);
   g.drawImage(raster, 0, 0);
 }
-function trajectory(g, data, index, color, width, fade, strength) {
-  g.strokeStyle = color;
-  g.lineWidth = width;
-  g.lineCap = "round";
-  for (let j = 1; j < data.frames.length; j++) {
-    const a = data.frames[j - 1][index],
-      b = data.frames[j][index];
-    if (!a || !b) continue;
-    g.globalAlpha = strength * (fade ? 0.12 + 0.88 * data.times[j] : 1);
-    g.beginPath();
-    g.moveTo(...a);
-    g.lineTo(...b);
-    g.stroke();
-  }
-  g.globalAlpha = 1;
-}
 export function overlays(g, clip, data, options, selected) {
   const [length, width] = clip.size,
     own = [],
@@ -112,39 +96,6 @@ export function overlays(g, clip, data, options, selected) {
         options.bandwidth,
         options.heatOpacity,
       );
-    if (options.trails)
-      for (const i of options.selectedOnly ? chosen : indices)
-        trajectory(
-          g,
-          data,
-          i,
-          color,
-          options.trailWidth,
-          options.fadeTrail,
-          clip.players[i].own ? 0.8 : 0.46,
-        );
-  }
-  if (options.ballTrail) {
-    const i = clip.players.length;
-    if (options.ballHighlight)
-      trajectory(
-        g,
-        data,
-        i,
-        "#ffffff",
-        options.trailWidth + 1,
-        options.fadeTrail,
-        0.95,
-      );
-    trajectory(
-      g,
-      data,
-      i,
-      options.ballHighlight ? "#602b91" : "#34483f",
-      options.trailWidth + 0.18,
-      options.fadeTrail,
-      0.95,
-    );
   }
   g.restore();
 }

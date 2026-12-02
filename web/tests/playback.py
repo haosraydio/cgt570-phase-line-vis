@@ -71,6 +71,10 @@ def main(url):
         def toggle(label):
             change(label, lambda control: control.click())
 
+        for label in ("Player trajectories", "Ball trajectory"):
+            expect(page.get_by_label(label, exact=True)).to_be_checked()
+            toggle(label)
+        expect(page.get_by_label("Selected players only", exact=True)).not_to_be_checked()
         for label in (
             "Team heatmaps",
             "Selected player heatmaps",

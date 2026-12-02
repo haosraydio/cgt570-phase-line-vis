@@ -23,7 +23,7 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 | --- | --- | --- |
 | Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Phase clips share elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
 | Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Phase and recovery both sample every 0.5 s by default. Fade retains all traces with a 3 s half-life and 14% minimum. History can limit each pitch to the latest 1–60 traces. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
-| Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Cached team/player heatmaps and individual/ball paths cover the trimmed clip. | `f550261`, `3e9120e` |
+| Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Heatmaps cover the trimmed clip. Whole-team and ball paths grow from the clip or recovery-window start to the cursor by default. | `f550261`, `3e9120e` |
 | Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
 | Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Swap A/B or choose the other half. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
 | Follow a selection | Club colors identify numbered jerseys, chips and cards. Automatic alternatives handle clashes and pitch contrast. Home and away overrides follow the club across views. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
@@ -84,6 +84,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/players.py
 ./.venv/bin/python web/tests/catalog.py
 ./.venv/bin/python web/tests/playback.py
+./.venv/bin/python web/tests/trajectories.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -99,9 +100,10 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/players.py
 .\.venv\Scripts\python.exe web/tests/catalog.py
 .\.venv\Scripts\python.exe web/tests/playback.py
+.\.venv\Scripts\python.exe web/tests/trajectories.py
 ```
 
-All seven browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All eight browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 

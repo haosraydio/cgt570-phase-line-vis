@@ -13,6 +13,7 @@ import {
 } from "./field";
 import { allHistory, exposureSamples, fadedOpacity } from "./exposures";
 import { overlays } from "./overlays";
+import { trajectoryLayer } from "./trajectories";
 
 function linePoints(group, positions, currentOrder) {
   const points = group.map((i) => positions[i]).filter(Boolean);
@@ -134,6 +135,7 @@ export default function Pitch({
     const positions = new Array(clip.players.length + 1);
     live.current = positions;
     let base,
+      drawTrails,
       history,
       bucket = -2;
 
@@ -182,6 +184,7 @@ export default function Pitch({
         }
       }
       g.drawImage(base.node, 0, 0, WIDTH, HEIGHT);
+      drawTrails(g, t, idx, positions);
       if (options.exposure !== "current")
         g.drawImage(history.node, 0, 0, WIDTH, HEIGHT);
       if (options.formation)
@@ -277,6 +280,7 @@ export default function Pitch({
       canvas.height = Math.round((width * HEIGHT) / WIDTH);
       g.setTransform(width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
       base = surface(width, canvas.height);
+      drawTrails = trajectoryLayer(width, canvas.height, clip, data, options, selected);
       history = surface(width, canvas.height);
       bucket = -2;
       field(base.ctx, clip.size);
