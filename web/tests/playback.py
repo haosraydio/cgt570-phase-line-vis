@@ -35,7 +35,7 @@ for (const method of ['moveTo','lineTo']) {
 }
 const stroke=ctx.stroke;
 ctx.stroke=function(...args) {
-  if(window.lineAudit && this.strokeStyle==='#63526c' && this.auditPath) {
+  if(window.lineAudit && this.strokeStyle===window.midfieldInk && this.auditPath) {
     window.lineAudit.push({width:this.lineWidth,alpha:this.globalAlpha,x:this.auditPath.slice(),
       live:this.canvas===document.querySelector('canvas.pitch'),off:!this.canvas.isConnected});
   }
@@ -53,6 +53,8 @@ def main(url):
         page.add_init_script(INSTRUMENT)
         page.goto(analysis_url(url), wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
+        page.evaluate("""window.midfieldInk = document.querySelector(
+          '.legend button[aria-label="Midfield"] line').getAttribute('stroke')""")
         chart = page.locator("canvas.pitch").first
         expect(chart).to_be_visible()
         assert (

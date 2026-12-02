@@ -1,5 +1,11 @@
 // Both panels reuse these depth codes. Stroke pattern is independent of team hue.
-export const depthInk = ["#45384d", "#63526c", "#755d80", "#725475", "#3d6470"];
+export const depthInk = [
+  "#164f86", // Defense
+  "#986000", // Midfield or deep midfield
+  "#7445a1", // High midfield
+  "#ac2842", // Attack
+  "#006254", // Holding, in five-line groupings
+];
 const depthPatterns = [
   [],
   [2.6, 1.1],

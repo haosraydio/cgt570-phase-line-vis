@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { depthInk, depths } from "../src/markers.js";
 import { exposureSamples, fadedOpacity } from "../src/exposures.js";
 import {
   clubSwatches,
@@ -130,4 +131,12 @@ test("residence weights stop at the cursor, including between samples and at cel
   ]);
   assert.deepEqual(track([5, 5], [5, 5], 0.5), [[5, 5, 4]]);
   assert.deepEqual(track([1, 1], null, 1), []);
+});
+
+test("each formation depth has a distinct ink with pitch contrast of at least 3:1", () => {
+  for (const codes of Object.values(depths)) {
+    const inks = codes.map((code) => depthInk[code]);
+    assert.equal(new Set(inks).size, codes.length);
+    for (const ink of inks) assert.ok(pitchContrast(ink) >= 3, ink);
+  }
 });

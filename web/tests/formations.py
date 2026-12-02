@@ -35,6 +35,19 @@ def verify_short_roster(browser, url):
 
 def verify(browser, url, width):
     page = browser.new_page(viewport={"width": width, "height": 900})
+    # Record the live formation strokes separately from offscreen exposure strokes.
+    page.add_init_script("""{
+      const proto = CanvasRenderingContext2D.prototype;
+      const stroke = proto.stroke;
+      proto.stroke = function(...args) {
+        if (this.canvas.matches("canvas.pitch") && Math.abs(this.lineWidth - 0.57) < 0.0001) {
+          const inks = this.canvas.depthStrokes ??= [];
+          inks.push(this.strokeStyle);
+          if (inks.length > 5) inks.shift();
+        }
+        return stroke.apply(this, args);
+      };
+    }""")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(analysis_url(url), wait_until="networkidle")
@@ -57,10 +70,24 @@ def verify(browser, url, width):
         for plot, n in zip(plots.all(), [count, count, 1, count - 1]):
             expect(plot.locator("path")).to_have_count(n)
 
+    def verify_depth_colors(names):
+        inks = [page.get_by_role("button", name=n, exact=True).locator("line").get_attribute("stroke") for n in names]
+        assert len(set(inks)) == len(names)
+        for panel in (panel_a, panel_b):
+            recorded = panel.locator("canvas.pitch").evaluate("(c, n) => c.depthStrokes.slice(-n)", len(names))
+            assert recorded == inks, (recorded, inks)
+            assert panel.locator(".chart").first.locator("path").evaluate_all(
+                "(paths) => paths.map(p => p.getAttribute('stroke'))"
+            ) == inks
+        return inks
+
+    three = verify_depth_colors(["Defense", "Midfield", "Attack"])
     for side in "AB":
         edit(side, "4-2-3-1").get_by_role("button", name="Done").click()
     charts(panel_a, 4)
     charts(panel_b, 4)
+    four = verify_depth_colors(["Defense", "Deep midfield", "High midfield", "Attack"])
+    assert three == [four[0], four[1], four[3]]
     expect(panel_a.locator(".direction")).to_contain_text("Grouped by start position")
 
     dialog = edit("A", "custom")
