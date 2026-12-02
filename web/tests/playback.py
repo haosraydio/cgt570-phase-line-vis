@@ -6,8 +6,11 @@ selected by PLAYWRIGHT_CHANNEL. Run python web/tests/playback.py [preview URL].
 
 import hashlib
 import itertools
+import json
 import statistics
 import sys
+
+from urllib.parse import parse_qs, urlsplit, urlencode
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -79,7 +82,7 @@ def main(url):
             toggle(label)
         for label in ("Bandwidth", "Opacity", "Stroke width"):
             change(label, lambda control: control.press("ArrowRight"))
-        for label in ("Team 1 color", "Team 2 color"):
+        for label in ("Home color", "Away color"):
             change(label, lambda control: control.fill("#c53954"))
         page.evaluate("window.lineAudit=[]")
         for label in ("Formation lines", "Order by current position"):
@@ -95,9 +98,20 @@ def main(url):
         mode = page.get_by_label("Exposure mode", exact=True)
         change("Exposure mode", lambda c: c.select_option("current"))
         current = pixels()
+        page.evaluate("window.lineAudit=[]")
         mode.select_option("fade")
+        expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
+        expect(page.get_by_label("Spacing", exact=True)).to_have_attribute("aria-valuetext", "0.5 s")
+        pixels()  # Wait for the updated canvases before reading instrumented strokes.
+        full = page.evaluate("window.lineAudit.filter(p=>p.off)")
+        assert len(full) > 60 and all(0.139 <= p["alpha"] <= 0.481 for p in full), (len(full), [p["alpha"] for p in full[:3]])
+        change("Fade time", lambda c: c.fill("0.5"))
+        change("Min. opacity", lambda c: c.fill("0.24"))
         page.get_by_label("Spacing", exact=True).press("Home")
+        page.evaluate("window.lineAudit=[]")
         page.get_by_label("History", exact=True).press("Home")
+        pixels()
+        assert len(page.evaluate("window.lineAudit.filter(p=>p.off)")) == 2
         fading = pixels()
         page.evaluate("window.lineAudit=[]")
 
@@ -175,6 +189,31 @@ def main(url):
         expect(page.get_by_label("Shared time")).to_have_value("100")
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        # Old links encoded sample counts, fractional-duration decay and palette slots.
+        legacy = {"options": {"interval": 2, "decay": 2, "history": 4, "homeColor": "#543210"}}
+        page.goto(url.split("?")[0] + "?" + urlencode({"view": json.dumps(legacy)}))
+        expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
+        expect(page.get_by_label("Fade time", exact=True)).to_have_value("10.5")
+        expect(page.get_by_label("History", exact=True)).to_have_value("4")
+        # Bayern was Team 1 in the old URL, and is the away team in this fixture.
+        expect(page.get_by_label("Away color")).to_have_value("#543210")
+        page.get_by_label("Min. opacity").fill("0.22")
+        page.get_by_label("Home color").fill("#346633")
+        page.get_by_label("Align", exact=True).select_option("recovery")
+        expect(page.locator(".recovery-anchor")).to_have_count(2)
+        page.get_by_label("History", exact=True).press("End")
+        page.reload(wait_until="networkidle")
+        expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
+        expect(page.get_by_label("Min. opacity")).to_have_value("0.22")
+        expect(page.get_by_label("Home color")).to_have_value("#346633")
+        expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
+        page.get_by_label("Align", exact=True).select_option("phase")
+        expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
+        saved = json.loads(parse_qs(urlsplit(page.url).query)["view"][0])["options"]
+        assert "interval" not in saved and "homeColor" not in saved
+        page.get_by_role("button", name="Reset settings").click()
+        expect(page.get_by_label("Spacing", exact=True)).to_have_value("0.5")
+        expect(page.get_by_label("Away color")).not_to_have_value("#543210")
         assert not errors, errors
         browser.close()
 

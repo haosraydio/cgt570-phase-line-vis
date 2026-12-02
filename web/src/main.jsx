@@ -9,7 +9,8 @@ import { createRoot } from "react-dom/client";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import { depths, depthIndex, teamAssignments } from "./markers";
+import { depths, depthIndex } from "./markers";
+import { fixtureColors } from "./teamColors";
 import Selector from "./Selector";
 import { matches, catalog, readClip } from "./data";
 import { usePlayback } from "./usePlayback";
@@ -120,15 +121,22 @@ function Analysis({
   const [slots, setSlots] = useState(initial.slots);
   const ids = slots.map((s) => s.id);
   const matchKeys = ids.map((id) => rows.find((r) => r.id === id)?.matchKey);
-  const assignments = useMemo(
-    () => teamAssignments(sourceMatches, ...matchKeys),
-    [sourceMatches, matchKeys[0], matchKeys[1]],
-  );
   const [dual, setDual] = useState(initial.dual);
   const [activeDepth, setLine] = useState(initial.activeDepth);
   const [editing, setEditing] = useState(null);
   const [selection, setSelection] = useState(null);
   const [options, setOptions] = useState(initial.options);
+  const fixtures = useMemo(
+    () =>
+      [matchKeys[0], dual && matchKeys[1]].map((key) =>
+        sourceMatches.find((m) => m.key === key),
+      ),
+    [sourceMatches, matchKeys[0], matchKeys[1], dual],
+  );
+  const inks = useMemo(
+    () => fixtureColors(fixtures, options.teamColors),
+    [fixtures, options.teamColors],
+  );
   const states = [
     useClip(ids[0], readClip),
     useClip(dual ? ids[1] : null, readClip),
@@ -556,7 +564,8 @@ function Analysis({
             selected={slots[i].selected}
             bounds={slots[i].bounds}
             recovery={recovery}
-            assignments={assignments}
+            fixture={fixtures[i]}
+            inks={inks}
             disclosure={disclosures[source]}
             status={
               loading
@@ -573,7 +582,7 @@ function Analysis({
         ))}
       </div>
       <Controls
-        {...{ options, patch, recovery }}
+        {...{ options, patch, recovery, fixtures, inks }}
         groupControls={slots.map((slot, i) => (
           <button
             type="button"
@@ -622,9 +631,11 @@ function Analysis({
           clip={clips[selection[0]]}
           playerIndex={selection[1]}
           teamColor={
-            assignments.get(clips[selection[0]].players[selection[1]].team)
-              ? options.awayColor
-              : options.homeColor
+            inks[
+              fixtures[selection[0]].teamKeys[
+                clips[selection[0]].players[selection[1]].team
+              ]
+            ]
           }
           cursor={cursor}
           focusLayer={focusLayer}
@@ -664,11 +675,20 @@ function Workspace(props) {
     const saved = previous.current[mode];
     // Keep a selected match and focal team where the other library has coverage.
     originIds.current = saved ? null : slots.map((s) => s.id);
-    const next = saved || {
-      source,
-      options,
-      align: mode,
-    };
+    const next = saved
+      ? {
+          ...saved,
+          options: {
+            ...options,
+            changeSinceEvent:
+              mode === "recovery" && !!saved.options?.changeSinceEvent,
+          },
+        }
+      : {
+          source,
+          options,
+          align: mode,
+        };
 
     setInput(next);
   }

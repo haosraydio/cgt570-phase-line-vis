@@ -21,7 +21,9 @@ Within analysis, choose a source, then a match or **All matches**. Each pitch ha
 
 In **Display settings → Lines**, use A or B to choose a grouping for that pitch. Auto uses the existing three- or four-line partition. The 13 templates and Custom group outfielders by depth at the original clip start. Enter counts such as `4-2-3-1` from deepest to highest. Under Custom, **Player assignments** lets you exchange two players while keeping the counts. A shared URL restores both groupings.
 
-Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
+Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. Exposure **Spacing** defaults to 0.5 seconds on each pitch in both alignment modes. **Fade over time** keeps every trace by default. **Fade time** halves the opacity above the minimum every 3 seconds. Adjust **Min. opacity** (initially 14%) to keep older lines legible. Set **History** to 1–60 recent traces or move it to **All**. **Persist all exposures** always draws the full history through the cursor.
+
+Jerseys, panel keys, heatmaps, trajectories and player cards use club colors. Light or similar colors switch to a readable alternative on the green pitch. Metrica teams use neutral grays. In **Display settings → Players**, select the pitch and edit **Home** or **Away**. A shared club keeps its color across pitches. Shared links remember manual choices, and **Reset settings** restores automatic colors.
 
 Use **Swap A/B** to exchange the complete panel selections or **Same match, other half** to find a counterpart for A. Copy the browser address to share the paused view. Numbered jerseys use the team colors in each panel key. Click a player to follow their line across the pitch, charts and card.
 

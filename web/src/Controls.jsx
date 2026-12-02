@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
+
+import { allHistory } from "./exposures";
 
 export default function Controls({
   options,
@@ -6,7 +8,12 @@ export default function Controls({
   reset,
   groupControls,
   recovery,
+  fixtures,
+  inks,
 }) {
+  const [colorSide, setColorSide] = useState(0);
+  const side = fixtures[colorSide] ? colorSide : fixtures[0] ? 0 : 1;
+  const fixture = fixtures[side];
   const toggle = (key, label) => (
     <label key={key} className="check">
       <input
@@ -17,23 +24,25 @@ export default function Controls({
       {label}
     </label>
   );
-  function slider(label, key, min, max, step, suffix, disabled = false) {
+  function slider(label, key, min, max, step, suffix, disabled = false, hint) {
+    let display = options[key] + suffix;
+    if (key === "opacityFloor" || key === "heatOpacity")
+      display = Math.round(options[key] * 100) + "%";
+    if (key === "history" && options[key] === allHistory) display = "All";
     return (
-      <label className="setting-slider">
+      <label className="setting-slider" title={hint}>
         <span>{label}</span>
         <input
           type="range"
           aria-label={label}
+          aria-description={hint}
+          aria-valuetext={display}
           disabled={disabled}
           {...{ min, max, step }}
           value={options[key]}
           onChange={(e) => patch(key, +e.target.value)}
         />
-        <output>
-          {key === "heatOpacity"
-            ? Math.round(options[key] * 100) + "%"
-            : options[key] + suffix}
-        </output>
+        <output>{display}</output>
       </label>
     );
   }
@@ -78,30 +87,43 @@ export default function Controls({
           </label>
           {slider(
             "Spacing",
-            "interval",
-            1,
-            16,
-            1,
-            " steps",
+            "spacingSeconds",
+            0.1,
+            10,
+            0.1,
+            " s",
             options.exposure === "current",
+            "Seconds between line traces on each pitch.",
           )}
           {slider(
-            "Decay",
-            "decay",
-            0,
-            4,
-            0.25,
-            "",
+            "Fade time",
+            "fadeSeconds",
+            0.5,
+            30,
+            0.5,
+            " s",
             options.exposure !== "fade",
+            "Every interval halves the opacity above the minimum. Shorter times fade traces faster.",
           )}
           {slider(
             "History",
             "history",
             1,
-            16,
+            allHistory,
             1,
             " traces",
             options.exposure !== "fade",
+            "Keep this many recent traces on each pitch, or choose All to keep every trace.",
+          )}
+          {slider(
+            "Min. opacity",
+            "opacityFloor",
+            0.02,
+            0.48,
+            0.01,
+            "",
+            options.exposure !== "fade",
+            "Older traces stay at least this visible.",
           )}
         </fieldset>
         <fieldset>
@@ -122,21 +144,44 @@ export default function Controls({
               <option>Hide</option>
             </select>
           </label>
+          <label>
+            Team colors
+            <select
+              aria-label="Color controls for pitch"
+              value={side}
+              onChange={(e) => setColorSide(+e.target.value)}
+            >
+              {["A", "B"].map((letter, i) => (
+                <option key={i} value={i} disabled={!fixtures[i]}>
+                  Pitch {letter}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="swatches">
-            {[
-              ["homeColor", "Team 1"],
-              ["awayColor", "Team 2"],
-            ].map(([key, name]) => (
-              <label key={key}>
-                {name}
-                <input
-                  aria-label={name + " color"}
-                  type="color"
-                  value={options[key]}
-                  onChange={(e) => patch(key, e.target.value)}
-                />
-              </label>
-            ))}
+            {["home", "away"].map((role) => {
+              const team = fixture?.[role];
+              const id = fixture?.teamKeys[team];
+              const label = role === "home" ? "Home" : "Away";
+              return (
+                <label key={role} title={team}>
+                  {label}
+                  <input
+                    type="color"
+                    aria-label={label + " color"}
+                    aria-description={team}
+                    disabled={!id}
+                    value={inks[id] ?? "#555555"}
+                    onChange={(e) =>
+                      patch("teamColors", {
+                        ...options.teamColors,
+                        [id]: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+              );
+            })}
           </div>
         </fieldset>
         <fieldset>

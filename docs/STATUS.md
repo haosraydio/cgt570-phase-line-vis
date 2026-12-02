@@ -22,11 +22,11 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 | Capability | Current behavior | Implementation history |
 | --- | --- | --- |
 | Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Phase clips share elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
-| Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
+| Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Phase and recovery both sample every 0.5 s by default. Fade retains all traces with a 3 s half-life and 14% minimum. History can limit each pitch to the latest 1–60 traces. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
 | Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Cached team/player heatmaps and individual/ball paths cover the trimmed clip. | `f550261`, `3e9120e` |
 | Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
 | Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Swap A/B or choose the other half. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
-| Follow a selection | Stable team hues identify numbered jerseys, chips and cards. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
+| Follow a selection | Club colors identify numbered jerseys, chips and cards. Automatic alternatives handle clashes and pitch contrast. Home and away overrides follow the club across views. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
 
 On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bundesliga, A-League and Anonymized in that order. Teams sort alphabetically by display label within each group. The competition comes from the catalog fixture. The directory uses 18 px local marks for all three named leagues and 23 named clubs. A missing image shows initials in the same slot. The six anonymous sample teams use neutral initials. [Asset credits](../DATA.md#matches-directory-logos) Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The first visit shows five anchored steps. Skip, Escape or Done records dismissal in local storage. The “?” button reopens the guide.
 
@@ -77,7 +77,7 @@ npm --prefix web run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ./.venv/bin/python preprocessing/validate.py
 ./.venv/bin/python preprocessing/test_recovery.py
 ./.venv/bin/python web/tests/recovery.py
-node --test web/tests/formations.test.js
+node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/formations.py
 ./.venv/bin/python web/tests/entry.py
 ./.venv/bin/python web/tests/layout.py
@@ -92,7 +92,7 @@ node --test web/tests/formations.test.js
 .\.venv\Scripts\python.exe preprocessing/validate.py
 .\.venv\Scripts\python.exe preprocessing/test_recovery.py
 .\.venv\Scripts\python.exe web/tests/recovery.py
-node --test web/tests/formations.test.js
+node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/formations.py
 .\.venv\Scripts\python.exe web/tests/entry.py
 .\.venv\Scripts\python.exe web/tests/layout.py

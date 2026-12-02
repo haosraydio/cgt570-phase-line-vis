@@ -1,7 +1,8 @@
-import { catalog, matches } from "./data";
+import { catalog, matches as allMatches } from "./data";
 
 import { forNewClip, readFormation } from "./formations";
-import { depths } from "./markers";
+import { allHistory } from "./exposures";
+import { depths, teamAssignments } from "./markers";
 
 export const examples = {
   IDSSE: ["idsse-J03WMX-75094", "idsse-J03WMX-136121"],
@@ -10,10 +11,11 @@ export const examples = {
 };
 export const defaults = {
   changeSinceEvent: false,
-  interval: 6,
+  spacingSeconds: 0.5,
   count: 3,
-  decay: 1.5,
-  history: 9,
+  fadeSeconds: 3,
+  history: allHistory,
+  opacityFloor: 0.14,
   formation: true,
   exposure: "fade",
   currentOrder: false,
@@ -27,8 +29,7 @@ export const defaults = {
   ballHighlight: true,
   fadeTrail: true,
   trailWidth: 0.32,
-  homeColor: "#15557d",
-  awayColor: "#98420f",
+  teamColors: {},
   players: true,
   ball: true,
   opponent: "Fade",
@@ -36,9 +37,10 @@ export const defaults = {
   pressure: false,
 };
 const ranges = {
-  interval: [1, 16, 1],
-  decay: [0, 4, 0.25],
-  history: [1, 16, 1],
+  spacingSeconds: [0.1, 10, 0.1],
+  history: [1, allHistory, 1],
+  fadeSeconds: [0.5, 30, 0.5],
+  opacityFloor: [0.02, 0.48, 0.01],
   bandwidth: [1, 8, 0.5],
   heatOpacity: [0.1, 1, 0.05],
   trailWidth: [0.16, 0.96, 0.08],
@@ -98,7 +100,8 @@ export function readView(library, input = urlView()) {
     ms = matches.filter((m) => m.source === source);
   const options = { ...defaults };
   for (const k of Object.keys(defaults))
-    if (validSetting(k, input.options?.[k])) options[k] = input.options[k];
+    if (k !== "teamColors" && validSetting(k, input.options?.[k]))
+      options[k] = input.options[k];
   if (!recovery) options.changeSinceEvent = false;
   const slots = examples[source].map((fallback, i) => {
     const saved = input.slots?.[i],
@@ -148,6 +151,59 @@ export function readView(library, input = urlView()) {
         row?.id === (saved?.id ?? fallback) ? formation : forNewClip(formation),
     };
   });
+  const stored = input.options ?? {};
+  const selectedRows = slots.map((s) => rows.find((r) => r.id === s.id));
+  const first = selectedRows[0];
+  if (first) {
+    // Old spacing counted stored frames; migrate using the first pitch as reference.
+    const steps = recovery ? 200 : 50;
+    if (
+      !validSetting("spacingSeconds", stored.spacingSeconds) &&
+      Number.isInteger(stored.interval) &&
+      stored.interval >= 1 &&
+      stored.interval <= 16
+    )
+      options.spacingSeconds = Math.max(
+        0.1,
+        Math.min(
+          10,
+          Math.round((10 * first.duration * stored.interval) / steps) / 10,
+        ),
+      );
+    if (
+      !validSetting("fadeSeconds", stored.fadeSeconds) &&
+      Number.isFinite(stored.decay) &&
+      stored.decay >= 0 &&
+      stored.decay <= 4
+    ) {
+      const [lo, hi] = slots[0].bounds;
+      const duration = (first.duration * (hi - lo)) / steps;
+      if (stored.decay > 0)
+        options.fadeSeconds = Math.max(
+          0.5,
+          Math.min(
+            30,
+            Math.round((2 * duration * Math.LN2) / stored.decay) / 2,
+          ),
+        );
+      else if (!validSetting("opacityFloor", stored.opacityFloor))
+        options.opacityFloor = 0.48;
+    }
+  }
+  const overrides = {};
+  const validHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  const keys = selectedRows.map((r) => r?.matchKey);
+  const legacy = teamAssignments(ms, ...keys);
+  for (const m of allMatches) {
+    for (const [name, id] of Object.entries(m.teamKeys)) {
+      const oldColor =
+        legacy.get(name) === 1 ? stored.awayColor : stored.homeColor;
+      if (keys.includes(m.key) && validHex(oldColor)) overrides[id] = oldColor;
+      if (validHex(stored.teamColors?.[id]))
+        overrides[id] = stored.teamColors[id];
+    }
+  }
+  if (Object.keys(overrides).length) options.teamColors = overrides;
   return {
     source,
     slots,

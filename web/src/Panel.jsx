@@ -15,7 +15,8 @@ export default function Panel({
   bounds,
   recovery,
   disclosure,
-  assignments,
+  fixture,
+  inks,
   status,
   onPlayer,
   onLine,
@@ -25,17 +26,11 @@ export default function Panel({
 }) {
   const frame = clip?.frames[Math.round(cursor * (clip.frames.length - 1))];
   const opponent = clip?.players.find((p) => !p.own)?.team;
-  const invert = assignments.get(clip?.team) === 1;
+  const focalInk = inks[fixture?.teamKeys[clip?.team]];
+  const opponentInk = inks[fixture?.teamKeys[opponent]];
   const paint = useMemo(
-    () =>
-      invert
-        ? {
-            ...options,
-            homeColor: options.awayColor,
-            awayColor: options.homeColor,
-          }
-        : options,
-    [options, invert],
+    () => ({ ...options, homeColor: focalInk, awayColor: opponentInk }),
+    [options, focalInk, opponentInk],
   );
   const teamInk = (p) => (p.own ? paint.homeColor : paint.awayColor);
   const visible =

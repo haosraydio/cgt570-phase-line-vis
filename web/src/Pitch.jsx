@@ -11,6 +11,7 @@ import {
   indexClip,
   interpolate,
 } from "./field";
+import { allHistory, exposureSamples, fadedOpacity } from "./exposures";
 import { overlays } from "./overlays";
 
 function linePoints(group, positions, currentOrder) {
@@ -27,6 +28,7 @@ function lines(
   width,
   currentOrder,
   ringRadius,
+  minOpacity = 0,
 ) {
   g.lineJoin = "round";
   g.lineCap = "round";
@@ -36,7 +38,10 @@ function lines(
     const singleton =
       ringRadius > 0 && group.length === 1 && points.length === 1;
     if (!singleton && points.length < 2) return;
-    g.globalAlpha = opacity * (active != null && active !== k ? 0.18 : 1);
+    g.globalAlpha = Math.max(
+      minOpacity,
+      opacity * (active != null && active !== k ? 0.18 : 1),
+    );
     g.setLineDash(dash(groups.length, k));
     g.beginPath();
     g.strokeStyle = paint[k];
@@ -91,6 +96,10 @@ export default function Pitch({
     return nearest;
   }
   const data = useMemo(() => indexClip(clip), [clip]);
+  const samples = useMemo(
+    () => exposureSamples(data, clip.duration, options.spacingSeconds),
+    [data, clip.duration, options.spacingSeconds],
+  );
   const groups = useMemo(() => {
     const anchor = clip.players.map(
       (_, i) => data.frames.find((frame) => frame[i])?.[i][0] ?? Infinity,
@@ -132,37 +141,42 @@ export default function Pitch({
       if (!base) return;
       const idx = interpolate(data, t, positions);
       // Exposure sampling stays anchored to clip start as the cursor moves.
-      const last = Math.min(
-        data.times.length - 1,
-        idx - (data.times[idx] >= t ? 1 : 0),
+      const elapsed = t * clip.duration;
+      const count = Math.min(
+        samples.length,
+        Math.ceil(elapsed / options.spacingSeconds - 1e-9),
       );
-      const group = Math.floor(last / options.interval);
+      const fade = options.exposure === "fade";
+      // Refresh fading at 10 Hz; live markers still follow every playback draw.
+      const tick = Math.floor(elapsed * 10 + 1e-9);
+      const group = fade ? count + ":" + tick : count;
       if (bucket !== group) {
         bucket = group;
         const h = history.ctx;
         h.clearRect(0, 0, WIDTH, HEIGHT);
         if (options.exposure !== "current") {
-          const persistent = options.exposure === "persist";
-          for (
-            let j = persistent ? 0 : Math.max(0, group - options.history + 1);
-            j <= group;
-            j++
-          ) {
-            const sample = j * options.interval;
-            const age =
-              data.times[group * options.interval] - data.times[sample];
+          const start =
+            fade && options.history !== allHistory
+              ? Math.max(0, count - options.history)
+              : 0;
+          for (let j = start; j < count; j++) {
+            const sample = samples[j];
+            const age = Math.max(0, tick / 10 - sample.seconds);
+            const relativeAge =
+              (samples[count - 1].seconds - sample.seconds) / clip.duration;
             lines(
               h,
               groups,
-              data.frames[sample],
+              sample.positions,
               paint,
               lineFocus,
-              persistent
-                ? 0.14 + 0.4 * (1 - age)
-                : 0.48 * Math.exp(-age * options.decay),
-              persistent ? 0.12 + 0.3 * (1 - age) : 0.33,
+              fade
+                ? fadedOpacity(age, options.fadeSeconds, options.opacityFloor)
+                : 0.14 + 0.4 * (1 - relativeAge),
+              fade ? 0.33 : 0.12 + 0.3 * (1 - relativeAge),
               options.currentOrder,
               clip.grouped ? hitRadius.current + 0.5 : 0,
+              fade ? options.opacityFloor : 0,
             );
           }
         }
@@ -279,7 +293,7 @@ export default function Pitch({
       observer.disconnect();
       redraw.current = null;
     };
-  }, [clip, clock, data, groups, options, activeLine, selected]);
+  }, [clip, clock, data, samples, groups, options, activeLine, selected]);
   function coordinates(e) {
     const rect = node.current.getBoundingClientRect();
     return [
