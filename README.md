@@ -9,7 +9,7 @@ Use the repo `.venv` for Python. All eight browser tests use installed Chrome on
 
 ## Playback and clip layers
 
-Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Player and ball trajectories are on by default. They grow from the clip start to the cursor, including from −5 s in recovery mode. Scrubbing backward shortens them. **Fade by time** uses the shared fade time and minimum opacity. Heatmaps still cover the full trimmed clip. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
+Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Player and ball trajectories are on by default. They grow from the clip start to the cursor, including from −5 s in recovery mode. Scrubbing backward shortens them. **Fade by time** uses the shared fade time and minimum opacity. Team and selected-player heatmaps accumulate time spent in each pitch cell from the same start through the cursor. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
 
 ## Browse the matches
 

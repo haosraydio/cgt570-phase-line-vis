@@ -111,3 +111,23 @@ test("trail geometry stops at the interpolated cursor and never crosses a tracki
   );
   assert.ok(strokes(4, 20)[0][1] < strokes(1, 5)[0][1]);
 });
+
+test("residence weights stop at the cursor, including between samples and at cell boundaries", async () => {
+  const { visitCells } = await import("../src/overlays.js");
+  function track(a, b, fraction) {
+    const cells = [];
+    visitCells(a, b, fraction, 8, (x, y, time) => cells.push([x, y, time]));
+    return cells;
+  }
+  assert.deepEqual(track([1, 1], [5, 1], 0), []);
+  assert.deepEqual(track([1, 1], [5, 1], 0.375), [
+    [1, 1, 2],
+    [2, 1, 1],
+  ]);
+  assert.deepEqual(track([5, 5], [1, 1], 0.5), [
+    [4, 4, 2],
+    [3, 3, 2],
+  ]);
+  assert.deepEqual(track([5, 5], [5, 5], 0.5), [[5, 5, 4]]);
+  assert.deepEqual(track([1, 1], null, 1), []);
+});

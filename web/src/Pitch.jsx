@@ -12,7 +12,7 @@ import {
   interpolate,
 } from "./field";
 import { allHistory, exposureSamples, fadedOpacity } from "./exposures";
-import { overlays } from "./overlays";
+import { heatmaps } from "./overlays";
 import { trajectoryLayer } from "./trajectories";
 
 function linePoints(group, positions, currentOrder) {
@@ -134,6 +134,7 @@ export default function Pitch({
     let radius = 1.55;
     const positions = new Array(clip.players.length + 1);
     live.current = positions;
+    const drawHeat = heatmaps(clip, data, options, selected);
     let base,
       drawTrails,
       history,
@@ -184,6 +185,7 @@ export default function Pitch({
         }
       }
       g.drawImage(base.node, 0, 0, WIDTH, HEIGHT);
+      drawHeat(g, t, idx);
       drawTrails(g, t, idx, positions);
       if (options.exposure !== "current")
         g.drawImage(history.node, 0, 0, WIDTH, HEIGHT);
@@ -280,11 +282,17 @@ export default function Pitch({
       canvas.height = Math.round((width * HEIGHT) / WIDTH);
       g.setTransform(width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
       base = surface(width, canvas.height);
-      drawTrails = trajectoryLayer(width, canvas.height, clip, data, options, selected);
+      drawTrails = trajectoryLayer(
+        width,
+        canvas.height,
+        clip,
+        data,
+        options,
+        selected,
+      );
       history = surface(width, canvas.height);
       bucket = -2;
       field(base.ctx, clip.size);
-      overlays(base.ctx, clip, data, options, selected);
       render(clock.value);
     }
     redraw.current = () => render(clock.value);
