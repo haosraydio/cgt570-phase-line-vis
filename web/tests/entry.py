@@ -127,6 +127,10 @@ GROUPS = ["2. Bundesliga · IDSSE", "Bundesliga · IDSSE", "A-League · SkillCor
 def inspect_marks(browser, url):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     page.goto(url, wait_until="networkidle")
+    cards = page.locator(".story-grid article")
+    directory = page.locator(".team-directory").bounding_box()
+    assert abs(cards.first.bounding_box()["width"] - directory["width"]) < 0.01
+    assert abs(cards.nth(1).bounding_box()["x"] - page.locator(".fixtures").bounding_box()["x"]) < 0.01
     sections = page.locator(".team-list section")
     assert sections.count() == len(GROUPS)
     picker_groups = page.locator(".team-directory optgroup")

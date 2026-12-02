@@ -127,3 +127,7 @@ Windows/Edge and the full raw coverage audit have earlier results in the [accept
 ### Reading team shape
 
 The entry screen offers four shareable stories. Each opens paused with Auto 3 lines. Melbourne and Bayern compare clip means. Fortuna starts at the recovery with change from the event enabled. Adelaide compares the mean of 7 build-up clip means with the mean of 16 medium-block clip means, using available positions at each frame. The pitches show one example of each phase. Captions apply to the original pair, full windows and grouping. The five-step reading guide opens on each Deep dive and fresh analysis link. Charts, player measures, timeline markings and display settings explain their meaning in place.
+
+Both pitches display a full-clip formation estimate for phase and recovery windows. Detection runs at clip load, outside the playback loop. The entry directory, stories, selectors, pitch panels, settings and dialogs share spacing tokens. At desktop width, four entry columns and two comparison columns use the same page inset and gutter. Smaller screens keep paired pitches and stack entry and form content. [Formation method](DECISIONS.md#estimated-clip-formation)
+
+The release catalog yielded unique closest templates for 1,002 of 1,022 phase clips and 420 of 432 recovery windows. The other 32 show **Unresolved**. These counts measure coverage. Coach-labeled reference formations are unavailable for an accuracy estimate.

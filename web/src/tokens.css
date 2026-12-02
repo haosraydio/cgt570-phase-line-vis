@@ -1,0 +1,25 @@
+/* Shared rhythm for page sections, comparison columns, forms and overlays. */
+:root {
+  --space-hair: 1px;
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --page-width: 1328px;
+  --page-inset: clamp(var(--space-4), 3.5vw, var(--space-12));
+  --grid-gap: var(--space-6);
+  --quarter-grid: repeat(4, minmax(0, 1fr));
+  --pair-grid: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  :root {
+    --page-inset: var(--space-3);
+    --grid-gap: var(--space-2);
+  }
+}

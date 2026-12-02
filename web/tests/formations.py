@@ -21,6 +21,7 @@ def verify_short_roster(browser, url):
     page.goto(address.geturl(), wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
     panel = page.locator("article").first
+    expect(panel.locator(".formation-estimate strong")).to_have_text("Unresolved")
     expect(panel.locator(".direction")).to_contain_text("Auto lines")
     page.get_by_role("button", name="Edit lines A").click()
     dialog = page.get_by_role("dialog")
@@ -81,11 +82,14 @@ def verify(browser, url, width):
             ) == inks
         return inks
 
+    for panel, shape in zip((panel_a, panel_b), ("4-1-4-1", "3-4-3")):
+        expect(panel.locator(".formation-estimate strong")).to_have_text(shape)
     three = verify_depth_colors(["Defense", "Midfield", "Attack"])
     for side in "AB":
         edit(side, "4-2-3-1").get_by_role("button", name="Done").click()
     charts(panel_a, 4)
     charts(panel_b, 4)
+    expect(panel_b.locator(".formation-estimate strong")).to_have_text("3-4-3")
     four = verify_depth_colors(["Defense", "Deep midfield", "High midfield", "Attack"])
     assert three == [four[0], four[1], four[3]]
     expect(panel_a.locator(".direction")).to_contain_text("Grouped by start position")

@@ -33,6 +33,7 @@ import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
 import Landing, { Brand } from "./Landing";
 import Tutorial from "./Tutorial";
+import "./tokens.css";
 import "./style.css";
 import "./layout.css";
 import "./entry.css";

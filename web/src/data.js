@@ -1,3 +1,4 @@
+import { detectFormation } from "./detectFormation.js";
 import { depthIndex, depthInk } from "./markers";
 const manifests = import.meta.glob("../../data/processed/catalog/*.json", {
   eager: true,
@@ -60,7 +61,7 @@ export async function readClip(id, signal) {
         : raw;
     return { ...p, keeper, role };
   });
-  return clip;
+  return { ...clip, detectedFormation: detectFormation(clip) };
 }
 export const clock = (t) =>
   Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");

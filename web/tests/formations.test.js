@@ -94,3 +94,28 @@ test("URL assignments require a complete outfield permutation and stay clip-loca
     automatic,
   );
 });
+
+import { detectFormation, assignmentCost } from "../src/detectFormation.js";
+
+test("minimum-cost role assignment resolves competing nearest roles", () => {
+  assert.equal(assignmentCost([[4, 1, 3], [2, 0, 5], [3, 2, 2]]), 5);
+  assert.ok(assignmentCost([[0, 0], [0, 0]]) === 0);
+});
+
+test("recovers translated and stretched templates through shirt swaps; rejects insufficient coverage", () => {
+  for (const label of templates) {
+    const points = label.split("-").flatMap((size, line) =>
+      Array.from({ length: +size }, (_, j) => [22 + line * 17, 4 + 32 * (j + 0.5) / size]),
+    );
+    const clip = {
+      lines: { 3: [Array.from({length: 10}, (_, i) => i)] },
+      frames: [{p: points}, {p: points.toReversed()}, {p: points.map(([x,y]) => [x + 8, -y])}],
+    };
+    assert.equal(detectFormation(clip), label);
+    clip.frames[0] = {p: []};
+    assert.equal(detectFormation(clip), label);
+    clip.frames[1] = {p: []};
+    assert.equal(detectFormation(clip), null);
+  }
+  assert.equal(detectFormation(clip("idsse-J03WQQ-163780")), null);
+});

@@ -61,6 +61,8 @@ def check(browser, url, width):
         k + ".json.gz" for k in set(keys)
     )
     clips = [match_pack(k)[i] for k, i in zip(keys, ids)]
+    estimates = page.locator(".formation-estimate strong").all_text_contents()
+    assert len(estimates) == 2 and all("-" in shape for shape in estimates)
     slider = label("Shared time")
     expect(slider).to_have_attribute("min", "-5")
     expect(slider).to_have_attribute("max", "15")
@@ -85,6 +87,7 @@ def check(browser, url, width):
     seek(0)
     anchor = pixels(page)
     seek(15)
+    assert page.locator(".formation-estimate strong").all_text_contents() == estimates
     assert all(a != b != c for a, b, c in zip(first, anchor, pixels(page)))
     seek(0)
     assert pixels(page) == anchor

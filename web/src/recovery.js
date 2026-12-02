@@ -1,3 +1,4 @@
+import { detectFormation } from "./detectFormation.js";
 // Geometry and cumulative player measures travel in separate per-match packs.
 const base = import.meta.env.BASE_URL + "segments/recovery/";
 const pending = new Map();
@@ -66,7 +67,7 @@ export async function recoveryLibrary(phaseMatches) {
   async function readClip(id) {
     const pack = await readRecoveryPack(keys.get(id));
     if (!pack[id]) throw Error("Recovery window unavailable.");
-    const clip = pack[id];
+    const clip = { ...pack[id], detectedFormation: detectFormation(pack[id]) };
     if (clip.source !== "IDSSE") return clip;
     return {
       ...clip,

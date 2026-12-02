@@ -33,6 +33,8 @@ With focus outside a form control, Space plays or pauses, the arrow keys step le
 
 Start with one of the four Stories above Matches to open a measured example. The guide explains the pitch orientation, shared clock, earlier line shapes, charts and player card. Hover over a measure or display control for its definition. Share the analysis URL to preserve the story and playback position.
 
+**Est. shape** above each pitch gives the closest standard formation over the full clip. **Unresolved** means the tracking did not support a unique estimate. Use **Edit lines** to explore another grouping. [Method and limits](docs/DECISIONS.md#estimated-clip-formation)
+
 ## Suggested first comparison
 
 Choose FC Bayern München and open Deep dive against 1. FC Köln to compare the two shot possessions. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.

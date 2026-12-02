@@ -84,6 +84,11 @@ export default function Panel({
       <div className="direction" title={direction + ". The focal team attacks toward the top on this pitch."}>
         {direction}
       </div>
+      <div className="formation-estimate" aria-label={"Estimated clip shape " + side}
+        title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently.">
+        <span>Est. shape</span>
+        <strong>{clip ? clip.detectedFormation || "Unresolved" : "—"}</strong>
+      </div>
       <div className="pitch-slot">
         {clip ? (
           <Pitch

@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from browser import analysis_url, launch_browser
 
-MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
+MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.formation-estimate,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
  const r=el.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]
 })"""
 OBSERVE = """window.shifts=[];new PerformanceObserver(list=>{
@@ -60,6 +60,8 @@ def verify(browser, url, width):
         slots = page.locator(".pitch-slot").evaluate_all(
             "(xs)=>xs.map(x=>x.getBoundingClientRect().toJSON())"
         )
+        for label, slot in zip(page.locator(".formation-estimate").all(), slots):
+            assert abs(label.bounding_box()["x"] - slot["x"]) < 0.01
         assert abs(slots[0]["y"] - slots[1]["y"]) <= 0.5
         for canvas in page.locator("canvas.pitch").all():
             assert canvas.evaluate(
