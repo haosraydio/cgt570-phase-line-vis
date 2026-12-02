@@ -66,7 +66,10 @@ export const clock = (t) =>
   Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 export const colors = (count) =>
   Array.from({ length: count }, (_, i) => depthInk[depthIndex(count, i)]);
-export const lineNames = (k) =>
-  k === 3
-    ? ["Defense", "Midfield", "Attack"]
-    : ["Defense", "Deep midfield", "High midfield", "Attack"];
+const namesByCount = {
+  2: ["Defense", "Attack"],
+  3: ["Defense", "Midfield", "Attack"],
+  4: ["Defense", "Deep midfield", "High midfield", "Attack"],
+  5: ["Defense", "Holding", "Midfield", "High midfield", "Attack"],
+};
+export const lineNames = (count) => namesByCount[count];

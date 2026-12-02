@@ -9,9 +9,9 @@ import { createRoot } from "react-dom/client";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import { dash, teamAssignments } from "./markers";
+import { depths, depthIndex, teamAssignments } from "./markers";
 import Selector from "./Selector";
-import { matches, catalog, readClip, colors, lineNames } from "./data";
+import { matches, catalog, readClip } from "./data";
 import { usePlayback } from "./usePlayback";
 import { Timeline } from "./Timeline";
 import Controls from "./Controls";
@@ -24,6 +24,9 @@ import {
   readView,
   storeView,
 } from "./view";
+import { forNewClip, groupClip, requestedCount } from "./formations";
+import LineLegend from "./LineLegend";
+import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
 import Landing, { Brand } from "./Landing";
 import Tutorial, { firstTutorial } from "./Tutorial";
@@ -75,6 +78,12 @@ function trim(clip, [lo, hi]) {
       })),
   };
 }
+function playerDepth(clip, player) {
+  if (!clip) return null;
+  const line = clip.groups.findIndex((group) => group.includes(player));
+  return depthIndex(clip.groups.length, line) ?? null;
+}
+
 function Analysis({ onMatches, guideOnEntry }) {
   const helpButton = useRef(null);
   const [guide, setGuide] = useState(guideOnEntry);
@@ -96,20 +105,31 @@ function Analysis({ onMatches, guideOnEntry }) {
     [sourceMatches, matchKeys[0], matchKeys[1]],
   );
   const [dual, setDual] = useState(initial.dual);
-  const [activeLine, setLine] = useState(initial.activeLine);
+  const [activeDepth, setLine] = useState(initial.activeDepth);
+  const [editing, setEditing] = useState(null);
   const [selection, setSelection] = useState(null);
   const [options, setOptions] = useState(initial.options);
   const states = [useClip(ids[0]), useClip(dual ? ids[1] : null)];
   const first = states[0].clip,
     second = states[1].clip;
   const clips = useMemo(
-    () => [trim(first, slots[0].bounds), trim(second, slots[1].bounds)],
-    [first, second, slots],
+    () =>
+      [first, second].map((clip, i) =>
+        trim(
+          groupClip(clip, slots[i].formation, options.count),
+          slots[i].bounds,
+        ),
+      ),
+    [first, second, slots, options.count],
   );
   const visible = dual ? 2 : 1,
     maxDuration = Math.max(
       ...clips.slice(0, visible).map((c) => c?.duration || 1),
     );
+  const counts = clips.map(
+    (c, i) =>
+      c?.groups.length ?? requestedCount(slots[i].formation, options.count),
+  );
   const {
     clock: playback,
     cursor,
@@ -151,10 +171,7 @@ function Analysis({ onMatches, guideOnEntry }) {
           : s,
       ),
     );
-    const line = clips[side].lines[options.count].findIndex((g) =>
-      g.includes(index),
-    );
-    setLine(line < 0 ? null : line);
+    setLine(playerDepth(clips[side], index));
     setSelection([side, index]);
   }
   function focusLayer(kind) {
@@ -184,19 +201,17 @@ function Analysis({ onMatches, guideOnEntry }) {
     );
     setSlots(next);
     const focusSide = next[side].selected.length ? side : 1 - side;
-    const line = clips[focusSide]?.lines[options.count].findIndex((g) =>
-      g.includes(next[focusSide].selected.at(-1)),
-    );
-    setLine(line >= 0 ? line : null);
+    setLine(playerDepth(clips[focusSide], next[focusSide].selected.at(-1)));
   }
   function selectSource(value) {
     reset();
     setLine(null);
     setSource(value);
     setSlots(
-      examples[value].map((id) => ({
+      examples[value].map((id, i) => ({
         id,
         filters: filtersFor(id),
+        formation: forNewClip(slots[i].formation),
         selected: [],
         bounds: [0, 50],
       })),
@@ -213,7 +228,13 @@ function Analysis({ onMatches, guideOnEntry }) {
                 ...s,
                 id,
                 filters: filters ?? s.filters,
-                ...(id !== s.id ? { bounds: [0, 50], selected: [] } : {}),
+                ...(id !== s.id
+                  ? {
+                      bounds: [0, 50],
+                      selected: [],
+                      formation: forNewClip(s.formation),
+                    }
+                  : {}),
               }
             : s,
         ),
@@ -227,7 +248,7 @@ function Analysis({ onMatches, guideOnEntry }) {
         old.map((s, i) =>
           s.selected.length || !clips[i]
             ? s
-            : { ...s, selected: clips[i].lines[options.count][0].slice(0, 1) },
+            : { ...s, selected: clips[i].groups[0].slice(0, 1) },
         ),
       );
     }
@@ -237,19 +258,32 @@ function Analysis({ onMatches, guideOnEntry }) {
       value &&
       (key === "playerHeat" || key === "selectedOnly") &&
       !slots.some((s) => s.selected.length) &&
-      clips.some((c) => c?.lines[options.count][0].length)
+      clips.some((c) => c?.groups[0].length)
     )
       setLine(0);
   }
-  function restoreFocusedLine(count) {
-    const side = slots.findIndex((s, i) => s.selected.length && clips[i]);
-    const line =
-      side < 0
-        ? -1
-        : clips[side].lines[count].findIndex((g) =>
-            g.includes(slots[side].selected.at(-1)),
-          );
-    setLine(line >= 0 ? line : null);
+  function restoreFocusedLine(count, nextSlots = slots, preferredSide) {
+    const side = nextSlots[preferredSide]?.selected.length
+      ? preferredSide
+      : nextSlots.findIndex(
+          (slot, i) => slot.selected.length && states[i].clip,
+        );
+    const slot = nextSlots[side];
+    setLine(
+      slot
+        ? playerDepth(
+            groupClip(states[side].clip, slot.formation, count),
+            slot.selected.at(-1),
+          )
+        : null,
+    );
+  }
+  function changeFormation(formation) {
+    const next = slots.map((slot, i) =>
+      i === editing ? { ...slot, formation } : slot,
+    );
+    setSlots(next);
+    restoreFocusedLine(options.count, next, editing);
   }
   function setBoundary(i, j, index) {
     const raw = states[i].clip,
@@ -289,8 +323,8 @@ function Analysis({ onMatches, guideOnEntry }) {
   }
   useEffect(() => {
     if (!playing)
-      storeView({ source, slots, options, dual, cursor, speed, activeLine });
-  }, [source, slots, options, dual, cursor, speed, activeLine, playing]);
+      storeView({ source, slots, options, dual, cursor, speed, activeDepth });
+  }, [source, slots, options, dual, cursor, speed, activeDepth, playing]);
   useEffect(() => {
     function shortcut(e) {
       if (
@@ -300,6 +334,7 @@ function Analysis({ onMatches, guideOnEntry }) {
         e.metaKey ||
         selection ||
         guide ||
+        editing != null ||
         e.target.closest("input,select,textarea,[contenteditable=true]")
       )
         return;
@@ -348,7 +383,17 @@ function Analysis({ onMatches, guideOnEntry }) {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [selection, guide, clips, visible, playback, seek, toggle, setSpeed]);
+  }, [
+    selection,
+    guide,
+    editing,
+    clips,
+    visible,
+    playback,
+    seek,
+    toggle,
+    setSpeed,
+  ]);
   return (
     <main>
       <header>
@@ -446,44 +491,22 @@ function Analysis({ onMatches, guideOnEntry }) {
         speed={speed}
         setSpeed={setSpeed}
       />
-      <div className="legend">
-        <span className="legend-title">Formation lines</span>
-        {lineNames(options.count).map((s, i) => (
-          <button
-            key={s}
-            title={s}
-            aria-label={s}
-            style={{
-              "--depth-slot": options.count === 3 && i === 2 ? 4 : i + 1,
-            }}
-            aria-pressed={activeLine === i}
-            onClick={() => chooseLine(activeLine === i ? null : i)}
-          >
-            <svg width="16" height="6" aria-hidden="true">
-              <line
-                x2="16"
-                y1="3"
-                y2="3"
-                stroke={colors(options.count)[i]}
-                strokeWidth="2.4"
-                strokeDasharray={dash(options.count, i)
-                  .map((x) => x * 1.6)
-                  .join(" ")}
-              />
-            </svg>
-            <span>{s}</span>
-          </button>
-        ))}
-        <a className="settings-link" href="#layers">
-          Display settings ↓
-        </a>
-      </div>
+      <LineLegend
+        counts={counts.slice(0, visible)}
+        activeDepth={activeDepth}
+        choose={chooseLine}
+      />
       <div className={"grid " + (!dual ? "single" : "")}>
         {clips.slice(0, visible).map((clip, i) => (
           <Panel
             key={i}
             side={i ? "B" : "A"}
-            {...{ clip, cursor, options, activeLine, seek }}
+            {...{ clip, cursor, options, seek }}
+            activeLine={
+              depths[counts[i]].includes(activeDepth)
+                ? depths[counts[i]].indexOf(activeDepth)
+                : null
+            }
             clockRef={playback}
             selected={slots[i].selected}
             bounds={slots[i].bounds}
@@ -495,7 +518,7 @@ function Analysis({ onMatches, guideOnEntry }) {
                 : states[i].error || "Loading clip…"
             }
             onPlayer={(j) => openPlayer(i, j)}
-            onLine={chooseLine}
+            onLine={(line) => chooseLine(depthIndex(counts[i], line) ?? null)}
             onBoundary={(j, n) => setBoundary(i, j, n)}
             remove={(j) => removePlayer(i, j)}
           />
@@ -503,11 +526,40 @@ function Analysis({ onMatches, guideOnEntry }) {
       </div>
       <Controls
         {...{ options, patch }}
+        groupControls={slots.map((slot, i) => (
+          <button
+            type="button"
+            key={i}
+            disabled={i >= visible || !clips[i]}
+            aria-label={"Edit lines " + (i ? "B" : "A")}
+            onClick={() => {
+              seek(playback.value);
+              setEditing(i);
+            }}
+          >
+            {(i ? "B" : "A") +
+              " · " +
+              (slot.formation?.mode === "custom"
+                ? slot.formation.pattern
+                : slot.formation?.mode.replace("auto", "Auto ") || "Auto")}
+          </button>
+        ))}
         reset={() => {
           setOptions(defaults);
-          restoreFocusedLine(defaults.count);
+          const next = slots.map((s) => ({ ...s, formation: undefined }));
+          setSlots(next);
+          restoreFocusedLine(defaults.count, next);
         }}
       />
+      {editing != null && clips[editing] && (
+        <FormationEditor
+          side={editing ? "B" : "A"}
+          clip={clips[editing]}
+          config={slots[editing].formation}
+          change={changeFormation}
+          close={() => setEditing(null)}
+        />
+      )}
       {guide && (
         <Tutorial
           onClose={() => {
@@ -526,7 +578,6 @@ function Analysis({ onMatches, guideOnEntry }) {
               : options.homeColor
           }
           cursor={cursor}
-          count={options.count}
           focusLayer={focusLayer}
           onClose={() => setSelection(null)}
         />

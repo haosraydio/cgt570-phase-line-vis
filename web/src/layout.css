@@ -529,3 +529,79 @@ button:disabled {
     grid-column: 5;
   }
 }
+
+.group-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.group-controls button {
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.formation-editor {
+  width: min(390px, calc(100vw - 24px));
+  max-height: 80dvh;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.formation-editor::backdrop {
+  background: #172e2a38;
+}
+.formation-editor .settings-head {
+  margin-bottom: 12px;
+}
+.formation-editor label,
+.formation-editor form,
+.assignment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.formation-editor p,
+.formation-editor details {
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.formation-editor form {
+  margin-top: 12px;
+}
+.formation-editor form label {
+  flex: 1;
+}
+.formation-editor input {
+  min-width: 0;
+  width: 8em;
+  padding: 4px;
+  font: inherit;
+}
+.formation-editor .assignment {
+  margin-top: 4px;
+}
+.formation-editor .assignment select {
+  max-width: 55%;
+}
+.formation-editor h3 {
+  margin-top: 10px;
+}
+.legend.five-lines {
+  grid-template-columns: 94px repeat(5, minmax(0, 92px)) 1fr;
+}
+.legend.five-lines .settings-link {
+  grid-column: 7;
+}
+@media (max-width: 700px) {
+  .legend.five-lines {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  }
+  .legend.five-lines .settings-link {
+    grid-column: 6;
+  }
+}

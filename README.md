@@ -4,7 +4,7 @@ A Purdue CGT 570 group project for comparing short football phases. Both teams u
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-Use the repo `.venv` for Python. All five web tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+Use the repo `.venv` for Python. All six browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers
@@ -18,6 +18,8 @@ The catalog covers 20 SkillCorner A-League matches, seven IDSSE matches across t
 The five-step guide appears on the first Deep dive. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
 
 Within analysis, choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
+
+In **Display settings → Lines**, use A or B to choose a grouping for that pitch. Auto uses the existing three- or four-line partition. The 13 templates and Custom group outfielders by depth at the original clip start. Enter counts such as `4-2-3-1` from deepest to highest. Under Custom, **Player assignments** lets you exchange two players while keeping the counts. A shared URL restores both groupings.
 
 Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
 

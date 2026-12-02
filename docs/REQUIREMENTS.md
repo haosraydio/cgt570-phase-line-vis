@@ -1,6 +1,6 @@
 # Requirements
 
-Step 2 inventory, 2 December 2026. Each row describes one deliverable or continuing constraint. **Done** means implemented or satisfied for the current release, **partial** means some evidence or functionality is missing, and **open** includes optional or deferred work where indicated. Milestone numbers follow the [port plan](PORT_PLAN.md).
+Step 3 inventory, 2 December 2026. Each row describes one deliverable or continuing constraint. **Done** means implemented or satisfied for the current release, **partial** means some evidence or functionality is missing, and **open** includes optional or deferred work where indicated. Milestone numbers follow the [port plan](PORT_PLAN.md).
 
 | Status | Requirement | Evidence or remaining work |
 | --- | --- | --- |
@@ -23,11 +23,11 @@ Step 2 inventory, 2 December 2026. Each row describes one deliverable or continu
 | done | Deliver the fixed comparison layout and concise English UX. | Pure white page, light green pitch, white markings, IBM Plex Sans and Mono, tabular numbers and short labels. Reserved slots survive loading, empty results, long names, cards and controls. Keyboard shortcuts and a player picker supplement pointer input. See [layout checks](STATUS.md#validation-record). |
 | done | Restore and share analysis URLs. | Validated `view` state covers filters, clips, pitch count, trims, cursor, speed, focused line, selected players and display options. Reload restores a paused view. Preserve existing links and defaults in later milestones. |
 | done | Distinguish team identity from line depth and link player selection. | Stable blue/orange team keys and jerseys, solid/dashed/dash-dot/dotted depth patterns, keeper and carrier symbols, extrapolation borders. Player hover, pitch selection, chips, legend, charts and card share focus. |
-| done | Support reproducible cross-platform verification. | Shared Playwright browser selection, production build, five browser regressions and offline data validator. Keep all five regressions passing at each milestone. [Run instructions](STATUS.md#run-and-validate) |
+| done | Support reproducible cross-platform verification. | Shared Playwright browser selection, production build, six browser regressions, formation unit tests and offline data validator. Keep all regressions passing at each milestone. [Run instructions](STATUS.md#run-and-validate) |
 | done | 1. Add match date, kickoff, competition, season, score in home/away order and stable team grouping. | All 27 named fixtures have all fields. Metrica Game 3 supplies demo session metadata and its recorded score. All three samples are grouped as Anonymized. The match selector shows available dates. Legacy indices and clip IDs are preserved. [Catalog schema](../DATA.md#match-metadata-in-the-catalog) |
 | done | 2. Offer team → match list → Deep dive. | The team directory shows fixtures and available metadata. Deep dive selects two distinct usable clips within the fixture. Analysis URLs bypass the directory. |
 | done | 2. Teach the main controls in 3–5 steps. | Five anchored steps on first Deep dive, keyboard navigation, persistent dismissal, and “?” to reopen. entry.py checks zero movement across four widths. |
-| open | 3. Offer 13 formation templates and custom per-pitch grouping. | Validate 2–5 line counts summing to ten, support individual assignments, save them in URLs, lock membership and disclose incomplete input. |
+| done | 3. Offer 13 formation templates and custom per-pitch grouping. | Per-pitch start-depth groups, 2–5 positive counts totaling the outfield roster, individual player swaps, URL restoration and a disclosed Auto fallback. [Grouping rules](DECISIONS.md#per-pitch-line-grouping) |
 | open | 4. Compare windows in seconds around a verified recovery event. | Add recovery clips, anchor provenance, intersected windows, synchronized plots/layers and optional change since event. Keep percent-of-duration mode. |
 | open | Offer selectable case-study presets. | Three written cases and provider defaults exist. Add named, reproducible views with the intended pair, grouping, cursor and relevant settings. |
 | open | Provide a simple task mode. | Compare animation, average positions and multiple exposure on the same clips and task. Average positions and a three-condition task flow are missing. |

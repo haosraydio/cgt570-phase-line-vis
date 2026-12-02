@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Controls({ options, patch, reset }) {
+export default function Controls({ options, patch, reset, groupControls }) {
   const toggle = (key, label) => (
     <label key={key} className="check">
       <input
@@ -43,7 +43,7 @@ export default function Controls({ options, patch, reset }) {
           {toggle("formation", "Formation lines")}
           {toggle("currentOrder", "Order by current position")}
           <label>
-            Lines{" "}
+            Auto lines{" "}
             <select
               aria-label="Lines"
               value={options.count}
@@ -53,6 +53,7 @@ export default function Controls({ options, patch, reset }) {
               <option>4</option>
             </select>
           </label>
+          <div className="group-controls">{groupControls}</div>
         </fieldset>
         <fieldset>
           <legend>Exposure</legend>

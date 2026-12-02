@@ -3,8 +3,8 @@ import React from "react";
 import { scaleLinear } from "d3-scale";
 import { colors } from "./data";
 
-export function geometry(frame, clip, count) {
-  const groups = clip.lines[count].map((indices) =>
+export function geometry(frame, clip) {
+  const groups = clip.groups.map((indices) =>
     indices.map((i) => frame.p[i]).filter(Boolean),
   );
   const heights = groups.map(
@@ -44,18 +44,17 @@ export function scrub(e, update) {
 }
 export default function Metrics({
   clip,
-  options,
   activeLine,
   cursor,
   setCursor,
   subdued = false,
 }) {
   const values = React.useMemo(
-    () => clip.frames.map((f) => geometry(f, clip, options.count)),
-    [clip, options.count],
+    () => clip.frames.map((f) => geometry(f, clip)),
+    [clip],
   );
   const row = Math.round(cursor * (values.length - 1)),
-    paint = colors(options.count);
+    paint = colors(clip.groups.length);
   const x = scaleLinear()
     .domain([0, values.length - 1])
     .range([0, 200]);
@@ -116,7 +115,7 @@ export default function Metrics({
                   fill="none"
                   stroke={m === 2 ? "#46554b" : paint[k]}
                   strokeDasharray={
-                    m === 2 ? undefined : dash(options.count, k).join(" ")
+                    m === 2 ? undefined : dash(clip.groups.length, k).join(" ")
                   }
                   opacity={
                     subdued

@@ -43,6 +43,7 @@ export default function Panel({
   const missing = frame?.p.filter((p, i) => !p && visible[i]).length || 0;
   const direction = clip
     ? "Attack ↑" +
+      (clip.groupNote ? " · " + clip.groupNote : "") +
       (!frame.p.some(Boolean) ? " · Tracking unavailable at this time" : "")
     : "";
   const phase = side + " / " + (clip?.label || "—");
@@ -143,7 +144,7 @@ export default function Panel({
       {clip ? (
         <Metrics
           subdued={selected.length > 0 && activeLine == null}
-          {...{ clip, cursor, options, activeLine }}
+          {...{ clip, cursor, activeLine }}
           setCursor={seek}
         />
       ) : (

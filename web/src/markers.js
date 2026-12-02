@@ -1,8 +1,20 @@
 // Both panels reuse these depth codes. Stroke pattern is independent of team hue.
-export const depthInk = ["#45384d", "#63526c", "#755d80", "#725475"];
-const depthPatterns = [[], [2.6, 1.1], [2.6, 1, 0.5, 1], [0.5, 1.1]];
+export const depthInk = ["#45384d", "#63526c", "#755d80", "#725475", "#3d6470"];
+const depthPatterns = [
+  [],
+  [2.6, 1.1],
+  [2.6, 1, 0.5, 1],
+  [0.5, 1.1],
+  [4, 1, 1, 1, 1, 1],
+];
+export const depths = {
+  2: [0, 3],
+  3: [0, 1, 3],
+  4: [0, 1, 2, 3],
+  5: [0, 4, 1, 2, 3],
+};
 export function depthIndex(count, i) {
-  return count === 3 && i === 2 ? 3 : i;
+  return depths[count][i];
 }
 export function dash(count, i) {
   return depthPatterns[depthIndex(count, i)];

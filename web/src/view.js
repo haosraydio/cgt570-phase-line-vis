@@ -1,5 +1,8 @@
 import { catalog, matches } from "./data";
 
+import { forNewClip, readFormation } from "./formations";
+import { depths } from "./markers";
+
 export const examples = {
   IDSSE: ["idsse-J03WMX-75094", "idsse-J03WMX-136121"],
   SkillCorner: ["sc-1925299-10437", "sc-1925299-15041"],
@@ -127,7 +130,15 @@ export function readView() {
           ),
         ]
       : [];
-    return { id: row?.id || "", filters, bounds, selected };
+    const formation = readFormation(saved?.formation);
+    return {
+      id: row?.id || "",
+      filters,
+      bounds,
+      selected,
+      formation:
+        row?.id === (saved?.id ?? fallback) ? formation : forNewClip(formation),
+    };
   });
   return {
     source,
@@ -138,12 +149,17 @@ export function readView() {
     cursor: Number.isFinite(input.cursor)
       ? Math.max(0, Math.min(1, input.cursor))
       : 1,
-    activeLine:
-      Number.isInteger(input.activeLine) &&
-      input.activeLine >= 0 &&
-      input.activeLine < options.count
-        ? input.activeLine
-        : null,
+    activeDepth:
+      slots.some((s) => s.formation) &&
+      Number.isInteger(input.activeDepth) &&
+      input.activeDepth >= 0 &&
+      input.activeDepth <= 4
+        ? input.activeDepth
+        : Number.isInteger(input.activeLine) &&
+            input.activeLine >= 0 &&
+            input.activeLine < options.count
+          ? depths[options.count][input.activeLine]
+          : null,
   };
 }
 export function storeView(view) {
@@ -161,6 +177,7 @@ export function storeView(view) {
       ),
     );
     if (Object.keys(filters).length) stored.filters = filters;
+    if (s.formation) stored.formation = s.formation;
     if (s.selected.length) stored.selected = s.selected;
     if (s.bounds[0] !== 0 || s.bounds[1] !== 50) stored.bounds = s.bounds;
     return stored;
@@ -172,7 +189,14 @@ export function storeView(view) {
   if (!view.dual) saved.dual = false;
   if (view.speed !== 1) saved.speed = view.speed;
   if (view.cursor !== 1) saved.cursor = +view.cursor.toFixed(5);
-  if (view.activeLine != null) saved.activeLine = view.activeLine;
+  if (view.activeDepth != null) {
+    if (view.slots.some((s) => s.formation))
+      saved.activeDepth = view.activeDepth;
+    else {
+      const line = depths[view.options.count].indexOf(view.activeDepth);
+      if (line >= 0) saved.activeLine = line;
+    }
+  }
   url.searchParams.set("view", JSON.stringify(saved));
   if (url.href !== location.href) history.replaceState(history.state, "", url);
 }

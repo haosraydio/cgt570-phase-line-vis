@@ -26,19 +26,25 @@ function lines(
   opacity,
   width,
   currentOrder,
+  ringRadius,
 ) {
   g.lineJoin = "round";
   g.lineCap = "round";
   g.lineWidth = width;
   groups.forEach((group, k) => {
     const points = linePoints(group, positions, currentOrder);
-    if (points.length < 2) return;
+    const singleton =
+      ringRadius > 0 && group.length === 1 && points.length === 1;
+    if (!singleton && points.length < 2) return;
     g.globalAlpha = opacity * (active != null && active !== k ? 0.18 : 1);
     g.setLineDash(dash(groups.length, k));
     g.beginPath();
     g.strokeStyle = paint[k];
-    g.moveTo(...points[0]);
-    for (let j = 1; j < points.length; j++) g.lineTo(...points[j]);
+    if (singleton) g.arc(...points[0], ringRadius, 0, Math.PI * 2);
+    else {
+      g.moveTo(...points[0]);
+      for (let j = 1; j < points.length; j++) g.lineTo(...points[j]);
+    }
     g.stroke();
   });
   g.setLineDash([]);
@@ -89,14 +95,14 @@ export default function Pitch({
     const anchor = clip.players.map(
       (_, i) => data.frames.find((frame) => frame[i])?.[i][0] ?? Infinity,
     );
-    return clip.lines[options.count].map((line) =>
+    return clip.groups.map((line) =>
       [...line].sort((a, b) => anchor[a] - anchor[b] || a - b),
     );
-  }, [clip, data, options.count]);
+  }, [clip, data]);
   useEffect(() => {
     const canvas = node.current,
       g = canvas.getContext("2d", { alpha: false });
-    const paint = colors(options.count);
+    const paint = colors(clip.groups.length);
     const memberships = clip.players.map((_, i) =>
       groups.findIndex((line) => line.includes(i)),
     );
@@ -156,6 +162,7 @@ export default function Pitch({
                 : 0.48 * Math.exp(-age * options.decay),
               persistent ? 0.12 + 0.3 * (1 - age) : 0.33,
               options.currentOrder,
+              clip.grouped ? hitRadius.current + 0.5 : 0,
             );
           }
         }
@@ -173,6 +180,7 @@ export default function Pitch({
           1,
           0.57,
           options.currentOrder,
+          clip.grouped ? hitRadius.current + 0.5 : 0,
         );
       if (pointer.current)
         updateHover(nearestPlayer(pointer.current, positions));
@@ -291,6 +299,11 @@ export default function Pitch({
       for (const [k, group] of groups.entries()) {
         const line = linePoints(group, pts, options.currentOrder);
         if (
+          (clip.grouped &&
+            group.length === 1 &&
+            line.length &&
+            Math.hypot(target[0] - line[0][0], target[1] - line[0][1]) <=
+              hitRadius.current + 1.8) ||
           line.some(
             (p, j) => j > 0 && segmentDistance(line[j - 1], p, target) < 1.3,
           )
@@ -330,7 +343,7 @@ export default function Pitch({
             <span>
               {player.role || "Role unavailable"} ·{" "}
               {line >= 0
-                ? lineNames(options.count)[line]
+                ? lineNames(clip.groups.length)[line]
                 : "Outside focal lines"}
             </span>
           </div>

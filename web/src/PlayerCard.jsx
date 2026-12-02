@@ -26,7 +26,6 @@ export default function PlayerCard({
   playerIndex,
   teamColor,
   cursor,
-  count,
   onClose,
   focusLayer,
 }) {
@@ -60,10 +59,13 @@ export default function PlayerCard({
   }, [clip.statsKey, p.id]);
   const frame = clip.frames[Math.round(cursor * (clip.frames.length - 1))];
   const stats = data && (full ? data.full : data.frames[frame.id]);
-  const line = clip.lines[count].findIndex((indices) =>
+  const line = clip.groups.findIndex((indices) =>
     indices.includes(playerIndex),
   );
-  const position = [p.role, line >= 0 ? lineNames(count)[line] : null]
+  const position = [
+    p.role,
+    line >= 0 ? lineNames(clip.groups.length)[line] : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
