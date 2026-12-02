@@ -37,7 +37,7 @@ export function firstTutorial() {
   }
 }
 
-export default function Tutorial({ onClose }) {
+export default function Tutorial({ onClose, recovery }) {
   const [step, setStep] = useState(0);
   const dialog = useRef(null);
   const panel = useRef(null);
@@ -128,7 +128,11 @@ export default function Tutorial({ onClose }) {
             {step + 1} / {steps.length}
           </span>
         </div>
-        <p id="tutorial-text">{instruction}</p>
+        <p id="tutorial-text">
+          {recovery && step === 1
+            ? "Scrub the shared timeline to see both teams at the same time from recovery."
+            : instruction}
+        </p>
         <div className="tutorial-actions">
           <button onClick={finish}>Skip</button>
           <button onClick={() => setStep(step - 1)} disabled={!step}>

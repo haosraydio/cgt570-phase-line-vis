@@ -1,8 +1,8 @@
 # Next steps
 
-Step 0 ends with the current analysis UI and its data contract intact. Implement one numbered milestone at a time in the order below. The inventory of all deliverables, including deferred work, is in [Requirements](REQUIREMENTS.md). The design rationale and estimates are in the [port plan](PORT_PLAN.md).
+Milestones 1–4 have shipped. Milestone 5 covers case presets, task mode and the research report. The inventory of all deliverables, including deferred work, is in [Requirements](REQUIREMENTS.md). The design rationale and estimates are in the [port plan](PORT_PLAN.md).
 
-At each milestone, run the production build, offline validator and four existing browser suites using the [validation commands](STATUS.md#run-and-validate). Preserve existing clip IDs and shared analysis URLs. Use the existing fixed-slot layout measurements as the baseline. Use public, attributed data only, keep raw inputs under ignored `data/raw/` and omit official crests and photos.
+At each milestone, run the production build, offline validator and browser and unit suites using the [validation commands](STATUS.md#run-and-validate). Preserve existing clip IDs and shared analysis URLs. Use the existing fixed-slot layout measurements as the baseline. Use public, attributed data only, keep raw inputs under ignored `data/raw/` and omit official crests and photos.
 
 ## 1. Match metadata
 
@@ -28,13 +28,13 @@ At each milestone, run the production build, offline validator and four existing
 
 **Acceptance.** Exercise all 13 presets and valid/invalid custom counts (2–5 lines, ten outfielders), duplicate assignments and missing positions. Test real clips from three sources. Apply 4-2-3-1 to both pitches, edit only B, seek, switch lateral ordering and reload the URL. Check stable membership, keeper exclusion, patterns, four metric plots, linked focus and original Auto-mode rendering.
 
-## 4. Recovery-event-aligned comparison
+## 4. Recovery-event-aligned comparison (complete)
 
-**Scope.** Cut SkillCorner recoveries/interceptions and qualifying DFL claims/tackles using provider-specific possession and interruption rules. Store the event ID or equivalent provenance, source frame/time, clip kind and anchor. Keep at most four windows per team and half. Bound the source context to 10 s before and 30 s after, clip at period boundaries, and preserve missing coordinates. Resample to 10 Hz. Start comparison at −5 to +15 s where both clips cover it and expose the intersection in seconds. Metrica keeps its existing phase clips.
+**Delivered.** SkillCorner and IDSSE supply 432 capped, event-anchored windows. Both pitches cover the full −5 to +15 s interval at 10 Hz. Templates use anchor positions. The relative timeline, metric brushing, change since event, overlays, focus and player cards share the same cursor. Metrica keeps its shot clips.
 
-**Files.** Add `preprocessing/recovery_clips.py`. Extend `clips.py`, source parsers, `validate.py`, card snapshot generation where required, and processed assets. Update `web/src/{data,view,usePlayback,field,overlays}.js` and `main.jsx`, `Panel.jsx`, `Selector.jsx`, `Timeline.jsx`, `Pitch.jsx` and `Metrics.jsx`. Audit fixed endpoint 50 in trims and URL validation. Implement anchor-relative sampling for charts and layers. Extend playback/catalog tests and record extraction rules in `DATA.md` and `docs/DECISIONS.md`.
+**Files.** `preprocessing/recovery_clips.py`, `player_metrics.py`, `validate.py`, `data/processed/recovery/`, the Vite asset plugin, `web/src/recovery.js` and the shared analysis controls, panels and view serializer.
 
-**Acceptance.** Raw-backed validation places each anchor within one source tracking sample of its verified event. Verify the cap, no half-time crossings and gaps in the output. Compare both clocks and the anchor event at −5, 0 and +15 s on a full pair. Check intersection trimming on a shorter pair, reversible seeking, per-side change since event, consistent tracks/plots/cards and shareable event state. Compare legacy percent-mode pixels at fixed cursors on the same browser. Measure the four established widths.
+**Acceptance.** Run the generation unit tests, raw audit and recovery browser test alongside the legacy tests. Check the per-team/half cap, exact boundaries, nearest source frame, per-match requests, seeking, linked player measures, URL restoration and fixed slots. [Commands and results](STATUS.md#run-and-validate)
 
 ## 5. Case presets, task mode and research report
 

@@ -1,6 +1,12 @@
 import React from "react";
 
-export default function Controls({ options, patch, reset, groupControls }) {
+export default function Controls({
+  options,
+  patch,
+  reset,
+  groupControls,
+  recovery,
+}) {
   const toggle = (key, label) => (
     <label key={key} className="check">
       <input
@@ -54,6 +60,7 @@ export default function Controls({ options, patch, reset, groupControls }) {
             </select>
           </label>
           <div className="group-controls">{groupControls}</div>
+          {recovery && toggle("changeSinceEvent", "Change since event")}
         </fieldset>
         <fieldset>
           <legend>Exposure</legend>

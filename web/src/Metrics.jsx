@@ -48,11 +48,16 @@ export default function Metrics({
   cursor,
   setCursor,
   subdued = false,
+  changeSinceEvent = false,
 }) {
-  const values = React.useMemo(
-    () => clip.frames.map((f) => geometry(f, clip)),
-    [clip],
-  );
+  const values = React.useMemo(() => {
+    const series = clip.frames.map((f) => geometry(f, clip));
+    if (!changeSinceEvent) return series;
+    const reference = series[clip.anchor.t * clip.hz];
+    return series.map((row) =>
+      row.map((lines, m) => lines.map((v, i) => v - reference[m][i])),
+    );
+  }, [clip, changeSinceEvent]);
   const row = Math.round(cursor * (values.length - 1)),
     paint = colors(clip.groups.length);
   const x = scaleLinear()
@@ -62,11 +67,14 @@ export default function Metrics({
     <div className="charts">
       {measures.map(([name, meaning, max], m) => {
         const focus = Math.min(activeLine ?? 0, values[row][m].length - 1);
-        const y = scaleLinear().domain([0, max]).range([33, 2]).clamp(true);
+        const y = scaleLinear()
+          .domain([changeSinceEvent ? -max : 0, max])
+          .range([33, 2])
+          .clamp(true);
         return (
           <div className="chart" key={name} title={meaning}>
             <div>
-              <span>{name}</span>
+              <span>{changeSinceEvent ? "Δ " + name : name}</span>
               <output>
                 {Number.isFinite(values[row][m][focus])
                   ? values[row][m][focus].toFixed(1) + " m"
@@ -77,7 +85,12 @@ export default function Metrics({
               viewBox="0 0 200 35"
               preserveAspectRatio="none"
               role="img"
-              aria-label={name + " over normalized time"}
+              aria-label={
+                name +
+                (clip.anchor
+                  ? " in seconds from recovery"
+                  : " over normalized time")
+              }
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
                 scrub(e, setCursor);
@@ -91,12 +104,15 @@ export default function Metrics({
                   key={frac}
                   x1="0"
                   x2="200"
-                  y1={y(frac * max)}
-                  y2={y(frac * max)}
+                  y1={y((changeSinceEvent ? 2 * frac - 1 : frac) * max)}
+                  y2={y((changeSinceEvent ? 2 * frac - 1 : frac) * max)}
                   stroke="#e4ebeb"
                   strokeWidth=".6"
                 />
               ))}
+              {clip.anchor && (
+                <line x1="50" x2="50" y1="0" y2="35" stroke="#477855" />
+              )}
               {values[0][m].map((_, k) => (
                 <path
                   key={k}

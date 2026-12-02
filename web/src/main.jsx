@@ -23,6 +23,7 @@ import {
   otherHalf,
   readView,
   storeView,
+  urlView,
 } from "./view";
 import { forNewClip, groupClip, requestedCount } from "./formations";
 import LineLegend from "./LineLegend";
@@ -40,12 +41,12 @@ const disclosures = {
     "Broadcast extrapolation · 10 Hz · dashed border = is_detected false",
   Metrica: "Anonymous tracking · Metrica Sports",
 };
-function useClip(id) {
+function useClip(id, load) {
   const [state, set] = useState({});
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    readClip(id, controller.signal)
+    load(id, controller.signal)
       .then((clip) => {
         if (!controller.signal.aborted) set({ id, clip });
       })
@@ -53,11 +54,11 @@ function useClip(id) {
         if (!controller.signal.aborted) set({ id, error: e.message });
       });
     return () => controller.abort();
-  }, [id]);
+  }, [id, load]);
   return state.id === id ? state : {};
 }
 function trim(clip, [lo, hi]) {
-  if (!clip || (lo === 0 && hi === 50)) return clip;
+  if (!clip || (lo === 0 && hi === clip.frames.length - 1)) return clip;
   const frames = clip.frames.slice(lo, hi + 1),
     startFrame = frames[0].id,
     endFrame = frames.at(-1).id;
@@ -84,10 +85,29 @@ function playerDepth(clip, player) {
   return depthIndex(clip.groups.length, line) ?? null;
 }
 
-function Analysis({ onMatches, guideOnEntry }) {
+const phaseLibrary = { matches, catalog, examples, readClip };
+const pendingRecovery = {
+  recovery: true,
+  matches: [],
+  catalog: [],
+  examples: { IDSSE: ["", ""] },
+  readClip: async () => null,
+};
+
+function Analysis({
+  onMatches,
+  guideOnEntry,
+  library,
+  input,
+  changeAlign,
+  loading,
+  loadError,
+}) {
+  const { catalog, matches, examples, readClip, recovery } = library;
+  const lastSample = recovery ? 200 : 50;
   const helpButton = useRef(null);
-  const [guide, setGuide] = useState(guideOnEntry);
-  const [initial] = useState(readView);
+  const [guide, setGuide] = useState(guideOnEntry && !input.align);
+  const [initial] = useState(() => readView(library, input));
   const [source, setSource] = useState(initial.source);
   const rows = useMemo(
     () => catalog.filter((c) => c.source === source),
@@ -109,7 +129,10 @@ function Analysis({ onMatches, guideOnEntry }) {
   const [editing, setEditing] = useState(null);
   const [selection, setSelection] = useState(null);
   const [options, setOptions] = useState(initial.options);
-  const states = [useClip(ids[0]), useClip(dual ? ids[1] : null)];
+  const states = [
+    useClip(ids[0], readClip),
+    useClip(dual ? ids[1] : null, readClip),
+  ];
   const first = states[0].clip,
     second = states[1].clip;
   const clips = useMemo(
@@ -123,9 +146,9 @@ function Analysis({ onMatches, guideOnEntry }) {
     [first, second, slots, options.count],
   );
   const visible = dual ? 2 : 1,
-    maxDuration = Math.max(
-      ...clips.slice(0, visible).map((c) => c?.duration || 1),
-    );
+    maxDuration = recovery
+      ? 20
+      : Math.max(...clips.slice(0, visible).map((c) => c?.duration || 1));
   const counts = clips.map(
     (c, i) =>
       c?.groups.length ?? requestedCount(slots[i].formation, options.count),
@@ -149,19 +172,19 @@ function Analysis({ onMatches, guideOnEntry }) {
         const [a, b] = s.bounds;
         const badTrim =
           (c.frames[b].id - c.frames[a].id) / c.hz < 10 &&
-          (a !== 0 || b !== 50);
+          (a !== 0 || b !== lastSample);
         const selected = s.selected.filter((n) => n < c.players.length);
         if (!badTrim && selected.length === s.selected.length) return s;
         changed = true;
-        return { ...s, bounds: badTrim ? [0, 50] : s.bounds, selected };
+        return { ...s, bounds: badTrim ? [0, lastSample] : s.bounds, selected };
       });
       return changed ? next : old;
     });
   }, [first, second]);
   const reset = useCallback(() => {
-    seek(1);
+    seek(recovery ? 0.25 : 1);
     setSelection(null);
-  }, [seek]);
+  }, [seek, recovery]);
   function openPlayer(side, index) {
     seek(playback.value);
     setSlots((old) =>
@@ -210,10 +233,10 @@ function Analysis({ onMatches, guideOnEntry }) {
     setSlots(
       examples[value].map((id, i) => ({
         id,
-        filters: filtersFor(id),
+        filters: filtersFor(id, catalog),
         formation: forNewClip(slots[i].formation),
         selected: [],
-        bounds: [0, 50],
+        bounds: [0, lastSample],
       })),
     );
   }
@@ -230,7 +253,7 @@ function Analysis({ onMatches, guideOnEntry }) {
                 filters: filters ?? s.filters,
                 ...(id !== s.id
                   ? {
-                      bounds: [0, 50],
+                      bounds: [0, lastSample],
                       selected: [],
                       formation: forNewClip(s.formation),
                     }
@@ -318,12 +341,15 @@ function Analysis({ onMatches, guideOnEntry }) {
   }
   function compareHalf() {
     if (!counterpart) return;
-    setSlot(1, counterpart.id, filtersFor(counterpart.id));
+    setSlot(1, counterpart.id, filtersFor(counterpart.id, catalog));
     changeLayout(2);
   }
   useEffect(() => {
-    if (!playing)
-      storeView({ source, slots, options, dual, cursor, speed, activeDepth });
+    if (!playing && !loading)
+      storeView(
+        { source, slots, options, dual, cursor, speed, activeDepth },
+        library,
+      );
   }, [source, slots, options, dual, cursor, speed, activeDepth, playing]);
   useEffect(() => {
     function shortcut(e) {
@@ -440,13 +466,31 @@ function Analysis({ onMatches, guideOnEntry }) {
             {[...new Set(catalog.map((c) => c.source))].map((s) => (
               <option key={s} value={s}>
                 {s} · {matches.filter((m) => m.source === s).length} matches ·{" "}
-                {catalog.filter((c) => c.source === s).length} segments
+                {catalog.filter((c) => c.source === s).length}{" "}
+                {recovery ? "windows" : "segments"}
               </option>
             ))}
           </select>
         </label>
       </section>
       <div className="compare-actions">
+        <label className="align-control">
+          Align
+          <select
+            aria-label="Align"
+            value={recovery ? "recovery" : "phase"}
+            onChange={(e) =>
+              changeAlign(e.target.value, source, slots, options)
+            }
+          >
+            <option value="phase">Phase (% of duration)</option>
+            <option value="recovery" disabled={source === "Metrica"}>
+              {source === "Metrica"
+                ? "Recovery unavailable for Metrica"
+                : "Recovery (seconds from event)"}
+            </option>
+          </select>
+        </label>
         <button
           type="button"
           onClick={swap}
@@ -474,7 +518,7 @@ function Analysis({ onMatches, guideOnEntry }) {
             key={source + i}
             matches={sourceMatches}
             side={i ? "B" : "A"}
-            {...{ rows, id }}
+            {...{ rows, id, recovery }}
             filters={slots[i].filters}
             select={setSlot}
             index={i}
@@ -482,6 +526,7 @@ function Analysis({ onMatches, guideOnEntry }) {
         ))}
       </div>
       <Timeline
+        recovery={recovery}
         clips={clips.slice(0, visible)}
         cursor={cursor}
         setCursor={seek}
@@ -510,12 +555,15 @@ function Analysis({ onMatches, guideOnEntry }) {
             clockRef={playback}
             selected={slots[i].selected}
             bounds={slots[i].bounds}
+            recovery={recovery}
             assignments={assignments}
             disclosure={disclosures[source]}
             status={
-              !ids[i]
-                ? "No segments match these filters."
-                : states[i].error || "Loading clip…"
+              loading
+                ? loadError || "Loading recovery index…"
+                : !ids[i]
+                  ? "No segments match these filters."
+                  : states[i].error || "Loading clip…"
             }
             onPlayer={(j) => openPlayer(i, j)}
             onLine={(line) => chooseLine(depthIndex(counts[i], line) ?? null)}
@@ -525,7 +573,7 @@ function Analysis({ onMatches, guideOnEntry }) {
         ))}
       </div>
       <Controls
-        {...{ options, patch }}
+        {...{ options, patch, recovery }}
         groupControls={slots.map((slot, i) => (
           <button
             type="button"
@@ -562,6 +610,7 @@ function Analysis({ onMatches, guideOnEntry }) {
       )}
       {guide && (
         <Tutorial
+          recovery={recovery}
           onClose={() => {
             setGuide(false);
             helpButton.current.focus({ preventScroll: true });
@@ -583,6 +632,77 @@ function Analysis({ onMatches, guideOnEntry }) {
         />
       )}
     </main>
+  );
+}
+function Workspace(props) {
+  const [input, setInput] = useState(urlView);
+  const [library, setLibrary] = useState(null);
+  const [error, setError] = useState("");
+  const previous = useRef({});
+  const originIds = useRef(null);
+  const recovery = input.align === "recovery";
+  useEffect(() => {
+    if (!recovery || library) return;
+    let active = true;
+    import("./recovery")
+      .then((module) => module.recoveryLibrary(matches))
+      .then((data) => {
+        if (active) setLibrary(data);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [recovery, library]);
+
+  function changeAlign(mode, source, slots, options) {
+    if (!recovery || library)
+      previous.current[recovery ? "recovery" : "phase"] = urlView();
+    setError("");
+    const saved = previous.current[mode];
+    // Keep a selected match and focal team where the other library has coverage.
+    originIds.current = saved ? null : slots.map((s) => s.id);
+    const next = saved || {
+      source,
+      options,
+      align: mode,
+    };
+
+    setInput(next);
+  }
+  const data = recovery ? library || pendingRecovery : phaseLibrary;
+  let initial = input;
+  if (originIds.current && data !== pendingRecovery) {
+    const from = recovery ? phaseLibrary : library;
+    const chosen = [];
+    for (const id of originIds.current) {
+      const row = from?.catalog.find((r) => r.id === id);
+      const candidates = data.catalog.filter(
+        (r) => r.matchKey === row?.matchKey && !chosen.includes(r.id),
+      );
+      const best = candidates.sort(
+        (a, b) =>
+          Number(b.team === row.team) - Number(a.team === row.team) ||
+          Number(b.half === row.half) - Number(a.half === row.half) ||
+          Math.abs(a.start - row.start) - Math.abs(b.start - row.start),
+      )[0];
+      chosen.push(best?.id);
+    }
+    initial = { ...input, slots: chosen.map((id) => ({ id })) };
+  }
+  return (
+    <Analysis
+      {...props}
+      guideOnEntry={props.guideOnEntry && !Object.keys(previous.current).length}
+      key={recovery ? (library ? "recovery" : "pending") : "phase"}
+      input={initial}
+      library={data}
+      changeAlign={changeAlign}
+      loading={data === pendingRecovery}
+      loadError={error}
+    />
   );
 }
 const isAnalysis = () => new URLSearchParams(location.search).has("view");
@@ -611,7 +731,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   return analysis ? (
-    <Analysis onMatches={() => navigate(null)} guideOnEntry={guideOnEntry} />
+    <Workspace onMatches={() => navigate(null)} guideOnEntry={guideOnEntry} />
   ) : (
     <Landing
       {...{ teamKey, setTeamKey }}

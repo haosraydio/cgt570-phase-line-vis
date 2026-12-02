@@ -1,6 +1,7 @@
 """Validate the released data offline. Add --with-raw to audit extraction coverage."""
 
 import argparse
+import gzip
 import json
 import math
 from collections import Counter, defaultdict
@@ -188,6 +189,108 @@ def audit_raw(match, actual):
     assert Counter(expected) == Counter(actual), match["key"]
 
 
+def validate_recoveries(manifests, with_raw):
+    from recovery_clips import FOLDER, KEYS, match_windows
+
+    index = load(FOLDER / "index.json")
+    assert set(index) == set(KEYS)
+    assert {p.name for p in FOLDER.iterdir()} == {
+        "index.json",
+        *(key + suffix for key in KEYS for suffix in (".json.gz", ".cards.json.gz")),
+    }
+    counts = Counter()
+    for key, rows in index.items():
+        match = manifests[key]
+        optical = match["source"] == "IDSSE"
+        rate = 25 if optical else 10
+        with gzip.open(FOLDER / (key + ".json.gz")) as stream:
+            windows = json.load(stream)
+        assert len(rows) == len(windows) and set(windows) == {r[0] for r in rows}
+        buckets = Counter()
+        targets = defaultdict(set)
+        if with_raw:
+            expected = {clip["id"]: clip for clip in match_windows(match)}
+            assert windows == expected, f"Recovery extraction differs from raw for {key}"
+        for cid, team, half, start in rows:
+            c = windows[cid]
+            a = c["anchor"]
+            assert cid == c["id"] == f"{key}-r-{a['id']}"
+            assert c["statsKey"] == key and c["source"] == match["source"]
+            assert c["match"] == match["match"] and c["label"] == "Ball recovery"
+            assert c["team"] == a["team"] == match["teams"][team]
+            assert c["half"] == half in (1, 2) and c["start"] == start >= 0
+            assert c["duration"] == 20 and c["hz"] == 10 and c["sign"] in (-1, 1)
+            assert (c["startFrame"], c["endFrame"]) == (0, 200)
+            assert a["t"] == 5 and a["sourceHz"] == rate
+            assert all(
+                isinstance(a[k], str) and a[k] for k in ("kind", "source", "id", "time")
+            )
+            assert a["source"] == (
+                "DFL event.xml" if optical else "SkillCorner dynamic_events.csv"
+            )
+            if optical:
+                datetime.fromisoformat(a["time"])
+                assert abs(a["offsetMs"]) <= 21
+            frames, players = c["frames"], c["players"]
+            assert [f["id"] for f in frames] == list(range(201))
+            source_ids = [f["sourceFrame"] for f in frames]
+            assert (
+                source_ids[50] == a["frame"]
+                and source_ids[-1] - source_ids[0] == 20 * rate
+            )
+            assert all(
+                abs((n - a["frame"]) / rate - (j - 50) / 10) <= 0.020001
+                for j, n in enumerate(source_ids)
+            )
+            assert {p["team"] for p in players} == set(match["teams"])
+            assert len({p["id"] for p in players}) == len(players)
+            assert {p["team"] for p, xy in zip(players, frames[50]["p"]) if xy} == set(
+                match["teams"]
+            )
+            for p in players:
+                assert p["own"] == (p["team"] == a["team"])
+                targets[p["id"]].update(source_ids)
+            for count in (3, 4):
+                lines = c["lines"][str(count)]
+                members = [i for group in lines for i in group]
+                assert (
+                    len(lines) == count
+                    and all(lines)
+                    and len(set(members)) == len(members)
+                )
+                assert all(
+                    players[i]["own"] and not players[i]["keeper"] for i in members
+                )
+            for f in frames:
+                assert len(f["p"]) == len(players)
+                assert not f.get("possession") or f["possession"] in match["teams"]
+                assert all(
+                    xy is None or len(xy) == 2 and all(math.isfinite(v) for v in xy)
+                    for xy in [*f["p"], f["b"]]
+                )
+                if not optical:
+                    assert len(f["det"]) == len(players) and all(
+                        x in (True, False, None) for x in f["det"]
+                    )
+            assert all(
+                0 <= e["f"] <= 200 and e["team"] in match["teams"] for e in c["events"]
+            )
+            assert any(
+                e["f"] == 50 and e["team"] == a["team"] and e["type"] == a["kind"]
+                for e in c["events"]
+            )
+            buckets[team, half] += 1
+        assert all(n <= 4 for n in buckets.values())
+        with gzip.open(FOLDER / (key + ".cards.json.gz")) as stream:
+            cards = json.load(stream)
+        assert set(targets) == set(cards)
+        for pid, card in cards.items():
+            validate_card(card, targets[pid])
+        counts[match["source"]] += len(rows)
+    for source in sorted({m["source"] for m in manifests.values()}):
+        print(f"{source}: {counts[source]} recovery windows.")
+
+
 def main(with_raw=False):
     manifests = {p.stem: load(p) for p in (OUT / "catalog").glob("*.json")}
     expected = {
@@ -239,6 +342,7 @@ def main(with_raw=False):
         if with_raw:
             audit_raw(match, actual)
             print("Audited", key, len(actual), flush=True)
+    validate_recoveries(manifests, with_raw)
     assert seen == {p.stem for p in OUT.glob("*.json")}
     for source, counts in sorted(coverage.items()):
         print(f"{source}: {counts['matches']} matches, {counts['date']} with date, "

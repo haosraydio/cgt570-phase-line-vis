@@ -2,15 +2,26 @@ import React from "react";
 import { accepts } from "./view";
 import { clock } from "./data";
 
-function Selector({ index, side, id, matches, rows, select, filters }) {
+function Selector({
+  index,
+  side,
+  id,
+  matches,
+  rows,
+  select,
+  filters,
+  recovery,
+}) {
   const filtered = rows.filter((r) => accepts(r, filters));
   const row = filtered.find((r) => r.id === id);
+  const clipClock = (c) => clock(c.start + (recovery ? 5 : 0));
+  const unit = recovery ? "window" : "segment";
   const description =
     row &&
     "H" +
       row.half +
       " " +
-      clock(row.start) +
+      clipClock(row) +
       " · " +
       row.label +
       " · " +
@@ -94,8 +105,8 @@ function Selector({ index, side, id, matches, rows, select, filters }) {
           )}
         </div>
         <label>
-          Clip · {filtered.length}{" "}
-          {filtered.length === 1 ? "segment" : "segments"}
+          Clip · {filtered.length} {unit}
+          {filtered.length !== 1 && "s"}
           <select
             aria-label={"Clip " + side}
             value={id}
@@ -111,7 +122,7 @@ function Selector({ index, side, id, matches, rows, select, filters }) {
                   <optgroup label={m.match} key={m.key}>
                     {segments.map((c) => (
                       <option key={c.id} value={c.id}>
-                        H{c.half} {clock(c.start)} · {c.label} · {c.team}
+                        H{c.half} {clipClock(c)} · {c.label} · {c.team}
                       </option>
                     ))}
                   </optgroup>

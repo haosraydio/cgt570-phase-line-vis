@@ -65,14 +65,16 @@ export function groupClip(clip, config, sharedCount) {
 
   // The preprocessing partition already excludes the provider or estimated keeper.
   const roster = clip.lines[3].flat();
-  const start = clip.frames[0].p;
+  const start = clip.frames[clip.anchor ? clip.anchor.t * clip.hz : 0].p;
   const outfield = roster.filter((i) => start[i]);
   const pattern = mode === "custom" ? config.pattern : mode;
   const counts = formationCounts(pattern, outfield.length);
   if (!counts || outfield.length !== roster.length) {
     return {
       ...auto,
-      groupNote: "Auto lines · Start positions do not fit this grouping",
+      groupNote: clip.anchor
+        ? "Auto lines · Recovery positions do not fit this grouping"
+        : "Auto lines · Start positions do not fit this grouping",
     };
   }
   const byDepth = outfield.sort(
@@ -95,6 +97,8 @@ export function groupClip(clip, config, sharedCount) {
     grouped: true,
     groupNote: manual
       ? "Custom player assignments"
-      : "Grouped by start position",
+      : clip.anchor
+        ? "Grouped at recovery"
+        : "Grouped by start position",
   };
 }

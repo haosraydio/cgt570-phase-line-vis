@@ -1,10 +1,10 @@
 # Phase Line
 
-A Purdue CGT 570 group project for comparing short football phases. Both teams under review attack upward. A shared clock aligns the clips by percentage of duration.
+A Purdue CGT 570 group project for comparing short football phases. Both teams under review attack upward. The shared clock defaults to percentage of phase duration. Choose **Align → Recovery** for SkillCorner or IDSSE to compare the five seconds before and fifteen seconds after two possession wins.
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-Use the repo `.venv` for Python. All six browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+Use the repo `.venv` for Python. All seven browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers

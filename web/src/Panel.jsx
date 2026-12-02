@@ -13,6 +13,7 @@ export default function Panel({
   activeLine,
   selected,
   bounds,
+  recovery,
   disclosure,
   assignments,
   status,
@@ -143,6 +144,7 @@ export default function Panel({
       </div>
       {clip ? (
         <Metrics
+          changeSinceEvent={recovery && options.changeSinceEvent}
           subdued={selected.length > 0 && activeLine == null}
           {...{ clip, cursor, activeLine }}
           setCursor={seek}
@@ -204,28 +206,35 @@ export default function Panel({
           )
         )}
       </div>
-      <details className="bounds">
-        <summary>Clip boundaries</summary>
-        <div>
-          {["Start", "End"].map((s, j) => (
-            <label key={s}>
-              {s}
-              <input
-                aria-label={side + " " + s}
-                type="range"
-                min="0"
-                max="50"
-                value={bounds[j]}
-                disabled={!clip}
-                onChange={(e) => onBoundary(j, +e.target.value)}
-              />
-              <output>
-                {clip ? clock(clip.start + (j ? clip.duration : 0)) : "—"}
-              </output>
-            </label>
-          ))}
-        </div>
-      </details>
+      {recovery ? (
+        <small className="bounds recovery-note" title={clip?.anchor.source}>
+          {clip &&
+            `Recovery · ${clip.anchor.kind.replaceAll("_", " ")} · H${clip.half} ${clock(clip.start + clip.anchor.t)}`}
+        </small>
+      ) : (
+        <details className="bounds">
+          <summary>Clip boundaries</summary>
+          <div>
+            {["Start", "End"].map((s, j) => (
+              <label key={s}>
+                {s}
+                <input
+                  aria-label={side + " " + s}
+                  type="range"
+                  min="0"
+                  max="50"
+                  value={bounds[j]}
+                  disabled={!clip}
+                  onChange={(e) => onBoundary(j, +e.target.value)}
+                />
+                <output>
+                  {clip ? clock(clip.start + (j ? clip.duration : 0)) : "—"}
+                </output>
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
     </article>
   );
 }

@@ -9,6 +9,7 @@ export const examples = {
   Metrica: ["metrica-1789", "metrica-89505"],
 };
 export const defaults = {
+  changeSinceEvent: false,
   interval: 6,
   count: 3,
   decay: 1.5,
@@ -63,9 +64,9 @@ function validSetting(key, v) {
     ? typeof v === "boolean"
     : typeof v === "string" && /^#[\da-f]{6}$/i.test(v);
 }
-export function filtersFor(id) {
+export function filtersFor(id, rows = catalog) {
   return {
-    match: catalog.find((c) => c.id === id)?.matchKey || "",
+    match: rows.find((c) => c.id === id)?.matchKey || "",
     team: "",
     half: "",
     label: "",
@@ -79,7 +80,7 @@ export function accepts(row, filters) {
     (!filters.label || row.label === filters.label)
   );
 }
-export function readView() {
+export function urlView() {
   const params = new URLSearchParams(location.search);
   let input = {};
   try {
@@ -87,15 +88,21 @@ export function readView() {
   } catch {
     /* Use defaults for incomplete links. */
   }
+  return input;
+}
+
+export function readView(library, input = urlView()) {
+  const { catalog, matches, examples, recovery } = library;
   const source = Object.hasOwn(examples, input.source) ? input.source : "IDSSE";
   const rows = catalog.filter((r) => r.source === source),
     ms = matches.filter((m) => m.source === source);
   const options = { ...defaults };
   for (const k of Object.keys(defaults))
     if (validSetting(k, input.options?.[k])) options[k] = input.options[k];
+  if (!recovery) options.changeSinceEvent = false;
   const slots = examples[source].map((fallback, i) => {
     const saved = input.slots?.[i],
-      filters = filtersFor(saved?.id ?? fallback);
+      filters = filtersFor(saved?.id ?? fallback, catalog);
     const f = saved?.filters;
     if (f) {
       for (const [k, values] of Object.entries({
@@ -110,9 +117,10 @@ export function readView() {
     const available = rows.filter((r) => accepts(r, filters));
     const row =
       available.find((r) => r.id === (saved?.id ?? fallback)) || available[0];
-    let bounds = [0, 50];
+    let bounds = [0, recovery ? 200 : 50];
     const b = saved?.bounds;
     if (
+      !recovery &&
       Array.isArray(b) &&
       b.length === 2 &&
       b.every(Number.isInteger) &&
@@ -148,7 +156,9 @@ export function readView() {
     speed: [0.5, 1, 2].includes(input.speed) ? input.speed : 1,
     cursor: Number.isFinite(input.cursor)
       ? Math.max(0, Math.min(1, input.cursor))
-      : 1,
+      : recovery
+        ? 0.25
+        : 1,
     activeDepth:
       slots.some((s) => s.formation) &&
       Number.isInteger(input.activeDepth) &&
@@ -162,15 +172,16 @@ export function readView() {
           : null,
   };
 }
-export function storeView(view) {
+export function storeView(view, library) {
+  const { catalog, examples, recovery } = library;
   const url = new URL(location.href);
   const options = Object.fromEntries(
     Object.entries(view.options).filter(([k, v]) => defaults[k] !== v),
   );
   const slots = view.slots.map((s, i) => {
     const stored = {},
-      baseline = filtersFor(s.id);
-    if (s.id !== examples[view.source][i]) stored.id = s.id;
+      baseline = filtersFor(s.id, catalog);
+    if (recovery || s.id !== examples[view.source][i]) stored.id = s.id;
     const filters = Object.fromEntries(
       Object.entries(s.filters).filter(
         ([key, value]) => baseline[key] !== value,
@@ -179,16 +190,18 @@ export function storeView(view) {
     if (Object.keys(filters).length) stored.filters = filters;
     if (s.formation) stored.formation = s.formation;
     if (s.selected.length) stored.selected = s.selected;
-    if (s.bounds[0] !== 0 || s.bounds[1] !== 50) stored.bounds = s.bounds;
+    if (!recovery && (s.bounds[0] !== 0 || s.bounds[1] !== 50))
+      stored.bounds = s.bounds;
     return stored;
   });
-  const saved = {};
+  const saved = recovery ? { align: "recovery" } : {};
   if (view.source !== "IDSSE") saved.source = view.source;
   if (slots.some((s) => Object.keys(s).length)) saved.slots = slots;
   if (Object.keys(options).length) saved.options = options;
   if (!view.dual) saved.dual = false;
   if (view.speed !== 1) saved.speed = view.speed;
-  if (view.cursor !== 1) saved.cursor = +view.cursor.toFixed(5);
+  if (view.cursor !== (recovery ? 0.25 : 1))
+    saved.cursor = +view.cursor.toFixed(5);
   if (view.activeDepth != null) {
     if (view.slots.some((s) => s.formation))
       saved.activeDepth = view.activeDepth;

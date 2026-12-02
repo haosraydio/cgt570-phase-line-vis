@@ -67,7 +67,7 @@ Outside form controls, Space plays or pauses, arrows step to the adjacent sample
 
 Auto uses the precomputed groups based on median depth over the source clip. Each pitch can follow the shared Auto count or choose Auto 3 or Auto 4 independently. The seeded URLs and legacy `options.count` use the shared setting.
 
-The 13 position templates follow the count patterns used in Match Echo. Each pattern partitions the focal outfield roster from the released Auto lines, which already exclude the goalkeeper. Sort by increasing attack-normalized x at the first source sample, then by y and roster index to resolve ties. Slice in order from the own goal. The pattern describes an analyst’s grouping. The tracker supplies the positions. SkillCorner’s dashed marker borders continue to identify extrapolation.
+The 13 position templates follow the count patterns used in Match Echo. Each pattern partitions the focal outfield roster from the released Auto lines, which already exclude the goalkeeper. Sort by increasing attack-normalized x at the first source sample for phases or the anchor sample for recovery windows, then by y and roster index to resolve ties. Slice in order from the own goal. The pattern describes an analyst’s grouping. The tracker supplies the positions. SkillCorner’s dashed marker borders continue to identify extrapolation.
 
 Templates require ten outfield positions. Custom accepts two to five positive counts totaling the clip’s outfield roster. Of the 1,022 released segments, 971 have ten start positions, one has nine and 50 have none for the focal outfield group. In the nine-player clip, custom counts such as 5-4 are available. An incompatible pattern or missing reference position falls back to the shared Auto count with a status message.
 

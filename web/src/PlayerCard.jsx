@@ -44,6 +44,12 @@ export default function PlayerCard({
     setData(null);
     setError("");
     async function read() {
+      if (clip.anchor) {
+        const { readRecoveryPack } = await import("./recovery");
+        const pack = await readRecoveryPack(clip.statsKey, true);
+        if (!controller.signal.aborted) setData(unpack(pack[p.id]));
+        return;
+      }
       const response = await fetch(
         assetUrl("players/" + clip.statsKey + "/" + p.id),
         { signal: controller.signal },
@@ -56,9 +62,10 @@ export default function PlayerCard({
       if (!controller.signal.aborted) setError(e.message);
     });
     return () => controller.abort();
-  }, [clip.statsKey, p.id]);
+  }, [clip.statsKey, clip.anchor, p.id]);
   const frame = clip.frames[Math.round(cursor * (clip.frames.length - 1))];
-  const stats = data && (full ? data.full : data.frames[frame.id]);
+  const stats =
+    data && (full ? data.full : data.frames[frame.sourceFrame ?? frame.id]);
   const line = clip.groups.findIndex((indices) =>
     indices.includes(playerIndex),
   );

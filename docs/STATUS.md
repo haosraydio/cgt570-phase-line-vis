@@ -1,6 +1,6 @@
 # Project status
 
-2 December 2026 · `feat/phase-comparison` · Step 3 per-pitch line grouping. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
+2 December 2026 · `feat/phase-comparison` · Step 4 recovery-event alignment. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
 
 ## Released data
 
@@ -15,11 +15,13 @@ Counts come from the shipped match manifests, clip files and card directories. T
 
 All 20 SkillCorner and seven IDSSE manifests now include provider date, kickoff, competition, season, home/away names and final score. The match selector shows the available date before the segment count. Team keys use provider IDs for named clubs and fixture-specific IDs for anonymous teams. [Field definitions](../DATA.md#match-metadata-in-the-catalog)
 
+The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Metrica remains available in phase mode. The 16 KB index and per-match geometry load on demand. The largest compressed geometry file is 307 KB. The initial JavaScript bundle grew by 1.5 KB gzipped compared with Step 3. Player measures load when a card opens. [Eligibility and selection](../DATA.md#recovery-windows)
+
 ## Analysis workspace
 
 | Capability | Current behavior | Implementation history |
 | --- | --- | --- |
-| Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Both clips use the same 0–1 time cursor. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
+| Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Phase clips share elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
 | Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
 | Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Cached team/player heatmaps and individual/ball paths cover the trimmed clip. | `f550261`, `3e9120e` |
 | Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
@@ -28,14 +30,16 @@ All 20 SkillCorner and seven IDSSE manifests now include provider date, kickoff,
 
 On Matches, choose a team grouped by competition and provider. Anonymous teams are identified by sample game. Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The first visit shows five anchored steps. Skip, Escape or Done records dismissal in local storage. The “?” button reopens the guide.
 
-**Line grouping.** Each pitch supports the shared Auto setting, independent Auto 3 or Auto 4, 13 start-position templates, and custom counts and player swaps. Pitch, legend, chart and player-card focus use the effective membership. The original source-clip start remains the reference when a user trims the interval. [Grouping rules](DECISIONS.md#per-pitch-line-grouping)
+**Recovery alignment.** Align → Recovery opens two 20-second windows at the annotated possession win. Seek from −5 to +15 s or brush either metric plot. Both pitches follow the same event-relative time while their headers retain individual match clocks. Change since event shows each metric relative to its own value at zero. Shared links restore the window IDs, paused cursor and display settings. Deep dive opens phase mode.
+
+**Line grouping.** Each pitch supports the shared Auto setting, independent Auto 3 or Auto 4, 13 start-position templates, and custom counts and player swaps. Pitch, legend, chart and player-card focus use the effective membership. Templates use the source-clip start in phase mode and the annotated recovery frame in recovery mode. [Grouping rules](DECISIONS.md#per-pitch-line-grouping)
 
 ## Known gaps and interpretation limits
 
-- IDSSE `J03WN1` has zero qualifying possessions under the current cut rules. SkillCorner `sc-2006363-28949` has a phase record but no tracked players. The selector retains the record and the plots report unavailable values. Its match has 52 other segments.
-- Source windows have different meanings. Metrica shot approaches can span restarts or turnovers. SkillCorner includes extrapolation. IDSSE optical shot clips are subject to event alignment and duration filters. Elapsed percentages align durations and can represent different events in each clip.
+- IDSSE `J03WN1` has zero qualifying shot possessions and 16 recovery windows. SkillCorner `sc-2006363-28949` has a phase record but no tracked players. The selector retains the record and the plots report unavailable values. Its match has 52 other segments.
+- Source windows have different meanings. Metrica shot approaches can span restarts or turnovers. SkillCorner includes extrapolation. IDSSE optical shot clips are subject to event alignment and duration filters. Elapsed percentages align durations and can represent different events in each clip. A DFL recovery anchor uses the annotated event time rounded to an optical frame. Provider annotation error can exceed that rounding. In 2,158 of the 64,320 SkillCorner recovery samples, at least one team has no player coordinates. Both teams have positions at every released anchor. These windows support descriptive comparisons of shape around possession wins.
 - A named tactical formation cannot be inferred from these short geometric partitions. Missing positions affect line estimates. A carrier can be a labeled near-ball estimate and pressure is a distance-based proxy. Physical measures use 5 Hz positions and count a sprint at ≥25 km/h for 1 s. Touch definitions vary, and Metrica lacks a consistent attempted-pass denominator. [Method decisions](DECISIONS.md)
-- Metrica Games 1 and 2 have no published fixture date or final score in the cache. Game 3 reports a demo match-session start and 0–2 final score. All three are anonymous and lack a season. The recovery-aligned clock, named case presets and three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
+- Metrica Games 1 and 2 have no published fixture date or final score in the cache. Game 3 reports a demo match-session start and 0–2 final score. All three are anonymous and lack a season. Named case presets and the three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
 - The report has draft RQ-D/RQ-I, Ware/Gleicher rationale and three illustrated cases. Final port-related questions, evaluation and independent reader feedback are pending. PR #1 from `feat/phase-comparison` to `main` is open with no review decision recorded. The earlier acceptance record documents a branch-protection restriction. Course submission details are still unconfirmed. [Report](REPORT.md) · [Walkthrough](WALKTHROUGH.md) · [Acceptance history](ACCEPTANCE.md)
 
 ## Run and validate
@@ -71,6 +75,8 @@ npm --prefix web run preview -- --host 127.0.0.1 --port 4173 --strictPort
 
 ```sh
 ./.venv/bin/python preprocessing/validate.py
+./.venv/bin/python preprocessing/test_recovery.py
+./.venv/bin/python web/tests/recovery.py
 node --test web/tests/formations.test.js
 ./.venv/bin/python web/tests/formations.py
 ./.venv/bin/python web/tests/entry.py
@@ -84,6 +90,8 @@ node --test web/tests/formations.test.js
 
 ```powershell
 .\.venv\Scripts\python.exe preprocessing/validate.py
+.\.venv\Scripts\python.exe preprocessing/test_recovery.py
+.\.venv\Scripts\python.exe web/tests/recovery.py
 node --test web/tests/formations.test.js
 .\.venv\Scripts\python.exe web/tests/formations.py
 .\.venv\Scripts\python.exe web/tests/entry.py
@@ -93,18 +101,19 @@ node --test web/tests/formations.test.js
 .\.venv\Scripts\python.exe web/tests/playback.py
 ```
 
-All six browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All seven browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 
-Step 3 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
+Step 4 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
 
 | Check | Mac result |
 | --- | --- |
 | Production build and offline validator | Passed. 30 matches, 1,022 segments, 930 player cards. Matches with both date and score totaled 20/20 SkillCorner, 7/7 IDSSE and 1/3 Metrica. |
+| Recovery alignment | 432 windows validated against cached events. Regenerating the index and all 54 packs produced identical bytes. Browser checks cover lazy requests, synchronized match clocks, event-relative plots, cards, layers, URL restoration and fixed slots at all four widths. |
 | Layout and URL restoration | Passed at 390, 1280, 1440 and 1920 px. Maximum measured slot movement was 0.000 px at every width. Largest observed cumulative layout shift was 0.000271. Includes delayed loads, empty results, reload, shortcuts and modal dismissal. |
 | Entry and tutorial | Passed on desktop and mobile widths. Checked shared URLs, pair fallbacks, keyboard navigation, skip, completion and reopening. Measured 0.000 px of analysis slot movement through the guide. |
-| Formation grouping | All 13 presets checked on a real clip from each source. The browser checked mixed counts, custom validation and swaps, player focus, sharing, reset and fixed slots at four widths. Legacy Auto 3/4 pitch, chart and legend screenshots matched the Step 2 build across all three exposure modes. |
+| Formation grouping | All 13 presets checked on a real clip from each source. The browser checked mixed counts, custom validation and swaps, player focus, sharing, reset and fixed slots at four widths. Legacy Auto 3/4 pitch, chart and legend screenshots matched the pre-Step 4 build across all three exposure modes. |
 | Players | Passed on both pitches for all three sources, including jersey hit testing, card identity, linked line emphasis and opponent styling. |
 | Catalog | Passed for every match, combined filters, the zero-result fixture and the unavailable-tracking clip. |
 | Playback | Passed all layer, exposure, seek, interpolation, speed and scrub checks. At 0.5×, 1× and 2×, measured 60.0 moving draws/s and a 16.7 ms median interval on this Mac. |

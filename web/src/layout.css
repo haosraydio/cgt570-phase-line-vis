@@ -605,3 +605,63 @@ button:disabled {
     grid-column: 6;
   }
 }
+
+.align-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  font-size: 12px;
+  min-width: 0;
+}
+.align-control select {
+  min-width: 0;
+  width: 20ch;
+  max-width: 100%;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.compare-actions button {
+  flex-shrink: 0;
+}
+.recovery-anchor {
+  position: absolute;
+  height: 100%;
+  border-left: 2px solid #477855;
+}
+.recovery-scale {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: 11px var(--mono);
+}
+.recovery-scale span {
+  position: absolute;
+  background: #f4f7f8;
+  padding: 0 2px;
+}
+.recovery-scale span:nth-child(2) {
+  left: calc(25% + 2px);
+}
+.recovery-scale span:nth-child(3) {
+  left: 50%;
+}
+.recovery-scale span:nth-child(4) {
+  left: 75%;
+}
+.recovery-scale span:last-child {
+  right: 0;
+}
+.recovery-note {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 700px) {
+  .align-control select {
+    width: 12ch;
+  }
+  .compare-actions {
+    gap: 4px;
+  }
+}

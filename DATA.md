@@ -75,3 +75,19 @@ The SkillCorner index revision is `4340d274572876239c154c90bc507a9b3250a656`. Ea
 | SkillCorner | 2015213 | Western United vs Auckland FC | 17 | 19 | 36 |
 | SkillCorner | 2016236 | Western United vs Adelaide United Football Club | 16 | 25 | 41 |
 | SkillCorner | 2017461 | Melbourne Victory Football Club vs Auckland FC | 26 | 13 | 39 |
+
+## Recovery windows
+
+Run `python preprocessing/recovery_clips.py` in the repo venv with the pinned SkillCorner and IDSSE feeds already in `data/raw/`. The generator requires no network. It writes a compact index and two gzip-compressed JSON files per match under `data/processed/recovery/`. One file contains the selected windows, the other contains player measures sampled at their source frame IDs. The app requests the index on entering recovery mode, geometry on selecting a match, and measures on inspecting a player.
+
+| Source | Windows | Qualifying event |
+| --- | ---: | --- |
+| SkillCorner | 320 across 20 matches | A `player_possession` starting with `recovery` or `pass_interception`, flagged as the first player possession for that team possession, with an empty preceding interruption. The CSV provides team, event ID, match clock and frame. Positions include broadcast extrapolation and retain player detection flags. |
+| IDSSE / DFL | 112 across 7 matches | A surviving `BallClaiming` record or a `TacklingGame` with `WinnerRole=withoutBallControl`, `PossessionChange=true` and `WinnerResult=ballClaimed`. The winner or claimant identifies the team. Revisions and deletions are resolved by event ID. |
+| Metrica | 0 | Section 4 covers the two primary providers. The anonymous sample games retain their shot-approach workflow. Their raw action labels have no first-player-in-team-possession flag or DFL tackle qualifiers. |
+
+Each window includes 201 samples at 10 Hz, with the annotated recovery at sample 50. Only complete −5 to +15 second intervals within the half qualify. Optical event times map to the nearest timestamp on the 25 Hz ball clock, within 21 ms. Sample positions come from the nearest optical frame on the 10 Hz grid, with earlier frames winning half-frame ties. SkillCorner uses its native 10 Hz frames. Null coordinates stay null. The window may include interruptions or further turnovers.
+
+Within each team and half, sort eligible events by source frame and then event ID, retaining the first ID at each frame. Keep all when there are at most four. Otherwise select the chronologically first and last and the two ranks nearest one-third and two-thirds of the way between them. Drop a selected window if a required source frame is absent, either team has no position at the anchor, or the focal outfield cannot form four lines. The current release has four windows per team per half.
+
+The `anchor` records the provider file, event ID, kind, team, original event time, original tracking frame, source rate, and seconds from window start. DFL also records the signed tracking-minus-event offset in milliseconds. Each frame carries its uniform sample index and original `sourceFrame`. Player cards use the latter for kickoff-to-cursor counts and the same 5 Hz movement method as phase cards. Run `python preprocessing/validate.py --with-raw` to compare released anchors and bounds with provider records.

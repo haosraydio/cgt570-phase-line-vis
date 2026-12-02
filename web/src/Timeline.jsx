@@ -8,7 +8,7 @@ export function phaseAt(clip, cursor) {
   const player = clip.players.find((p) => p.id === frame.carrier);
   return {
     phase: phase?.name || clip.label,
-    team: phase?.team || player?.team || "Unresolved",
+    team: frame.possession || phase?.team || player?.team || "Unresolved",
     player,
     estimated: frame.estimated,
   };
@@ -23,12 +23,15 @@ export function Timeline({
   clips,
   cursor,
   setCursor,
+  recovery,
   phases: showPhases,
   playing,
   speed,
   setSpeed,
   play,
 }) {
+  const seconds = +(cursor * 20 - 5).toFixed(1);
+  const timeText = (seconds > 0 ? "+" : "") + seconds + " s";
   return (
     <section className="time">
       <div className="sectionhead">
@@ -49,7 +52,7 @@ export function Timeline({
           </label>
           <strong>Shared timeline</strong>
         </div>
-        <output>{Math.round(cursor * 100)}%</output>
+        <output>{recovery ? timeText : Math.round(cursor * 100) + "%"}</output>
       </div>
       {[clips[0], clips[1]].map((c, i) => {
         if (!c)
@@ -83,7 +86,8 @@ export function Timeline({
                 if (e.buttons === 1) scrub(e, setCursor);
               }}
             >
-              {showPhases &&
+              {!recovery &&
+                showPhases &&
                 phases.map((p) => (
                   <div
                     className="band"
@@ -111,6 +115,22 @@ export function Timeline({
                   }}
                 />
               ))}
+              {recovery && (
+                <>
+                  <i
+                    className="recovery-anchor"
+                    style={{ left: "25%" }}
+                    title={c.anchor.kind + " · " + c.anchor.team}
+                  />
+                  <span className="recovery-scale">
+                    <span>−5 s</span>
+                    <span>0 · Recovery</span>
+                    <span>+5</span>
+                    <span>+10</span>
+                    <span>+15 s</span>
+                  </span>
+                </>
+              )}
               <i className="hair" style={{ left: cursor * 100 + "%" }} />
             </div>
           </div>
@@ -119,10 +139,16 @@ export function Timeline({
       <input
         aria-label="Shared time"
         type="range"
-        min="0"
-        max="100"
-        value={Math.round(cursor * 100)}
-        onChange={(e) => setCursor(+e.target.value / 100)}
+        min={recovery ? -5 : 0}
+        max={recovery ? 15 : 100}
+        step={recovery ? 0.1 : 1}
+        aria-valuetext={recovery ? timeText : undefined}
+        value={recovery ? seconds : Math.round(cursor * 100)}
+        onChange={(e) =>
+          setCursor(
+            recovery ? (+e.target.value + 5) / 20 : +e.target.value / 100,
+          )
+        }
       />
     </section>
   );

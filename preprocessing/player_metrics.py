@@ -218,20 +218,12 @@ def pack(snapshots):
     return rows
 
 
-def compute(key, clips, source, loader):
-    targets = defaultdict(set)
-    for clip in clips:
-        for p in clip["players"]:
-            targets[p["id"]].update(f["id"] for f in clip["frames"])
+def player_cards(targets, source, loader):
     players = defaultdict(
         lambda: Player(()), {pid: Player(frames) for pid, frames in targets.items()}
     )
     events = defaultdict(list)
     roles = loader(players, events)
-    write_json(
-        OUT / "rosters" / (key + ".json"),
-        {pid: roles[pid] for pid in sorted(players) if roles.get(pid)},
-    )
     for pid, player in players.items():
         player.capture_before(math.inf)
         records = sorted(events[pid])
@@ -243,14 +235,24 @@ def compute(key, clips, source, loader):
         snapshots = {
             f: attach_counts(v, counts, f, source) for f, v in player.snapshots.items()
         }
-        write_json(
-            OUT / "players" / key / (pid + ".json"),
-            {
-                "role": roles.get(pid),
-                "samples": pack(snapshots),
-                "full": attach_counts(player.snapshot(), counts, math.inf, source),
-            },
-        )
+        yield pid, {
+            "role": roles.get(pid),
+            "samples": pack(snapshots),
+            "full": attach_counts(player.snapshot(), counts, math.inf, source),
+        }
+
+
+def compute(key, clips, source, loader):
+    targets = defaultdict(set)
+    for clip in clips:
+        for p in clip["players"]:
+            targets[p["id"]].update(f["id"] for f in clip["frames"])
+    roles = {}
+    for pid, card in player_cards(targets, source, loader):
+        if card["role"]:
+            roles[pid] = card["role"]
+        write_json(OUT / "players" / key / (pid + ".json"), card)
+    write_json(OUT / "rosters" / (key + ".json"), dict(sorted(roles.items())))
     for c in clips:
         c["statsKey"] = key
         for f in c["frames"]:
