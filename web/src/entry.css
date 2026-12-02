@@ -1,0 +1,242 @@
+.analysis-nav,
+.tutorial-heading,
+.tutorial-actions,
+.fixture-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.analysis-nav > button {
+  font-size: 13px;
+}
+.guide-button {
+  width: 32px;
+  padding: 0;
+}
+.match-browser {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.team-directory {
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+.team-directory select {
+  display: none;
+}
+.team-list {
+  margin-top: 12px;
+  max-height: calc(100dvh - 224px);
+  min-height: 180px;
+  overflow: auto;
+}
+.team-list section + section {
+  margin-top: 16px;
+}
+.team-list h3 {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 8px 6px;
+}
+.team-list h3,
+.team-list button,
+.fixture-heading h2,
+.fixtures li h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.directory-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.directory-mark img,
+.mark-initials {
+  position: absolute;
+  inset: 0;
+}
+.directory-mark img {
+  object-fit: contain;
+}
+.mark-initials {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: #edf0ef;
+  color: #46554b;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.directory-mark.home .mark-initials {
+  background: #e1edf3;
+  color: #15557d;
+}
+.directory-mark.away .mark-initials {
+  background: #f7eae2;
+  color: #98420f;
+}
+.team-list button {
+  width: 100%;
+  text-align: left;
+  min-height: 29px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+}
+.team-list button:hover {
+  background: var(--wash);
+}
+.team-list button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--accent);
+}
+.team-list button:focus-visible {
+  outline-offset: -2px;
+}
+.fixtures {
+  min-width: 0;
+}
+.fixture-heading {
+  min-height: 32px;
+  justify-content: space-between;
+}
+.fixture-heading > span,
+.fixture-details,
+.choose-team,
+.no-pair {
+  color: var(--muted);
+}
+.fixture-heading > span {
+  white-space: nowrap;
+}
+.choose-team {
+  margin-top: 5px;
+}
+.fixtures ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.fixtures li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+}
+.fixtures li button {
+  grid-column: 3;
+  grid-row: 1;
+}
+.fixture-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.fixture-score {
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+.no-pair {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+.tutorial {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.tutorial::backdrop {
+  background: rgb(20 40 39 / 8%);
+}
+.tutorial-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tutorial-panel {
+  position: absolute;
+  width: min(320px, calc(100% - 16px));
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: white;
+}
+.tutorial-heading,
+.tutorial-actions {
+  justify-content: space-between;
+}
+.tutorial-heading h2 {
+  font-size: 16px;
+}
+.tutorial-heading span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.tutorial-panel p {
+  margin: 8px 0 14px;
+}
+.tutorial-actions button:first-child {
+  margin-right: auto;
+}
+.tutorial-actions button:last-child {
+  background: var(--accent);
+  color: white;
+}
+
+@media (max-width: 700px) {
+  .match-browser {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 14px;
+  }
+  .team-directory {
+    border: 0;
+    padding: 0;
+  }
+  .team-directory h2 {
+    font-size: 14px;
+  }
+  .team-directory select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .team-list {
+    display: none;
+  }
+  .fixtures li {
+    gap: 4px 8px;
+  }
+  .analysis-nav {
+    gap: 4px;
+  }
+  .analysis-nav > button,
+  .analysis-nav .layout button {
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+  .guide-button {
+    width: 26px;
+  }
+}

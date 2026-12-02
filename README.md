@@ -1,0 +1,36 @@
+# Phase Line
+
+A Purdue CGT 570 group project for comparing short football phases. Both teams under review attack upward. The shared clock defaults to percentage of phase duration. Choose **Align → Recovery** for SkillCorner or IDSSE to compare the five seconds before and fifteen seconds after two possession wins.
+
+From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
+
+Use the repo `.venv` for Python. All seven browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+
+
+## Playback and clip layers
+
+Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phase band, a metric chart or the shared slider to pause and inspect a time. Under Display settings, enable team heatmaps or player and ball trajectories. Click a player and choose **Map this player** or **Trace this player** to isolate their clip activity. The card's To cursor and Full match measures retain their own scopes.
+
+## Browse the matches
+
+The catalog covers 20 SkillCorner A-League matches, seven IDSSE matches across the Bundesliga and Bundesliga 2, and three Metrica sample games. Choose a team on the Matches screen, then select **Deep dive** beside a fixture. The score reads from the chosen team’s perspective. The suggested pair favors the same phase label across halves and always stays within the selected fixture. Use **Matches** in the analysis header to return. Shared analysis links open directly.
+
+The five-step guide appears on the first Deep dive. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
+
+Within analysis, choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
+
+In **Display settings → Lines**, use A or B to choose a grouping for that pitch. Auto uses the existing three- or four-line partition. The 13 templates and Custom group outfielders by depth at the original clip start. Enter counts such as `4-2-3-1` from deepest to highest. Under Custom, **Player assignments** lets you exchange two players while keeping the counts. A shared URL restores both groupings.
+
+Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
+
+Use **Swap A/B** to exchange the complete panel selections or **Same match, other half** to find a counterpart for A. Copy the browser address to share the paused view. Numbered jerseys use the team colors in each panel key. Click a player to follow their line across the pitch, charts and card.
+
+With focus outside a form control, Space plays or pauses, the arrow keys step left or right, brackets change playback speed, and 1 or 2 selects the pitch count. Escape closes a player card.
+
+## Suggested first comparison
+
+Choose FC Bayern München and open Deep dive against 1. FC Köln to compare the two shot possessions. Click Midfield, brush a metric plot, then click a player on either pitch. Switch the card from To cursor to Full match. Select SkillCorner to compare teams within a game or across two A-League matches. Phase bands, named player markers and the source label distinguish the evidence in each view.
+
+The [report and illustrated cases](docs/REPORT.md), [walkthrough](docs/WALKTHROUGH.md), [method decisions](docs/DECISIONS.md) and [acceptance checks](docs/ACCEPTANCE.md) accompany the implementation. Data and code have separate licenses. Full-match browsing is future work.
+
+While [the implementation PR](https://github.com/haosraydio/cgt570-phase-line-vis/pull/1) is under review, clone the runnable branch with `git clone -b feat/phase-comparison https://github.com/haosraydio/cgt570-phase-line-vis.git`.

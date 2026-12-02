@@ -1,0 +1,667 @@
+/* Reserve the same geometry for pending, empty and populated panels. */
+html {
+  scrollbar-gutter: stable;
+}
+main {
+  font-variant-numeric: tabular-nums;
+}
+.compare-actions,
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.compare-actions {
+  height: 34px;
+  justify-content: flex-end;
+  margin: -4px 0 8px;
+}
+.compare-actions button,
+.settings-head button {
+  font-size: 12px;
+  min-height: 27px;
+}
+button:disabled {
+  color: #637370;
+  cursor: default;
+  background: #f5f7f6;
+}
+.selector > .selection-fields {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-template-areas: "match clip" "facets facets";
+  gap: 5px 8px;
+}
+.selection-fields > label:first-child {
+  grid-area: match;
+}
+.selection-fields > label:last-child {
+  grid-area: clip;
+}
+.selection-fields > .facets {
+  grid-area: facets;
+}
+.selector select {
+  height: 30px;
+  min-height: 30px;
+}
+.selector label {
+  min-width: 0;
+  white-space: nowrap;
+}
+.time {
+  height: 122px;
+}
+.time .sectionhead {
+  height: 32px;
+  flex-wrap: nowrap;
+}
+.time .sectionhead output {
+  min-width: 6ch;
+  text-align: right;
+}
+.legend {
+  height: 50px;
+  min-height: 0;
+  flex-wrap: nowrap;
+}
+.legend button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.legend .settings-link {
+  white-space: nowrap;
+}
+.match-panel {
+  --head: 48px;
+  --state: 22px;
+  --charts: 149px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    var(--head) var(--state) 24px auto var(--charts)
+    36px 36px 32px 22px;
+  align-content: start;
+}
+.panel-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9ch;
+  align-items: start;
+  gap: 6px;
+  overflow: hidden;
+}
+.panel-head > div,
+.match-panel footer,
+.states {
+  min-width: 0;
+}
+.panel-head h2,
+.panel-head small,
+.states span,
+.direction,
+.attribution,
+.selected-roster > span,
+.chart > div > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-head h2,
+.panel-head small {
+  max-width: 100%;
+}
+.panel-head output {
+  text-align: right;
+  justify-self: stretch;
+}
+.states {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  margin: 0;
+  gap: 6px;
+}
+.direction {
+  margin: 0;
+  align-self: center;
+  width: 100%;
+}
+.pitch-slot {
+  position: relative;
+  justify-self: center;
+  width: min(100%, clamp(280px, 25vw, 370px));
+  aspect-ratio: 76 / 114;
+}
+.single .pitch-slot {
+  width: min(100%, 420px);
+}
+.pitch-slot .pitch,
+.single .pitch-slot .pitch,
+.pitch-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.pitch-placeholder {
+  display: grid;
+  place-content: center;
+  padding: 16px;
+  text-align: center;
+  background: #f1f7f2;
+  color: var(--muted);
+}
+.charts {
+  margin: 8px 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.chart > div {
+  height: 19px;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.placeholders > div {
+  background: #f4f7f6;
+  border-radius: 4px;
+}
+.match-panel footer {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.match-panel footer .attribution {
+  font-family: inherit;
+}
+.playerselect {
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.playerselect select {
+  flex: 1;
+  min-width: 0;
+}
+.selected-roster {
+  height: 30px;
+  margin: 0;
+  flex-wrap: nowrap;
+  overflow: auto hidden;
+}
+.selected-roster > * {
+  flex: none;
+}
+.selected-roster > span {
+  max-width: 100%;
+}
+.bounds {
+  position: relative;
+  margin: 0;
+  align-self: end;
+}
+.bounds > div {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: white;
+}
+.bounds input {
+  width: 100%;
+  min-width: 0;
+}
+.settings-head {
+  justify-content: space-between;
+  height: 36px;
+}
+.settinggrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 232px;
+  gap: 10px;
+}
+.settinggrid fieldset {
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  padding: 0 5px;
+}
+.settinggrid fieldset + fieldset {
+  padding-left: 10px;
+}
+.settings .setting-slider {
+  grid-template-columns: auto minmax(16px, 1fr) auto;
+}
+.settings select {
+  max-width: 100%;
+  min-width: 0;
+}
+.settings label:has(input:disabled) {
+  opacity: 0.52;
+}
+@media (max-width: 950px) {
+  .settinggrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .match-panel {
+    --head: 65px;
+    --state: 54px;
+    --charts: 234px;
+  }
+  .panel-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 39px 21px;
+    gap: 1px;
+  }
+  .panel-head output {
+    text-align: left;
+    justify-self: start;
+  }
+  .states {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, 17px);
+    gap: 0;
+  }
+  .time {
+    height: 116px;
+  }
+  .legend {
+    height: 52px;
+    gap: 2px;
+  }
+  .legend button {
+    font-size: 11px;
+    gap: 2px;
+    padding: 2px;
+  }
+  .legend i {
+    width: 8px;
+  }
+  .legend .settings-link {
+    font-size: 10px;
+  }
+  .settinggrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 244px;
+  }
+  .compare-actions {
+    justify-content: flex-start;
+  }
+  .chart > div {
+    font-size: 11px;
+  }
+  .bounds > div {
+    left: -6px;
+    right: -6px;
+  }
+}
+
+.player-tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 98%;
+  background: #16382f;
+  color: white;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+  box-shadow: 0 1px 4px #213e3030;
+}
+.player-tip strong,
+.player-tip span {
+  display: block;
+}
+.player-tip span {
+  font-size: 11px;
+}
+.match-panel {
+  grid-template-rows:
+    var(--head) 26px var(--state) 24px auto 28px var(--charts)
+    36px 36px 32px 22px;
+}
+.team-key,
+.marker-key {
+  display: flex;
+  align-items: center;
+  gap: 5px 12px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+}
+.team-key > span {
+  display: block;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.team-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--team-ink);
+  border: 2px solid var(--team-ink);
+  margin-right: 5px;
+}
+.team-key i.outlined {
+  background: white;
+}
+.marker-key {
+  justify-content: center;
+  gap: 5px 10px;
+  line-height: 14px;
+}
+.marker-key span {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.marker-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+}
+.keeper-symbol {
+  border-radius: 2px;
+  background: #3a4c50;
+}
+.carrier-symbol {
+  background: #233231;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.estimate-symbol {
+  border: 1.5px dashed #364e4b;
+  border-radius: 50%;
+}
+.ball-symbol {
+  border: 1px solid #253637;
+  border-radius: 50%;
+  background: white;
+  position: relative;
+}
+.ball-symbol::after {
+  content: "";
+  background: #253637;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+}
+.selected-symbol {
+  border-radius: 50%;
+  border: 2px solid #162e28;
+  outline: 1px solid #fff;
+  background: #bcdabc;
+}
+@media (max-width: 700px) {
+  .match-panel {
+    grid-template-rows:
+      var(--head) 38px var(--state) 24px auto 54px var(--charts)
+      36px 36px 32px 22px;
+  }
+  .team-key {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+  }
+  .team-key > span {
+    max-width: 100%;
+    line-height: 17px;
+  }
+  .marker-key {
+    align-content: center;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 10px;
+  }
+  .legend button svg {
+    width: 9px;
+  }
+}
+.match-panel .direction {
+  height: 16px;
+  line-height: 16px;
+}
+.card-measures {
+  display: grid;
+  grid-template-rows: 234px 26px 165px 30px;
+  height: 455px;
+  margin-top: 12px;
+}
+.card-measures dl {
+  margin: 0;
+}
+.card-measures .heat {
+  margin: 0;
+}
+.card-measures .note {
+  margin: 0;
+}
+.team-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.team-key > span {
+  max-width: 100%;
+}
+.marker-key {
+  display: grid;
+  grid-template-areas: "keeper carrier estimate ball selected missing";
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+.marker-key span {
+  font-size: 10px;
+  justify-self: start;
+}
+.marker-key span:has(.keeper-symbol) {
+  grid-area: keeper;
+}
+.marker-key span:has(.carrier-symbol) {
+  grid-area: carrier;
+}
+.marker-key span:has(.estimate-symbol) {
+  grid-area: estimate;
+}
+.marker-key span:has(.ball-symbol) {
+  grid-area: ball;
+}
+.marker-key span:has(.selected-symbol) {
+  grid-area: selected;
+}
+.marker-key .missing {
+  grid-area: missing;
+}
+.legend {
+  display: grid;
+  grid-template-columns: 94px repeat(4, 92px) 1fr;
+  gap: 4px;
+}
+.legend button {
+  grid-column: calc(var(--depth-slot) + 1);
+  overflow: hidden;
+  justify-content: flex-start;
+}
+.legend button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.legend .settings-link {
+  grid-column: 6;
+  justify-self: end;
+}
+@media (max-width: 700px) {
+  .team-key {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .marker-key {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "keeper carrier ball" "estimate selected missing";
+    grid-auto-rows: 16px;
+  }
+  .legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 2px;
+  }
+  .legend button {
+    grid-column: var(--depth-slot);
+  }
+  .legend .settings-link {
+    grid-column: 5;
+  }
+}
+
+.group-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.group-controls button {
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.formation-editor {
+  width: min(390px, calc(100vw - 24px));
+  max-height: 80dvh;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.formation-editor::backdrop {
+  background: #172e2a38;
+}
+.formation-editor .settings-head {
+  margin-bottom: 12px;
+}
+.formation-editor label,
+.formation-editor form,
+.assignment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.formation-editor p,
+.formation-editor details {
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.formation-editor form {
+  margin-top: 12px;
+}
+.formation-editor form label {
+  flex: 1;
+}
+.formation-editor input {
+  min-width: 0;
+  width: 8em;
+  padding: 4px;
+  font: inherit;
+}
+.formation-editor .assignment {
+  margin-top: 4px;
+}
+.formation-editor .assignment select {
+  max-width: 55%;
+}
+.formation-editor h3 {
+  margin-top: 10px;
+}
+.legend.five-lines {
+  grid-template-columns: 94px repeat(5, minmax(0, 92px)) 1fr;
+}
+.legend.five-lines .settings-link {
+  grid-column: 7;
+}
+@media (max-width: 700px) {
+  .legend.five-lines {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  }
+  .legend.five-lines .settings-link {
+    grid-column: 6;
+  }
+}
+
+.align-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  font-size: 12px;
+  min-width: 0;
+}
+.align-control select {
+  min-width: 0;
+  width: 20ch;
+  max-width: 100%;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.compare-actions button {
+  flex-shrink: 0;
+}
+.recovery-anchor {
+  position: absolute;
+  height: 100%;
+  border-left: 2px solid #477855;
+}
+.recovery-scale {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: 11px var(--mono);
+}
+.recovery-scale span {
+  position: absolute;
+  background: #f4f7f8;
+  padding: 0 2px;
+}
+.recovery-scale span:nth-child(2) {
+  left: calc(25% + 2px);
+}
+.recovery-scale span:nth-child(3) {
+  left: 50%;
+}
+.recovery-scale span:nth-child(4) {
+  left: 75%;
+}
+.recovery-scale span:last-child {
+  right: 0;
+}
+.recovery-note {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 700px) {
+  .align-control select {
+    width: 12ch;
+  }
+  .compare-actions {
+    gap: 4px;
+  }
+}
