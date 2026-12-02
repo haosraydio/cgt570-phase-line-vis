@@ -91,3 +91,36 @@ Each window includes 201 samples at 10 Hz, with the annotated recovery at sample
 Within each team and half, sort eligible events by source frame and then event ID, retaining the first ID at each frame. Keep all when there are at most four. Otherwise select the chronologically first and last and the two ranks nearest one-third and two-thirds of the way between them. Drop a selected window if a required source frame is absent, either team has no position at the anchor, or the focal outfield cannot form four lines. The current release has four windows per team per half.
 
 The `anchor` records the provider file, event ID, kind, team, original event time, original tracking frame, source rate, and seconds from window start. DFL also records the signed tracking-minus-event offset in milliseconds. Each frame carries its uniform sample index and original `sourceFrame`. Player cards use the latter for kickoff-to-cursor counts and the same 5 Hz movement method as phase cards. Run `python preprocessing/validate.py --with-raw` to compare released anchors and bounds with provider records.
+
+## Matches directory logos
+
+The 54 × 54 PNGs in `web/public/logos/` display in 18 px squares. They identify clubs and competitions in the course project. A mark can postdate the fixture. The logos are trademarks of their respective owners and are used here only for academic identification. The code and tracking-data licenses do not apply to these images. Metrica uses neutral text badges.
+
+| Local file | Club or league | Source and rights |
+| --- | --- | --- |
+| `bundesliga-2.png` | 2. Bundesliga | [DFL bulletin, p. 1](https://media.dfl.de/sites/2/2025/04/DFL-64-2024-Medienrechte.pdf#page=1). Owner trademark. |
+| `a-league.png` | A-League | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2023/09/A-league-Black-SVG.png). Owner trademark. |
+| `bundesliga.png` | Bundesliga | [DFL bulletin, p. 1](https://media.dfl.de/sites/2/2025/04/DFL-64-2024-Medienrechte.pdf#page=1). Owner trademark. |
+| `idsse-DFL-CLU-00000I.png` | 1. FC Kaiserslautern | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Logo_1_FC_Kaiserslautern.svg). Public domain per file page. Trademark. |
+| `idsse-DFL-CLU-000008.png` | 1. FC Köln | [1. FC Köln site icon](https://cdn.shopify.com/oxygen-v2/46980/48554/101861/5211727/assets/favicon-Cmy51Hqy.svg). Owner trademark. |
+| `idsse-DFL-CLU-000005.png` | 1. FC Nürnberg | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1._FC_N%C3%BCrnberg_logo.svg). Public domain per file page. Trademark. |
+| `sc-866.png` | Adelaide United | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/adelaide-united-logo.svg). Owner trademark. |
+| `sc-4177.png` | Auckland FC | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/auckland-fc-svg-logo_c0466f.svg). Owner trademark. |
+| `idsse-DFL-CLU-00000B.png` | Bayer 04 Leverkusen | [Bayer 04 Leverkusen](https://cdn-werkself-prod.bayer04.de/assets/b04-logo.svg). Owner trademark. |
+| `sc-1802.png` | Brisbane Roar | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2026/07/brisbane-roar.png). Owner trademark. |
+| `sc-870.png` | Central Coast Mariners | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/Central_Coast_Mariners_logo.svg). Owner trademark. |
+| `idsse-DFL-CLU-00000Q.png` | F.C. Hansa Rostock | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:F.C._Hansa_Rostock_Logo.svg). Fußballclub Hansa Rostock e. V., [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/). Resized PNG under the same license. Trademark. |
+| `idsse-DFL-CLU-00000G.png` | FC Bayern München | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg). Public domain per file page. Trademark. |
+| `idsse-DFL-CLU-00000H.png` | FC St. Pauli | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fc_st_pauli_logo.svg). Public domain per file page. Trademark. |
+| `idsse-DFL-CLU-00000P.png` | Fortuna Düsseldorf | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fortuna_D%C3%BCsseldorf.svg). Public domain per file page. Trademark. |
+| `sc-1804.png` | Macarthur FC | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/macarthur-fc-logo.svg). Owner trademark. |
+| `sc-2380.png` | Melbourne City | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/melbourne-city-logo.svg). Owner trademark. |
+| `sc-868.png` | Melbourne Victory | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/melbourne-victory-logo.svg). Owner trademark. |
+| `sc-1805.png` | Newcastle Jets | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/newcastle-united-logo.svg). Owner trademark. |
+| `sc-871.png` | Perth Glory | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2026/11/Perth_PGFC_MAIN-1.png). Owner trademark. |
+| `idsse-DFL-CLU-000011.png` | SSV Jahn Regensburg | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jahn_Regensburg_logo2014.svg). Public domain per file page. Trademark. |
+| `sc-869.png` | Sydney FC | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/sydney-fc-logo.svg). Owner trademark. |
+| `idsse-DFL-CLU-00000S.png` | VfL Bochum 1848 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VfL_Bochum_logo.svg). Public domain per file page. Trademark. |
+| `sc-867.png` | Wellington Phoenix | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/wellington-phoenix-logo.svg). Owner trademark. |
+| `sc-2902.png` | Western Sydney Wanderers | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/western-sydney-wanderes-logo.svg). Owner trademark. |
+| `sc-1803.png` | Western United | [Western United](https://wufc.com.au/wp-content/uploads/sites/12/2023/11/TTB20-WUFC-ID-SYMBOL-RGB-3D-V2-4.webp). Owner trademark. |

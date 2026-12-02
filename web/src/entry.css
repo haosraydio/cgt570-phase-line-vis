@@ -41,8 +41,49 @@
   font-size: 12px;
   margin: 4px 8px 6px;
 }
+.team-list h3,
+.team-list button,
+.fixture-heading h2,
+.fixtures li h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.directory-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.directory-mark img,
+.mark-initials {
+  position: absolute;
+  inset: 0;
+}
+.directory-mark img {
+  object-fit: contain;
+}
+.mark-initials {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: #edf0ef;
+  color: #46554b;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.directory-mark.home .mark-initials {
+  background: #e1edf3;
+  color: #15557d;
+}
+.directory-mark.away .mark-initials {
+  background: #f7eae2;
+  color: #98420f;
+}
 .team-list button {
-  display: block;
   width: 100%;
   text-align: left;
   min-height: 29px;
@@ -67,13 +108,13 @@
   min-height: 32px;
   justify-content: space-between;
 }
-.fixture-heading span,
+.fixture-heading > span,
 .fixture-details,
 .choose-team,
 .no-pair {
   color: var(--muted);
 }
-.fixture-heading span {
+.fixture-heading > span {
   white-space: nowrap;
 }
 .choose-team {

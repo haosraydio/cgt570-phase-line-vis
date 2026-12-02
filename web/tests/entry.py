@@ -111,6 +111,81 @@ def inspect_guide(browser, url, width):
     print(f"{width}px: entry, shared pair, keyboard tutorial, navigation; 0.000px slot movement", flush=True)
 
 
+GROUPS = ["2. Bundesliga · IDSSE", "Bundesliga · IDSSE", "A-League · SkillCorner", "Anonymized"]
+
+
+def inspect_marks(browser, url):
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.goto(url, wait_until="networkidle")
+    sections = page.locator(".team-list section")
+    assert sections.count() == len(GROUPS)
+    picker_groups = page.locator(".team-directory optgroup")
+    assert picker_groups.evaluate_all("(xs) => xs.map(x => x.label)") == GROUPS
+    for i, group in enumerate(GROUPS):
+        section = sections.nth(i)
+        expect(section.get_by_role("heading", name=group, exact=True)).to_be_attached()
+        names = picker_groups.nth(i).locator("option").all_text_contents()
+        assert page.evaluate("(a) => a.every((x,i) => i===0 || a[i-1].localeCompare(x,'en')<=0)", names)
+        buttons = section.get_by_role("button")
+        assert buttons.count() == len(names)
+        for j, name in enumerate(names):
+            expect(buttons.nth(j)).to_have_accessible_name(name)
+        images = section.locator("img")
+        if group == "Anonymized":
+            assert images.count() == 0
+            assert section.locator(".neutral .mark-initials").count() == len(names) + 1
+            continue
+        assert images.count() == len(names) + 1
+        for mark in images.all():
+            mark.scroll_into_view_if_needed()
+            expect(mark).to_have_attribute("loading", "lazy")
+            expect(mark).to_be_visible()
+            assert mark.evaluate("""img => new URL(img.src).origin === location.origin &&
+                new URL(img.src).pathname.includes('/logos/') && img.complete &&
+                img.naturalWidth === 54 && img.width === 18 && img.height === 18""")
+    page.close()
+
+    # Hold one league mark and two adjacent clubs through the first paint.
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    held = {}
+    def intercept(route):
+        filename = urlsplit(route.request.url).path.rsplit("/", 1)[-1]
+        if filename in ("bundesliga-2.png", "idsse-DFL-CLU-00000I.png", "idsse-DFL-CLU-000005.png"):
+            held[filename] = route
+        else:
+            route.continue_()
+    page.route("**/logos/*.png", intercept)
+    page.goto(url, wait_until="domcontentloaded")
+    page.locator(".team-list button").first.wait_for()
+    page.evaluate("document.fonts.ready")
+    page.wait_for_function("""() => document.querySelector('.team-list img[src$="bundesliga.png"]')?.complete""")
+    geometry = """() => [...document.querySelectorAll('.team-list h3,.team-list button,.team-list .directory-mark,.fixtures')].map(el=>{
+      const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})"""
+    baseline = page.evaluate(geometry)
+    assert len(held) == 3
+    for filename, route in held.items():
+        if filename.endswith("000005.png"):
+            route.continue_()
+        else:
+            route.fulfill(status=404, body="")
+    first = page.locator(".team-list section").first
+    expect(first.locator("h3 img")).to_have_count(0)
+    expect(first.locator("h3 .mark-initials")).to_be_visible()
+    failed = first.get_by_role("button", name="1. FC Kaiserslautern", exact=True)
+    expect(failed.locator("img")).to_have_count(0)
+    expect(failed.locator(".mark-initials")).to_be_visible()
+    second = first.get_by_role("button", name="1. FC Nürnberg", exact=True)
+    expect(second.locator("img")).to_be_visible()
+    assert page.evaluate(geometry) == baseline
+    failed.focus()
+    page.keyboard.press("Tab")
+    expect(second).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator(".fixture-heading h2")).to_have_accessible_name("1. FC Nürnberg")
+    page.close()
+    print("League order, alphabetic keyboard order, 26 local marks, neutral badges and 0 px logo-load shift passed.")
+
+
 def inspect_directory(browser, url):
     manifests = [json.loads(p.read_bytes()) for p in (ROOT / "data/processed/catalog").glob("*.json")]
     expected = {key for m in manifests for key in m["teamKeys"].values()}
@@ -146,6 +221,7 @@ if __name__ == "__main__":
     url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
     with sync_playwright() as pw:
         browser = launch_browser(pw)
+        inspect_marks(browser, url)
         inspect_directory(browser, url)
         for width in (390, 1280, 1440, 1920):
             inspect_guide(browser, url, width)

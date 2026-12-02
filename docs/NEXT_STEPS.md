@@ -2,7 +2,7 @@
 
 Milestones 1–4 have shipped. Milestone 5 covers case presets, task mode and the research report. The inventory of all deliverables, including deferred work, is in [Requirements](REQUIREMENTS.md). The design rationale and estimates are in the [port plan](PORT_PLAN.md).
 
-At each milestone, run the production build, offline validator and browser and unit suites using the [validation commands](STATUS.md#run-and-validate). Preserve existing clip IDs and shared analysis URLs. Use the existing fixed-slot layout measurements as the baseline. Use public, attributed data only, keep raw inputs under ignored `data/raw/` and omit official crests and photos.
+At each milestone, run the production build, offline validator and browser and unit suites using the [validation commands](STATUS.md#run-and-validate). Preserve existing clip IDs and shared analysis URLs. Use the existing fixed-slot layout measurements as the baseline. Use public, attributed data only, keep raw inputs under ignored `data/raw/` and reserve credited league and club logos for the Matches directory. Omit player photos.
 
 ## 1. Match metadata
 
