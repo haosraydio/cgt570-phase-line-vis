@@ -33,4 +33,8 @@ Choose FC Bayern München and open Deep dive against 1. FC Köln to compare the 
 
 The [report and illustrated cases](docs/REPORT.md), [walkthrough](docs/WALKTHROUGH.md), [method decisions](docs/DECISIONS.md) and [acceptance checks](docs/ACCEPTANCE.md) accompany the implementation. Data and code have separate licenses. Full-match browsing is future work.
 
-While [the implementation PR](https://github.com/haosraydio/cgt570-phase-line-vis/pull/1) is under review, clone the runnable branch with `git clone -b feat/phase-comparison https://github.com/haosraydio/cgt570-phase-line-vis.git`.
+## Deployment
+
+Import the private GitHub repository into Vercel with `main` as the production branch and `web` as the root directory. Enable **Include source files outside of the Root Directory in the Build Step** so Vite can read the tracked `data/processed/` files. The project runs `npm ci` and `npm run build` and serves `web/dist/` at `/`.
+
+Once the Git integration is connected, push to `main` to redeploy. To rebuild the same revision, select its production deployment in Vercel and choose **Redeploy**.

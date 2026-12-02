@@ -5,6 +5,8 @@ data/processed/*pff*
 __pycache__/
 *.py[cod]
 node_modules/
+.vite/
+.vercel/
 dist/
 .env*
 !.env.example
