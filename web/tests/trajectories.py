@@ -8,6 +8,7 @@ from browser import analysis_url, launch_browser
 
 
 def check(page, recovery):
+    expect(page.locator("canvas.pitch")).to_have_count(2)
     label = lambda name: page.get_by_label(name, exact=True)
     slider = label("Shared time")
     players, ball = label("Player trajectories"), label("Ball trajectory")
@@ -17,7 +18,11 @@ def check(page, recovery):
 
     def pixels():
         return page.locator("canvas.pitch").evaluate_all(
-            "(cs) => cs.map(c => c.toDataURL())"
+            """async (canvases) => {
+              // Canvas layers redraw in React effects after the control value changes.
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              return canvases.map(canvas => canvas.toDataURL());
+            }"""
         )
 
     slider.press("Home")
