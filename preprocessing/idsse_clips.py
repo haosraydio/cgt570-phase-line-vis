@@ -10,6 +10,7 @@ from download import RAW
 from download_idsse import MATCHES
 from kloppy import sportec
 from lxml import etree as ET
+from match_metadata import match_info
 
 HALVES = {"firstHalf": 1, "secondHalf": 2}
 
@@ -214,12 +215,14 @@ def prepare(match):
                 ],
             )
         )
+    key = "idsse-" + match
     catalog(
-        "idsse-" + match,
+        key,
         "IDSSE",
         general.get("MatchTitle").replace(":", " vs "),
         teams.values(),
         output,
+        info=match_info(key, teams.values()),
     )
     return output
 

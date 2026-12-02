@@ -10,6 +10,7 @@ from clips import build, catalog, write_json
 from download import OUT, RAW
 from download_skillcorner import MATCHES
 from kloppy import skillcorner
+from match_metadata import match_info
 
 
 def read_rows(path):
@@ -171,8 +172,10 @@ def prepare(match):
             f["carrier"] = str(carrier) if carrier is not None else None
         write_json(path, clip)
         rows.append(row)
+    key = "sc-" + match
     catalog(
-        "sc-" + match, "SkillCorner", " vs ".join(teams.values()), teams.values(), rows
+        key, "SkillCorner", " vs ".join(teams.values()), teams.values(), rows,
+        info=match_info(key, teams.values()),
     )
     return rows
 

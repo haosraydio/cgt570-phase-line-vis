@@ -41,11 +41,11 @@ def main(url):
             assert pick.locator("option").count() == len(subset) + 1
             for m in subset:
                 pick.select_option(m["key"])
-                assert (
-                    pick.locator("option:checked")
-                    .inner_text()
-                    .endswith(" · " + str(len(m["segments"])))
-                )
+                label = [m["match"]]
+                if "date" in m:
+                    label.append(m["date"])
+                label.append(str(len(m["segments"])))
+                expect(pick.locator("option:checked")).to_have_text(" · ".join(label))
                 if not m["segments"]:
                     expect(clips).to_be_disabled()
                     expect(

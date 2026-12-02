@@ -6,6 +6,7 @@ from statistics import median
 from clips import build, catalog
 from download_metrica import directory
 from kloppy import metrica
+from match_metadata import match_info
 
 
 def phase_bands(events, start, end, half):
@@ -140,7 +141,8 @@ def prepare(game):
                 phases=phase_bands(events, start, end, half),
             )
         )
-    catalog(f"metrica-{game}", "Metrica", match, teams, rows)
+    key = f"metrica-{game}"
+    catalog(key, "Metrica", match, teams, rows, info=match_info(key, teams))
     print(match, len(rows), flush=True)
 
 

@@ -45,7 +45,9 @@ function Selector({ index, side, id, matches, rows, select, filters }) {
   const countRows = rows.filter((r) => accepts(r, { ...filters, match: "" }));
   const matchChoices = matches.map((m) => [
     m.key,
-    m.match + " · " + countRows.filter((r) => r.matchKey === m.key).length,
+    [m.match, m.date, countRows.filter((r) => r.matchKey === m.key).length]
+      .filter((value) => value != null)
+      .join(" · "),
   ]);
   const inScope = matches.filter(
     (m) => !filters.match || m.key === filters.match,

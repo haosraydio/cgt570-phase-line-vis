@@ -4,15 +4,58 @@ import argparse
 import json
 import math
 from collections import Counter, defaultdict
+from datetime import date, datetime
 from itertools import pairwise
 
 from download import OUT, RAW
 from download_idsse import MATCHES as IDSSE
 from download_skillcorner import MATCHES as SKILLCORNER
+from match_metadata import FIELDS, match_info
 
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_metadata(match, team_names, team_ids):
+    key, teams = match["key"], match["teams"]
+    for field in ("competition", "season", "home", "away", "group"):
+        if field in match:
+            value = match[field]
+            assert isinstance(value, str) and value.strip(), (key, field)
+    if "date" in match:
+        value = match["date"]
+        assert isinstance(value, str) and date.fromisoformat(value).isoformat() == value, key
+    if "kickoff" in match:
+        value = match["kickoff"]
+        assert isinstance(value, str) and "T" in value, key
+        assert datetime.fromisoformat(value).date().isoformat() == match["date"], key
+    for side in ("home", "away"):
+        if side in match:
+            assert match[side] in teams, (key, side)
+    if "home" in match and "away" in match:
+        assert match["home"] != match["away"], key
+        if match["source"] != "Metrica":
+            assert match["match"] == f"{match['home']} vs {match['away']}", key
+    if "score" in match:
+        goals = match["score"]
+        assert "home" in match and "away" in match, key
+        assert isinstance(goals, list) and len(goals) == 2, key
+        assert all(type(g) is int and g >= 0 for g in goals), key
+    anonymous = match["source"] == "Metrica"
+    if "anonymized" in match:
+        assert match["anonymized"] is anonymous, key
+    if "group" in match:
+        assert match["group"] == ("Anonymized" if anonymous else match["source"]), key
+    if "teamKeys" in match:
+        ids = match["teamKeys"]
+        assert isinstance(ids, dict) and set(ids) == set(teams), key
+        prefix = key if anonymous else key.split("-")[0]
+        for name, team_id in ids.items():
+            assert isinstance(team_id, str) and team_id.startswith(prefix + "-"), key
+            assert len(team_id) > len(prefix) + 1, key
+            assert team_names.setdefault(team_id, name) == name, (key, team_id)
+            assert team_ids.setdefault((prefix, name), team_id) == team_id, (key, name)
 
 
 def validate_card(card, targets):
@@ -99,6 +142,8 @@ def validate_clip(clip, match, row):
 def audit_raw(match, actual):
     source = match["source"]
     key = match["key"].split("-", 1)[1]
+    released = {k: match[k] for k in FIELDS if k in match}
+    assert released == match_info(match["key"], match["teams"]), match["key"]
     if source == "SkillCorner":
         from skillcorner_clips import read_rows, recommendations
 
@@ -153,7 +198,17 @@ def main(with_raw=False):
     assert set(manifests) == expected and len(expected) == 30
     seen = set()
     cards = 0
+    team_names = {}
+    team_ids = {}
+    coverage = defaultdict(Counter)
     for key, match in manifests.items():
+        assert match["key"] == key, key
+        validate_metadata(match, team_names, team_ids)
+        counts = coverage[match["source"]]
+        counts["matches"] += 1
+        counts["date"] += "date" in match
+        counts["score"] += "score" in match
+        counts["both"] += "date" in match and "score" in match
         targets = defaultdict(set)
         actual = []
         for row in match["segments"]:
@@ -181,6 +236,9 @@ def main(with_raw=False):
             audit_raw(match, actual)
             print("Audited", key, len(actual), flush=True)
     assert seen == {p.stem for p in OUT.glob("*.json")}
+    for source, counts in sorted(coverage.items()):
+        print(f"{source}: {counts['matches']} matches, {counts['date']} with date, "
+              f"{counts['score']} with score, {counts['both']} with both.")
     print(
         f"Validated {len(manifests)} matches, {len(seen)} segments and {cards} player cards."
     )

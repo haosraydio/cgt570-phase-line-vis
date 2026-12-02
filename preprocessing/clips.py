@@ -179,7 +179,7 @@ def build(
     return summary
 
 
-def catalog(key, source, match, teams, rows):
+def catalog(key, source, match, teams, rows, *, info=None):
     """One compact match index. Independent match rebuilds never overwrite another."""
     labels = sorted({r["label"] for r in rows})
     teams = list(dict.fromkeys([*teams, *(r["team"] for r in rows)]))
@@ -203,5 +203,6 @@ def catalog(key, source, match, teams, rows):
             "teams": teams,
             "labels": labels,
             "segments": segments,
+            **(info or {}),
         },
     )

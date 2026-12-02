@@ -1,6 +1,6 @@
 # Project status
 
-2 December 2026 · `feat/phase-comparison` · application baseline `078fd7f`. The analysis opens on two Bayern shot possessions from different halves. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
+2 December 2026 · `feat/phase-comparison` · Step 1 match metadata. The analysis opens on two Bayern shot possessions from different halves. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
 
 ## Released data
 
@@ -12,6 +12,8 @@
 | **Total** | **30** | **1,022** | **930** | Each player card refers to one player in one match. |
 
 Counts come from the shipped match manifests, clip files and card directories. The validator checks each manifest against its source index, the allowable window, samples, events, formation membership and card/role records. The UI reads compact catalogs and fetches the selected clips and inspected player's card on demand. Source revisions, licenses, acknowledgments, allowlisted IDs and per-match counts are documented in [Data sources](../DATA.md).
+
+All 20 SkillCorner and seven IDSSE manifests now include provider date, kickoff, competition, season, home/away names and final score. The match selector shows the available date before the segment count. Team keys use provider IDs for named clubs and fixture-specific IDs for anonymous teams. [Field definitions](../DATA.md#match-metadata-in-the-catalog)
 
 ## Analysis workspace
 
@@ -29,7 +31,7 @@ Counts come from the shipped match manifests, clip files and card directories. T
 - IDSSE `J03WN1` has zero qualifying possessions under the current cut rules. SkillCorner `sc-2006363-28949` has a phase record but no tracked players. The selector retains the record and the plots report unavailable values. Its match has 52 other segments.
 - Source windows have different meanings. Metrica shot approaches can span restarts or turnovers. SkillCorner includes extrapolation. IDSSE optical shot clips are subject to event alignment and duration filters. Elapsed percentages align durations and can represent different events in each clip.
 - A named tactical formation cannot be inferred from these short geometric partitions. Missing positions affect line estimates. A carrier can be a labeled near-ball estimate and pressure is a distance-based proxy. Physical measures use 5 Hz positions and count a sprint at ≥25 km/h for 1 s. Touch definitions vary, and Metrica lacks a consistent attempted-pass denominator. [Method decisions](DECISIONS.md)
-- Released manifests lack date, score, competition and explicit home/away metadata. The local provider metadata contains dates and scores for all 27 named matches. Metrica remains anonymous. The entry screen/tutorial, templates/custom groups, recovery-aligned clock, named case presets and three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
+- Metrica Games 1 and 2 have no published fixture date or final score in the cache. Game 3 reports a demo match-session start and 0–2 final score. All three are anonymous and lack a season. The entry screen/tutorial, templates/custom groups, recovery-aligned clock, named case presets and three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
 - The report has draft RQ-D/RQ-I, Ware/Gleicher rationale and three illustrated cases. Final port-related questions, evaluation and independent reader feedback are pending. PR #1 from `feat/phase-comparison` to `main` is open with no review decision recorded. The earlier acceptance record documents a branch-protection restriction. Course submission details are still unconfirmed. [Report](REPORT.md) · [Walkthrough](WALKTHROUGH.md) · [Acceptance history](ACCEPTANCE.md)
 
 ## Run and validate
@@ -85,14 +87,14 @@ All four scripts default to `http://127.0.0.1:4173/` and accept a URL as their f
 
 ## Validation record
 
-Step 0 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
+Step 1 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
 
 | Check | Mac result |
 | --- | --- |
-| Production build and offline validator | Passed. 30 matches, 1,022 segments, 930 player cards. |
-| Layout and URL restoration | Passed at 390, 1280, 1440 and 1920 px. Maximum measured slot movement was 0.000 px at every width. Largest observed cumulative layout shift was 0.000193. Includes delayed loads, empty results, reload, shortcuts and modal dismissal. |
+| Production build and offline validator | Passed. 30 matches, 1,022 segments, 930 player cards. Matches with both date and score totaled 20/20 SkillCorner, 7/7 IDSSE and 1/3 Metrica. |
+| Layout and URL restoration | Passed at 390, 1280, 1440 and 1920 px. Maximum measured slot movement was 0.000 px at every width. Largest observed cumulative layout shift was 0.000271. Includes delayed loads, empty results, reload, shortcuts and modal dismissal. |
 | Players | Passed on both pitches for all three sources, including jersey hit testing, card identity, linked line emphasis and opponent styling. |
 | Catalog | Passed for every match, combined filters, the zero-result fixture and the unavailable-tracking clip. |
 | Playback | Passed all layer, exposure, seek, interpolation, speed and scrub checks. At 0.5×, 1× and 2×, measured 60.0 moving draws/s and a 16.7 ms median interval on this Mac. |
 
-Windows/Edge and the full raw coverage audit have earlier results in the [acceptance record](ACCEPTANCE.md). The Mac run above used the offline validator.
+Windows/Edge and the full raw coverage audit have earlier results in the [acceptance record](ACCEPTANCE.md). Step 1 on the Mac also passed the full raw audit. A second metadata refresh produced byte-identical manifests. All previous fields and segment rows matched the Step 0 release in all 30 catalogs.

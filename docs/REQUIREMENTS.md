@@ -1,6 +1,6 @@
 # Requirements
 
-Step 0 inventory, 2 December 2026. Each row describes one deliverable or continuing constraint. **Done** means implemented or satisfied for the current release, **partial** means some evidence or functionality is missing, and **open** includes optional or deferred work where indicated. Milestone numbers follow the [port plan](PORT_PLAN.md).
+Step 1 inventory, 2 December 2026. Each row describes one deliverable or continuing constraint. **Done** means implemented or satisfied for the current release, **partial** means some evidence or functionality is missing, and **open** includes optional or deferred work where indicated. Milestone numbers follow the [port plan](PORT_PLAN.md).
 
 | Status | Requirement | Evidence or remaining work |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Step 0 inventory, 2 December 2026. Each row describes one deliverable or continu
 | done | Restore and share analysis URLs. | Validated `view` state covers filters, clips, pitch count, trims, cursor, speed, focused line, selected players and display options. Reload restores a paused view. Preserve existing links and defaults in later milestones. |
 | done | Distinguish team identity from line depth and link player selection. | Stable blue/orange team keys and jerseys, solid/dashed/dash-dot/dotted depth patterns, keeper and carrier symbols, extrapolation borders. Player hover, pitch selection, chips, legend, charts and card share focus. |
 | done | Support reproducible cross-platform verification. | Shared Playwright browser selection, production build, four browser regressions and offline data validator. Keep all four regressions passing at each milestone. [Run instructions](STATUS.md#run-and-validate) |
-| open | 1. Add match date, competition, home/away and score metadata. | Populate 27 named matches from provider records and mark the three anonymous Metrica games. Preserve team indices and clip IDs. |
+| done | 1. Add match date, kickoff, competition, season, score in home/away order and stable team grouping. | All 27 named fixtures have all fields. Metrica Game 3 supplies demo session metadata and its recorded score. All three samples are grouped as Anonymized. The match selector shows available dates. Legacy indices and clip IDs are preserved. [Catalog schema](../DATA.md#match-metadata-in-the-catalog) |
 | open | 2. Offer team → match list → Deep dive. | Preselect two comparable clips deterministically, retain a fallback and bypass the entry screen on analysis links. |
 | open | 2. Teach the main controls in 3–5 steps. | First-visit anchored tutorial, Skip and “?” to reopen, with reserved analysis geometry. |
 | open | 3. Offer 13 formation templates and custom per-pitch grouping. | Validate 2–5 line counts summing to ten, support individual assignments, save them in URLs, lock membership and disclose incomplete input. |

@@ -20,6 +20,23 @@ Bassek et al. (2025), [An integrated dataset of spatiotemporal and event data in
 
 After running all three source-specific download and clip commands above, run `python preprocessing/player_metrics.py` and `python preprocessing/validate.py`. Run the scripts sequentially from the project root. To preview the production build use `npm --prefix web run build` followed by `npm --prefix web run preview`. The processed examples and individual card summaries are sufficient for the web app. Rebuilding the source data requires network access and local disk space.
 
+## Match metadata in the catalog
+
+Each manifest in `data/processed/catalog/` keeps its original `teams` dictionary and segment indices. Its optional `home` and `away` fields use those exact display names. Read `score` as **[home goals, away goals]**. In four IDSSE manifests the away team is first in `teams`. For example, Köln–Bayern lists Bayern first, while the recorded 1–2 score is in Köln–Bayern order.
+
+| Fields | Meaning |
+| --- | --- |
+| `date`, `kickoff` | Calendar date in YYYY-MM-DD and the provider's ISO timestamp with its supplied offset or Z. The date uses the calendar day in that timestamp. |
+| `competition`, `season` | Provider labels, such as A-League and 2024/2025. |
+| `group`, `teamKeys` | Browse group (SkillCorner, IDSSE or Anonymized) and a mapping from each catalog team name to its stable key. Named clubs use provider-prefixed IDs. Anonymous keys are scoped to one sample game. |
+| `anonymized` | True for each Metrica sample. Unknown metadata fields are omitted. |
+
+SkillCorner supplies `date_time`, the nested competition and season names in `competition_edition`, and separate home and away goal counts in `match.json`. IDSSE supplies `KickoffTime`, `CompetitionName`, `Season` and `Result` in the DFL `General` record. Its home and guest IDs resolve to names in the team records.
+
+Metrica Games 1 and 2 supply Home and Away labels and elapsed event times. Their files have no explicit fixture date or final score. Game 3's EPTS match session reports a start on 2019-02-21, competition “Demo” and Team A 0–2 Team B. Its `kickoff` stores the reported session start. The file supplies no season. All three games stay in Anonymized.
+
+The source-specific clip builders populate these fields when writing a catalog. With raw metadata cached, run `python preprocessing/match_metadata.py` from the repo venv to refresh only the manifests. Run `python preprocessing/validate.py` for offline schema, home/away and coverage checks. Adding `--with-raw` also compares the released fields with provider records and audits the segment cuts.
+
 ## Released match inventory
 
 The SkillCorner index revision is `4340d274572876239c154c90bc507a9b3250a656`. Each ID below identifies a downloaded match. Counts include every qualifying segment under that provider’s rules. [Pinned SkillCorner index](https://github.com/SkillCorner/opendata/blob/4340d274572876239c154c90bc507a9b3250a656/data/matches.json)
