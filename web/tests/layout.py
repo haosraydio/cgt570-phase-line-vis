@@ -6,6 +6,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser import launch_browser
+
 MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
  const r=el.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]
 })"""
@@ -178,7 +180,7 @@ def verify(browser, url, width):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge")
+        browser = launch_browser(pw)
         for width in (1280, 1440, 1920, 390):
             verify(
                 browser,

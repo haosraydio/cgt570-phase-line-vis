@@ -4,7 +4,7 @@ A Purdue CGT 570 group project for comparing short football phases. Both teams u
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-To regenerate data on Windows, run `py -3.12 -m venv .venv`, then `.venv/Scripts/python -m pip install -r requirements.txt`. See [dataset instructions](DATA.md) for per-source commands.
+Use the repo `.venv` for Python. All four web tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers
@@ -13,7 +13,7 @@ Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phas
 
 ## Browse the matches
 
-The catalog covers 20 SkillCorner A-League matches, seven IDSSE Bundesliga matches and three Metrica sample games. Choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
+The catalog covers 20 SkillCorner A-League matches, seven IDSSE matches across the Bundesliga and Bundesliga 2, and three Metrica sample games. Choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
 
 Formation lines keep their starting left-to-right order. Turn on **Order by current position** to inspect the alternative drawing. In **Exposure mode**, choose **Persist all exposures** to see every sampled line up to the cursor. Move to the end to see the entire segment.
 

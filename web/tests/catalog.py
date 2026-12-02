@@ -6,6 +6,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser import launch_browser
+
 
 def main(url):
     root = Path(__file__).resolve().parents[2] / "data" / "processed"
@@ -14,7 +16,7 @@ def main(url):
         for p in sorted((root / "catalog").glob("*.json"))
     ]
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge")
+        browser = launch_browser(pw)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         errors = []
         requested = []

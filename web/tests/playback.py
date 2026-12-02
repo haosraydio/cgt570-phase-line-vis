@@ -1,7 +1,7 @@
 """Browser regression check for independently timed canvas playback and clip layers.
 
-With the production preview running, use a Python environment containing Playwright
-and an installed Edge browser: python web/tests/playback.py [preview URL].
+With the production preview running, use the project venv and the browser
+selected by PLAYWRIGHT_CHANNEL. Run python web/tests/playback.py [preview URL].
 """
 
 import hashlib
@@ -10,6 +10,8 @@ import statistics
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+
+from browser import launch_browser
 
 INSTRUMENT = """
 const originalText=CanvasRenderingContext2D.prototype.fillText;
@@ -41,7 +43,7 @@ ctx.stroke=function(...args) {
 
 def main(url):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge", headless=True)
+        browser = launch_browser(pw)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

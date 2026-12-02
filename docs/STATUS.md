@@ -1,0 +1,98 @@
+# Project status
+
+2 December 2026 · `feat/phase-comparison` · application baseline `078fd7f`. The analysis opens on two Bayern shot possessions from different halves. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
+
+## Released data
+
+| Source | Matches | Segments | Player-match cards | Comparison unit |
+| --- | ---: | ---: | ---: | --- |
+| SkillCorner | 20 | 929 | 623 | 10 Hz A-League broadcast tracking. Provider BUILD UP–CREATE–FINISH chains and defending medium blocks. Dashed jersey borders identify extrapolated positions. |
+| IDSSE / DFL | 7 | 25 | 218 | 25 Hz official optical tracking. Locally cut live possessions ending in a synchronized shot. Only qualifying rear-to-final-third possessions receive the buildup label. |
+| Metrica | 3 | 68 | 89 | Anonymous, numbered players. Up to 20 seconds leading to each eligible shot, bounded by the half. |
+| **Total** | **30** | **1,022** | **930** | Each player card refers to one player in one match. |
+
+Counts come from the shipped match manifests, clip files and card directories. The validator checks each manifest against its source index, the allowable window, samples, events, formation membership and card/role records. The UI reads compact catalogs and fetches the selected clips and inspected player's card on demand. Source revisions, licenses, acknowledgments, allowlisted IDs and per-match counts are documented in [Data sources](../DATA.md).
+
+## Analysis workspace
+
+| Capability | Current behavior | Implementation history |
+| --- | --- | --- |
+| Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Both clips use the same 0–1 time cursor. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
+| Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
+| Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Cached team/player heatmaps and individual/ball paths cover the trimmed clip. | `f550261`, `3e9120e` |
+| Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
+| Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Swap A/B or choose the other half. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
+| Follow a selection | Stable team hues identify numbered jerseys, chips and cards. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
+
+## Known gaps and interpretation limits
+
+- IDSSE `J03WN1` has zero qualifying possessions under the current cut rules. SkillCorner `sc-2006363-28949` has a phase record but no tracked players. The selector retains the record and the plots report unavailable values. Its match has 52 other segments.
+- Source windows have different meanings. Metrica shot approaches can span restarts or turnovers. SkillCorner includes extrapolation. IDSSE optical shot clips are subject to event alignment and duration filters. Elapsed percentages align durations and can represent different events in each clip.
+- A named tactical formation cannot be inferred from these short geometric partitions. Missing positions affect line estimates. A carrier can be a labeled near-ball estimate and pressure is a distance-based proxy. Physical measures use 5 Hz positions and count a sprint at ≥25 km/h for 1 s. Touch definitions vary, and Metrica lacks a consistent attempted-pass denominator. [Method decisions](DECISIONS.md)
+- Released manifests lack date, score, competition and explicit home/away metadata. The local provider metadata contains dates and scores for all 27 named matches. Metrica remains anonymous. The entry screen/tutorial, templates/custom groups, recovery-aligned clock, named case presets and three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
+- The report has draft RQ-D/RQ-I, Ware/Gleicher rationale and three illustrated cases. Final port-related questions, evaluation and independent reader feedback are pending. PR #1 from `feat/phase-comparison` to `main` is open with no review decision recorded. The earlier acceptance record documents a branch-protection restriction. Course submission details are still unconfirmed. [Report](REPORT.md) · [Walkthrough](WALKTHROUGH.md) · [Acceptance history](ACCEPTANCE.md)
+
+## Run and validate
+
+Run commands from the repository root. Use Node 22.12+ on the 22.x line or a newer supported LTS. Python 3.12 is the project target for a new venv. Reuse an existing repo `.venv`. On Windows, use a separate checkout for reproduction and keep the frozen laptop copy untouched.
+
+**First-time setup on macOS** (omit the first line when the repo venv exists):
+
+```sh
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt playwright
+npm --prefix web ci
+```
+
+**First-time setup on Windows** (PowerShell, omit the first line when the repo venv exists):
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt playwright
+npm --prefix web ci
+```
+
+**Run the app** with `npm --prefix web run dev`. Open the local address Vite prints (usually port 5173). For browser regression tests, build once and leave the production preview running in its own terminal on either platform:
+
+```sh
+npm --prefix web run build
+npm --prefix web run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+**Browser selection.** With `PLAYWRIGHT_CHANNEL` unset, the tests launch installed Chrome on macOS and Edge on Windows. On other platforms the default is Playwright's bundled Chromium. Explicit values `chrome` and `msedge` require the corresponding installed browser. An empty value or `chromium` selects bundled Chromium. To use the bundle, run the repo venv's `python -m playwright install chromium` once. Set `export PLAYWRIGHT_CHANNEL=chromium` on macOS or `$env:PLAYWRIGHT_CHANNEL = 'chromium'` in PowerShell. Using the literal `chromium` also works in shells that remove empty environment variables.
+
+**Validate on macOS** in a second terminal:
+
+```sh
+./.venv/bin/python preprocessing/validate.py
+./.venv/bin/python web/tests/layout.py
+./.venv/bin/python web/tests/players.py
+./.venv/bin/python web/tests/catalog.py
+./.venv/bin/python web/tests/playback.py
+```
+
+**Validate on Windows** in a second PowerShell terminal:
+
+```powershell
+.\.venv\Scripts\python.exe preprocessing/validate.py
+.\.venv\Scripts\python.exe web/tests/layout.py
+.\.venv\Scripts\python.exe web/tests/players.py
+.\.venv\Scripts\python.exe web/tests/catalog.py
+.\.venv\Scripts\python.exe web/tests/playback.py
+```
+
+All four scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+
+## Validation record
+
+Step 0 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
+
+| Check | Mac result |
+| --- | --- |
+| Production build and offline validator | Passed. 30 matches, 1,022 segments, 930 player cards. |
+| Layout and URL restoration | Passed at 390, 1280, 1440 and 1920 px. Maximum measured slot movement was 0.000 px at every width. Largest observed cumulative layout shift was 0.000193. Includes delayed loads, empty results, reload, shortcuts and modal dismissal. |
+| Players | Passed on both pitches for all three sources, including jersey hit testing, card identity, linked line emphasis and opponent styling. |
+| Catalog | Passed for every match, combined filters, the zero-result fixture and the unavailable-tracking clip. |
+| Playback | Passed all layer, exposure, seek, interpolation, speed and scrub checks. At 0.5×, 1× and 2×, measured 60.0 moving draws/s and a 16.7 ms median interval on this Mac. |
+
+Windows/Edge and the full raw coverage audit have earlier results in the [acceptance record](ACCEPTANCE.md). The Mac run above used the offline validator.

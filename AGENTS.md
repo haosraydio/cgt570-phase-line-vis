@@ -4,7 +4,7 @@ English by default. Use English for the interface, tooltips, comments, commits, 
 
 ## Scope and boundaries
 
-This Purdue CGT 570 group course project compares formation lines over comparable 10–30 second phases on vertical 2D football pitches. Use public tracking and event data. Never open, read, write or commit to haosraydio/football-possession-thesis. Never access the separate football analysis and visualization thesis directory on D: or the external T7 drive (E:). Work in the supplied project root on LAPTOP-A02R070K or, if D: is unavailable, the user's Projects/cgt570-phase-line-vis directory.
+This Purdue CGT 570 group course project compares formation lines over comparable 10–30 second phases on vertical 2D football pitches. Use public tracking and event data. Never open, read, write or commit to haosraydio/football-possession-thesis. Never access the separate football analysis and visualization thesis directory on D: or the external T7 drive (E:). Develop in the supplied Mac project root (`~/Documents/CGT570/cgt570-phase-line-vis`) using its `.venv`. The Windows copy on LAPTOP-A02R070K is frozen. Match Echo is read-only reference material. Never modify its enclosing football analysis directory or copy its crest or player images.
 
 - Exclude video detection, YOLO, ReID, homography estimation and reconstruction of players from broadcasts.
 - Exclude the thesis video-only versus video-plus-2D experiment, SUS and IRB procedures.

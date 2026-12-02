@@ -7,12 +7,14 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser import launch_browser
+
 ROOT = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 
 def main(url):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge")
+        browser = launch_browser(pw)
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
