@@ -27,6 +27,7 @@ import {
   urlView,
 } from "./view";
 import { forNewClip, groupClip, requestedCount } from "./formations";
+import { stories } from "./stories";
 import LineLegend from "./LineLegend";
 import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
@@ -126,6 +127,10 @@ function Analysis({
   const [editing, setEditing] = useState(null);
   const [selection, setSelection] = useState(null);
   const [options, setOptions] = useState(initial.options);
+  const story = stories.find(s => s.key === input.story && s.source === source &&
+    Boolean(s.recovery) === Boolean(recovery) && dual && options.count === 3 &&
+    slots.every((slot, i) => slot.id === s.ids[i] && !slot.formation &&
+      slot.bounds[0] === 0 && slot.bounds[1] === lastSample));
   const fixtures = useMemo(
     () =>
       [matchKeys[0], dual && matchKeys[1]].map((key) =>
@@ -355,7 +360,7 @@ function Analysis({
   useEffect(() => {
     if (!playing && !loading)
       storeView(
-        { source, slots, options, dual, cursor, speed, activeDepth },
+        { source, slots, options, dual, cursor, speed, activeDepth, story: story?.key },
         library,
       );
   }, [source, slots, options, dual, cursor, speed, activeDepth, playing]);
@@ -482,7 +487,7 @@ function Analysis({
         </label>
       </section>
       <div className="compare-actions">
-        <label className="align-control">
+        <label className="align-control" title="Compare the same fraction of two clips or the same seconds before and after winning the ball.">
           Align
           <select
             aria-label="Align"
@@ -581,12 +586,14 @@ function Analysis({
           />
         ))}
       </div>
+      {story && <p className="story-caption" style={{ visibility: clips.every(Boolean) ? "visible" : "hidden" }}>{story.takeaway}</p>}
       <Controls
         {...{ options, patch, recovery, fixtures, inks }}
         groupControls={slots.map((slot, i) => (
           <button
             type="button"
             key={i}
+            title="Auto groups by depth. Templates and custom sizes group by starting position and keep membership fixed."
             disabled={i >= visible || !clips[i]}
             aria-label={"Edit lines " + (i ? "B" : "A")}
             onClick={() => {
@@ -747,6 +754,7 @@ function App() {
     if (view) url.searchParams.set("view", JSON.stringify(view));
     else url.searchParams.delete("view");
     history.pushState(null, "", url);
+    if (view) setGuide(true);
     if (!view) {
       setTeamKey("");
       if (analysis) setGuide(false);

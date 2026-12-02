@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { assetUrl, lineNames } from "./data";
 
+import { help } from "./help";
+
 function unpack(card) {
   const totals = Array(7).fill(0),
     heat = Array(48).fill(0),
@@ -116,7 +118,7 @@ export default function PlayerCard({
       <div className="scope">
         {["To cursor", "Full match"].map((s, i) => (
           <button
-            key={s}
+            key={s} title={help[s]} aria-description={help[s]}
             aria-pressed={full === Boolean(i)}
             onClick={() => setFull(Boolean(i))}
           >
@@ -137,12 +139,12 @@ export default function PlayerCard({
                 ["Pass attempts", stats[5] ?? "Unavailable"],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt>{k}</dt>
+                  <dt tabIndex={0} title={help[k]} aria-description={help[k]}>{k}</dt>
                   <dd>{v}</dd>
                 </div>
               ))}
             </dl>
-            <h3>Position density</h3>
+            <h3 tabIndex={0} title={help["Position density"]} aria-description={help["Position density"]}>Position density</h3>
             <div
               className="heat"
               role="img"

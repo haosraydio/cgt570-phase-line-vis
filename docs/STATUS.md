@@ -28,7 +28,7 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 | Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Swap A/B or choose the other half. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
 | Follow a selection | Club colors identify numbered jerseys, chips and cards. Automatic alternatives handle clashes and pitch contrast. Home and away overrides follow the club across views. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
 
-On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bundesliga, A-League and Anonymized in that order. Teams sort alphabetically by display label within each group. The competition comes from the catalog fixture. The directory uses 18 px local marks for all three named leagues and 23 named clubs. A missing image shows initials in the same slot. The six anonymous sample teams use neutral initials. [Asset credits](../DATA.md#matches-directory-logos) Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The five-step guide opens on the first analysis view of each page visit, including shared analysis URLs. Dismissal lasts until the page is reopened or reloaded. Matches and the Phase Line brand return to the unselected Teams list. The “?” button reopens the guide.
+On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bundesliga, A-League and Anonymized in that order. Teams sort alphabetically by display label within each group. The competition comes from the catalog fixture. The directory uses 18 px local marks for all three named leagues and 23 named clubs. A missing image shows initials in the same slot. The six anonymous sample teams use neutral initials. [Asset credits](../DATA.md#matches-directory-logos) Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The five-step guide opens on every Deep dive and fresh shared analysis URL. Matches and the Phase Line brand return to the unselected Teams list. The “?” button reopens the guide.
 
 **Recovery alignment.** Align → Recovery opens two 20-second windows at the annotated possession win. Seek from −5 to +15 s or brush either metric plot. Both pitches follow the same event-relative time while their headers retain individual match clocks. Change since event shows each metric relative to its own value at zero. Shared links restore the window IDs, paused cursor and display settings. Deep dive opens phase mode.
 
@@ -39,7 +39,7 @@ On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bu
 - IDSSE `J03WN1` has zero qualifying shot possessions and 16 recovery windows. SkillCorner `sc-2006363-28949` has a phase record but no tracked players. The selector retains the record and the plots report unavailable values. Its match has 52 other segments.
 - Source windows have different meanings. Metrica shot approaches can span restarts or turnovers. SkillCorner includes extrapolation. IDSSE optical shot clips are subject to event alignment and duration filters. Elapsed percentages align durations and can represent different events in each clip. A DFL recovery anchor uses the annotated event time rounded to an optical frame. Provider annotation error can exceed that rounding. In 2,158 of the 64,320 SkillCorner recovery samples, at least one team has no player coordinates. Both teams have positions at every released anchor. These windows support descriptive comparisons of shape around possession wins.
 - A named tactical formation cannot be inferred from these short geometric partitions. Missing positions affect line estimates. A carrier can be a labeled near-ball estimate and pressure is a distance-based proxy. Physical measures use 5 Hz positions and count a sprint at ≥25 km/h for 1 s. Touch definitions vary, and Metrica lacks a consistent attempted-pass denominator. [Method decisions](DECISIONS.md)
-- Metrica Games 1 and 2 have no published fixture date or final score in the cache. Game 3 reports a demo match-session start and 0–2 final score. All three are anonymous and lack a season. Named case presets and the three-condition task mode are open. [Milestone plan](NEXT_STEPS.md)
+- Metrica Games 1 and 2 have no published fixture date or final score in the cache. Game 3 reports a demo match-session start and 0–2 final score. All three are anonymous and lack a season. The three-condition task mode is open. [Milestone plan](NEXT_STEPS.md)
 - The report has draft RQ-D/RQ-I, Ware/Gleicher rationale and three illustrated cases. Final port-related questions, evaluation and independent reader feedback are pending. PR #1 from `feat/phase-comparison` to `main` is open with no review decision recorded. The earlier acceptance record documents a branch-protection restriction. Course submission details are still unconfirmed. [Report](REPORT.md) · [Walkthrough](WALKTHROUGH.md) · [Acceptance history](ACCEPTANCE.md)
 
 ## Run and validate
@@ -85,6 +85,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/catalog.py
 ./.venv/bin/python web/tests/playback.py
 ./.venv/bin/python web/tests/trajectories.py
+./.venv/bin/python web/tests/stories.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -101,9 +102,10 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/catalog.py
 .\.venv\Scripts\python.exe web/tests/playback.py
 .\.venv\Scripts\python.exe web/tests/trajectories.py
+.\.venv\Scripts\python.exe web/tests/stories.py
 ```
 
-All eight browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All nine browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 
@@ -121,3 +123,7 @@ Step 4 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 
 | Playback | Passed all layer, exposure, seek, interpolation, speed and scrub checks. At 0.5×, 1× and 2×, measured 60.0 moving draws/s and a 16.7 ms median interval on this Mac. |
 
 Windows/Edge and the full raw coverage audit have earlier results in the [acceptance record](ACCEPTANCE.md). Step 1 on the Mac also passed the full raw audit. A second metadata refresh produced byte-identical manifests. All previous fields and segment rows matched the Step 0 release in all 30 catalogs.
+
+### Reading team shape
+
+The entry screen offers four shareable stories. Each opens paused with Auto 3 lines. Melbourne and Bayern compare clip means. Fortuna starts at the recovery with change from the event enabled. Adelaide compares the mean of 7 build-up clip means with the mean of 16 medium-block clip means, using available positions at each frame. The pitches show one example of each phase. Captions apply to the original pair, full windows and grouping. The five-step reading guide opens on each Deep dive and fresh analysis link. Charts, player measures, timeline markings and display settings explain their meaning in place.

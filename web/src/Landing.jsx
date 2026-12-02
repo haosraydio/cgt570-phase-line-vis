@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useState } from "react";
 import { matches, catalog } from "./data";
 
+import { stories, storyView } from "./stories";
+
 function keyForTeam(match, name) {
   return (
     match.teamKeys?.[name] ||
@@ -147,9 +149,22 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
       <header>
         <Brand onHome={onHome} />
       </header>
-      <div className="title">
-        <h1>Matches</h1>
-      </div>
+      <section className="entry-intro">
+        <h1>How does a team’s shape change from one moment to the next?</h1>
+        <p>Each pitch follows a team attacking up. Read the colored lines from its own goal toward the other end: defense, midfield and attack.</p>
+        <p>Compare how high each line sits, the space between lines and the faded traces of earlier positions.</p>
+      </section>
+      <section aria-label="Stories">
+        <h2>Stories</h2>
+        <div className="story-grid">{stories.map(story => (
+          <article key={story.key}>
+            <h3>{story.title}</h3>
+            <p>{story.takeaway}</p>
+            <a href={"?" + new URLSearchParams({ view: JSON.stringify(storyView(story)) })} aria-label={"Open story: " + story.title}>Open story →</a>
+          </article>
+        ))}</div>
+      </section>
+      <h2>Matches</h2>
       <div className="match-browser">
         <section className="team-directory" aria-label="Teams">
           <h2>Teams</h2>

@@ -44,7 +44,7 @@ def inspect_guide(browser, url, width):
     expect(row).to_contain_text("W 2–1")
     row.get_by_role("button", name="Deep dive").click()
     dialog = page.get_by_role("dialog")
-    expect(dialog).to_have_accessible_name("Pitches")
+    expect(dialog).to_have_accessible_name("Two pitches, attack up")
     expect(page.locator("canvas.pitch")).to_have_count(2)
     pair = clip_ids(page)
     assert pair == ["idsse-J03WMX-75094", "idsse-J03WMX-136121"]
@@ -53,7 +53,7 @@ def inspect_guide(browser, url, width):
     shared = ctx.new_page()
     shared.goto(shared_url, wait_until="networkidle")
     expect(shared.locator("canvas.pitch")).to_have_count(2)
-    expect(shared.get_by_role("dialog")).to_have_accessible_name("Pitches")
+    expect(shared.get_by_role("dialog")).to_have_accessible_name("Two pitches, attack up")
     shared.keyboard.press("Escape")
     assert clip_ids(shared) == pair
     baseline = shared.evaluate(MEASURE)
@@ -87,10 +87,10 @@ def inspect_guide(browser, url, width):
     expect(page.get_by_role("button", name="Open tutorial")).to_be_focused()
     stable()
     page.get_by_role("button", name="Open tutorial").click()
-    expect(dialog).to_have_accessible_name("Pitches")
+    expect(dialog).to_have_accessible_name("Two pitches, attack up")
     for key, target in (
-        ("Enter", "Shared timeline"), ("ArrowLeft", "Pitches"), ("ArrowRight", "Shared timeline"),
-        ("ArrowRight", "Exposure mode"), ("ArrowRight", "Line metrics"), ("ArrowRight", "Player focus"),
+        ("Enter", "Shared timeline"), ("ArrowLeft", "Two pitches, attack up"), ("ArrowRight", "Shared timeline"),
+        ("ArrowRight", "Earlier shapes"), ("ArrowRight", "The numbers"), ("ArrowRight", "One player"),
     ):
         page.keyboard.press(key)
         expect(dialog).to_have_accessible_name(target)
@@ -105,11 +105,12 @@ def inspect_guide(browser, url, width):
     assert "view" not in parse_qs(urlsplit(page.url).query)
     page.get_by_role("button", name="Deep dive").click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(dialog).to_have_count(0)
+    expect(dialog).to_have_accessible_name("Two pitches, attack up")
+    page.keyboard.press("Escape")
     assert clip_ids(page) == pair
     page.reload(wait_until="networkidle")
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(dialog).to_have_accessible_name("Pitches")
+    expect(dialog).to_have_accessible_name("Two pitches, attack up")
     page.keyboard.press("Escape")
     page.go_back()
     expect(page.get_by_role("heading", name="Matches")).to_be_visible()

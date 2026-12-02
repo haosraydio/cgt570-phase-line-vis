@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { help } from "./help";
 import { allHistory } from "./exposures";
 
 export default function Controls({
@@ -18,9 +19,10 @@ export default function Controls({
     options.exposure !== "fade" &&
     !(options.fadeTrail && (options.trails || options.ballTrail));
   const toggle = (key, label) => (
-    <label key={key} className="check">
+    <label key={key} className="check" title={help[key]}>
       <input
         type="checkbox"
+        aria-description={help[key]}
         checked={options[key]}
         onChange={(e) => patch(key, e.target.checked)}
       />
@@ -28,6 +30,7 @@ export default function Controls({
     </label>
   );
   function slider(label, key, min, max, step, suffix, disabled = false, hint) {
+    hint ??= help[key];
     let display = options[key] + suffix;
     if (key === "opacityFloor" || key === "heatOpacity")
       display = Math.round(options[key] * 100) + "%";
@@ -53,7 +56,7 @@ export default function Controls({
     <section className="settings" id="layers">
       <div className="settings-head">
         <h2>Display settings</h2>
-        <button onClick={reset}>Reset settings</button>
+        <button title={help.reset} onClick={reset}>Reset settings</button>
       </div>
       <div className="settinggrid">
         <fieldset>
@@ -63,7 +66,7 @@ export default function Controls({
           <label>
             Auto lines{" "}
             <select
-              aria-label="Lines"
+              aria-label="Lines" title={help.count} aria-description={help.count}
               value={options.count}
               onChange={(e) => patch("count", +e.target.value)}
             >
@@ -79,7 +82,7 @@ export default function Controls({
           <label>
             Exposure mode
             <select
-              aria-label="Exposure mode"
+              aria-label="Exposure mode" title={help.exposure} aria-description={help.exposure}
               value={options.exposure}
               onChange={(e) => patch("exposure", e.target.value)}
             >
@@ -96,7 +99,7 @@ export default function Controls({
             0.1,
             " s",
             options.exposure === "current",
-            "Seconds between line traces on each pitch.",
+            "Seconds between line traces on each pitch. Smaller intervals show more intermediate shapes.",
           )}
           {slider(
             "Fade time",
@@ -126,7 +129,7 @@ export default function Controls({
             0.01,
             "",
             fadeDisabled,
-            "Older traces stay at least this visible.",
+            "Older traces stay at least this visible. Raise the minimum to keep earlier shapes easier to see.",
           )}
         </fieldset>
         <fieldset>
@@ -138,7 +141,7 @@ export default function Controls({
           <label>
             Opponents{" "}
             <select
-              aria-label="Opponents"
+              aria-label="Opponents" title={help.opponent} aria-description={help.opponent}
               value={options.opponent}
               onChange={(e) => patch("opponent", e.target.value)}
             >
@@ -150,7 +153,7 @@ export default function Controls({
           <label>
             Team colors
             <select
-              aria-label="Color controls for pitch"
+              aria-label="Color controls for pitch" title={help.teamColors} aria-description={help.teamColors}
               value={side}
               onChange={(e) => setColorSide(+e.target.value)}
             >
@@ -167,12 +170,12 @@ export default function Controls({
               const id = fixture?.teamKeys[team];
               const label = role === "home" ? "Home" : "Away";
               return (
-                <label key={role} title={team}>
+                <label key={role} title={team + ". " + help.teamColors}>
                   {label}
                   <input
                     type="color"
                     aria-label={label + " color"}
-                    aria-description={team}
+                    aria-description={team + ". " + help.teamColors}
                     disabled={!id}
                     value={inks[id] ?? "#555555"}
                     onChange={(e) =>

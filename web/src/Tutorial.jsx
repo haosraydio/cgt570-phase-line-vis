@@ -3,28 +3,28 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 const steps = [
   [
     ".pitch-slot",
-    "Pitches",
-    "Read each pitch with the focal team attacking upward.",
+    "Two pitches, attack up",
+    "Read each pitch from bottom to top: the team attacks up, and its colored lines connect the backs, midfielders and forwards as they move.",
   ],
   [
     ".time",
     "Shared timeline",
-    "Play or drag the shared timeline to compare the clips at the same percentage.",
+    "Play or drag to compare the same fraction of each clip, even when the two moments come from different match times.",
   ],
   [
     'select[aria-label="Exposure mode"]',
-    "Exposure mode",
-    "Choose an exposure mode to see current lines or their earlier positions.",
+    "Earlier shapes",
+    "Follow a line from its lighter traces to its darker current position to see whether it steps up, drops or holds.",
   ],
   [
     ".match-panel .charts",
-    "Line metrics",
-    "Drag across a metric plot to compare line shape at that instant.",
+    "The numbers",
+    "Drag across a chart to read line height, width and gaps at one moment. Smaller compactness means the team is tighter.",
   ],
   [
     ".playerselect select",
-    "Player focus",
-    "Pick a player to open their card and highlight their line.",
+    "One player",
+    "Choose a shirt to highlight its line and read distance and sprints from kickoff to the cursor or across the full match.",
   ],
 ];
 
@@ -128,7 +128,7 @@ export default function Tutorial({ onClose, recovery }) {
         </div>
         <p id="tutorial-text">
           {recovery && step === 1
-            ? "Scrub the shared timeline to see both teams at the same time from recovery."
+            ? "Zero is when each team wins the ball. Drag to compare the same number of seconds before or after each recovery."
             : instruction}
         </p>
         <div className="tutorial-actions">

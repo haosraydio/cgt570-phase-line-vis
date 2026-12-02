@@ -51,7 +51,7 @@ export default function Panel({
           <small title={phase}>{phase}</small>
           <h2 title={clip?.team}>{clip?.team || "—"}</h2>
         </div>
-        <output>
+        <output title="Half and match recording time at the current cursor.">
           {clip
             ? "H" + clip.half + " " + clock(clip.start + cursor * clip.duration)
             : "—"}
@@ -81,7 +81,7 @@ export default function Panel({
         )}
       </div>
       <StateReadout {...{ clip, cursor }} />
-      <div className="direction" title={direction}>
+      <div className="direction" title={direction + ". The focal team attacks toward the top on this pitch."}>
         {direction}
       </div>
       <div className="pitch-slot">
@@ -99,13 +99,13 @@ export default function Panel({
       </div>
       <div className="marker-key" aria-label={"Marker legend " + side}>
         {clip?.players.some((p, i) => p.keeper && drawn(i)) && (
-          <span title="Goalkeeper">
+          <span title="The square marks the goalkeeper.">
             <i className="keeper-symbol" />
             Keeper
           </span>
         )}
         {clip?.players.some((p, i) => p.id === frame.carrier && drawn(i)) && (
-          <span title="Ball carrier">
+          <span title="The pennant marks the player carrying the ball.">
             <i className="carrier-symbol" />
             Carrier
           </span>
@@ -117,13 +117,13 @@ export default function Panel({
           </span>
         )}
         {options.ball && frame?.b && (
-          <span>
+          <span title="Current ball position">
             <i className="ball-symbol" />
             Ball
           </span>
         )}
         {valid.some(drawn) && (
-          <span>
+          <span title="A ring marks the selected player">
             <i className="selected-symbol" />
             Selected
           </span>
@@ -155,7 +155,7 @@ export default function Panel({
         <span className="attribution" title={disclosure}>
           {disclosure}
         </span>
-        <span>{clip ? clip.duration.toFixed(1) + " s" : "—"}</span>
+        <span title="Duration of the visible clip in seconds">{clip ? clip.duration.toFixed(1) + " s" : "—"}</span>
       </footer>
       <label className="playerselect">
         Player{" "}
@@ -202,13 +202,13 @@ export default function Panel({
         )}
       </div>
       {recovery ? (
-        <small className="bounds recovery-note" title={clip?.anchor.source}>
+        <small aria-description="Event type, half and time when this team won the ball." className="bounds recovery-note" title={clip?.anchor.source}>
           {clip &&
             `Recovery · ${clip.anchor.kind.replaceAll("_", " ")} · H${clip.half} ${clock(clip.start + clip.anchor.t)}`}
         </small>
       ) : (
         <details className="bounds">
-          <summary>Clip boundaries</summary>
+          <summary title="Trim the phase clip at either end. Line membership stays fixed.">Clip boundaries</summary>
           <div>
             {["Start", "End"].map((s, j) => (
               <label key={s}>
@@ -222,7 +222,7 @@ export default function Panel({
                   disabled={!clip}
                   onChange={(e) => onBoundary(j, +e.target.value)}
                 />
-                <output>
+                <output title="Half and match recording time at the current cursor.">
                   {clip ? clock(clip.start + (j ? clip.duration : 0)) : "—"}
                 </output>
               </label>

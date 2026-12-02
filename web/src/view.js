@@ -251,6 +251,7 @@ export function storeView(view, library) {
     return stored;
   });
   const saved = recovery ? { align: "recovery" } : {};
+  if (view.story) saved.story = view.story;
   if (view.source !== "IDSSE") saved.source = view.source;
   if (slots.some((s) => Object.keys(s).length)) saved.slots = slots;
   if (Object.keys(options).length) saved.options = options;

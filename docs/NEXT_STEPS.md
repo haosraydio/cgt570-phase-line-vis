@@ -38,7 +38,7 @@ At each milestone, run the production build, offline validator and browser and u
 
 ## 5. Case presets, task mode and research report
 
-**Scope.** Package the three documented cases as named presets. Provide a simple task mode that presents the same pair and question with animation, average positions or multiple exposure. Define the averaging window and missing-data handling. Update the report's phase-comparison RQ-D/RQ-I, add Match Echo lineage and relate each question to a figure, measure or recorded observation. Extend the three cases toward the planned 3–5 where evidence warrants. Plan the proposed 5–8-person course task check and record the actual participation and findings. Keep the exercise within the course walkthrough boundaries.
+**Scope.** Four verified story presets are live. Provide a simple task mode that presents the same pair and question with animation, average positions or multiple exposure. Define the averaging window and missing-data handling. Update the report's phase-comparison RQ-D/RQ-I, add Match Echo lineage and relate each question to a figure, measure or recorded observation. Extend the three cases toward the planned 3–5 where evidence warrants. Plan the proposed 5–8-person course task check and record the actual participation and findings. Keep the exercise within the course walkthrough boundaries.
 
 **Files.** Add case definitions beside `web/src/view.js`. Connect selection and display conditions in `main.jsx`, `Controls.jsx` and `Pitch.jsx`. Extend `web/tests/playback.py` and URL checks. Update `docs/REPORT.md`, `docs/WALKTHROUGH.md` and figures. Add `docs/EVALUATION.md`.
 

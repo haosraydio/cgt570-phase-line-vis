@@ -50,7 +50,7 @@ export function Timeline({
               ))}
             </select>
           </label>
-          <strong>Shared timeline</strong>
+          <strong title={recovery ? "Shared seconds before and after each team wins the ball. Green marks zero." : "Both clips move through the same percentage of their own duration."}>Shared timeline</strong>
         </div>
         <output>{recovery ? timeText : Math.round(cursor * 100) + "%"}</output>
       </div>
@@ -108,7 +108,7 @@ export function Timeline({
                 <i
                   className="tick"
                   key={j}
-                  title={e.type + " · " + e.team}
+                  title={e.type + " · " + e.team + ". Recorded event. Taller ticks mark shots."}
                   style={{
                     left: scale(e.f) + "%",
                     height: /SHOT/i.test(e.type) ? "100%" : "30%",
@@ -138,6 +138,7 @@ export function Timeline({
       })}
       <input
         aria-label="Shared time"
+        title={recovery ? "Seconds from the recovery. Zero marks the event." : "Progress through both clips, from start to finish."}
         type="range"
         min={recovery ? -5 : 0}
         max={recovery ? 15 : 100}
@@ -166,7 +167,7 @@ export function StateReadout({ clip, cursor }) {
   return (
     <div className="states">
       {labels.map((s, i) => (
-        <span key={i} title={s}>
+        <span key={i} title={s + ". " + ["Phase at the cursor, or the clip label when no finer phase is available.", "Recorded possession, or the phase owner when the frame has no flag.", "Recorded carrier. Near ball means the nearest teammate within 2 m when no carrier was supplied."][i]}>
           {s}
         </span>
       ))}

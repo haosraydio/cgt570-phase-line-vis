@@ -4,7 +4,7 @@ A Purdue CGT 570 group project for comparing short football phases. Both teams u
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-Use the repo `.venv` for Python. All eight browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+Use the repo `.venv` for Python. All nine browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers
@@ -15,7 +15,7 @@ Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phas
 
 The catalog covers 20 SkillCorner A-League matches, seven IDSSE matches across the Bundesliga and Bundesliga 2, and three Metrica sample games. Choose a team on the Matches screen, then select **Deep dive** beside a fixture. The score reads from the chosen team’s perspective. The suggested pair favors the same phase label across halves and always stays within the selected fixture. Use **Matches** in the analysis header to return. Shared analysis links open directly.
 
-The five-step guide appears when analysis first opens on each page visit, including from a shared link. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
+The five-step guide appears on each Deep dive and when opening a shared analysis link. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
 
 Within analysis, choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
 
@@ -28,6 +28,10 @@ Jerseys, panel keys, heatmaps, trajectories and player cards use club colors. Li
 Use **Swap A/B** to exchange the complete panel selections or **Same match, other half** to find a counterpart for A. Copy the browser address to share the paused view. Numbered jerseys use the team colors in each panel key. Click a player to follow their line across the pitch, charts and card.
 
 With focus outside a form control, Space plays or pauses, the arrow keys step left or right, brackets change playback speed, and 1 or 2 selects the pitch count. Escape closes a player card.
+
+## Reading a comparison
+
+Start with one of the four Stories above Matches to open a measured example. The guide explains the pitch orientation, shared clock, earlier line shapes, charts and player card. Hover over a measure or display control for its definition. Share the analysis URL to preserve the story and playback position.
 
 ## Suggested first comparison
 

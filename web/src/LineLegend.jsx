@@ -7,6 +7,7 @@ export default function LineLegend({ counts, activeDepth, choose }) {
   const paint = colors(count);
   const mixed = counts.some((n) => n !== count);
   return (
+    <>
     <div className={"legend" + (count === 5 ? " five-lines" : "")}>
       <span className="legend-title">Formation lines</span>
       {lineNames(count).map((name, i) => {
@@ -47,5 +48,7 @@ export default function LineLegend({ counts, activeDepth, choose }) {
         Display settings ↓
       </a>
     </div>
+    <p className="legend-reading">Blue marks the backs, gold the midfield and red the forwards. Extra lines use purple for high midfield and teal for holding. Match the colors and stroke patterns across pitches.</p>
+    </>
   );
 }

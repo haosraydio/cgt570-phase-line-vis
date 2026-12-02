@@ -33,10 +33,10 @@ export function geometry(frame, clip) {
   ];
 }
 const measures = [
-  ["Line height", "Mean distance from own goal line", 110],
-  ["Line width", "Lateral span of the selected line", 72],
-  ["Compactness", "RMS distance of outfield players from their centroid", 55],
-  ["Line spacing", "Longitudinal gap between adjacent line centers", 65],
+  ["Line height", "Average distance of the line’s tracked players from their own goal line. Higher means farther upfield.", 110],
+  ["Line width", "Distance across the pitch between the line’s widest two players. Larger values mean a wider line.", 72],
+  ["Compactness", "Typical distance from the team center, measured as the root mean square for all grouped outfield players. Smaller means tighter.", 55],
+  ["Line spacing", "Difference in average depth between neighboring lines. Larger values leave more space between units. A negative gap means their centers have crossed.", 65],
 ];
 export function scrub(e, update) {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -67,12 +67,14 @@ export default function Metrics({
     <div className="charts">
       {measures.map(([name, meaning, max], m) => {
         const focus = Math.min(activeLine ?? 0, values[row][m].length - 1);
+        const description = meaning + (m === 2 ? "" : " The readout follows the selected line, starting with the back line or its first gap.") +
+          (changeSinceEvent ? " Δ measures change from the recovery at zero seconds." : "");
         const y = scaleLinear()
           .domain([changeSinceEvent ? -max : 0, max])
           .range([33, 2])
           .clamp(true);
         return (
-          <div className="chart" key={name} title={meaning}>
+          <div className="chart" key={name} tabIndex={0} title={description} aria-description={description}>
             <div>
               <span>{changeSinceEvent ? "Δ " + name : name}</span>
               <output>

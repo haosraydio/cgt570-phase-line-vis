@@ -252,3 +252,25 @@ main:has(.tutorial[open]) > header {
     width: 26px;
   }
 }
+.entry-intro { margin: 1.25rem 0; }
+.entry-intro h1 { font-size: clamp(1.3rem, 2.7vw, 1.9rem); margin-bottom: .45rem; }
+.entry-intro p, .legend-reading { margin: .25rem 0; color: #48584d; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; margin-bottom: 1.3rem; }
+.story-grid article { display: flex; flex-direction: column; border-top: 2px solid #a7bbac; padding-top: .55rem; }
+.story-grid h3, .story-grid p { margin: 0 0 .45rem; }
+.story-grid p, .legend-reading, .story-caption { font-size: .85rem; line-height: 1.45; }
+.story-grid a { margin-top: auto; color: #24533b; }
+.story-caption { border-left: 3px solid #71977d; padding-left: .7rem; }
+.chart:focus-visible, .card-measures [tabindex]:focus-visible { position: relative; z-index: 2; }
+.chart:focus-visible::after, .card-measures [tabindex]:focus-visible::after {
+  content: attr(title);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(230px, 65vw);
+  background: white;
+  border: 1px solid #a7bbac;
+  padding: .45rem;
+  color: #25372b;
+  font: 400 .8rem/1.45 "IBM Plex Sans", sans-serif;
+}
