@@ -19,6 +19,7 @@ def main(url):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(analysis_url(url), wait_until="networkidle")
+        page.get_by_role("button", name="Skip", exact=True).click()
         for source in ("IDSSE", "SkillCorner", "Metrica"):
             page.get_by_label("Source", exact=True).select_option(source)
             expect(page.locator("canvas.pitch")).to_have_count(2)

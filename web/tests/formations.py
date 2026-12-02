@@ -19,6 +19,7 @@ def verify_short_roster(browser, url):
     slot = {"id": "idsse-J03WQQ-163780", "formation": {"mode": "4-3-3"}}
     address = urlsplit(url)._replace(query=urlencode({"view": json.dumps({"slots": [slot]})}))
     page.goto(address.geturl(), wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     panel = page.locator("article").first
     expect(panel.locator(".direction")).to_contain_text("Auto lines")
     page.get_by_role("button", name="Edit lines A").click()
@@ -37,6 +38,7 @@ def verify(browser, url, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(analysis_url(url), wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
     page.evaluate("document.fonts.ready")
     baseline = page.evaluate(MEASURE)
@@ -96,6 +98,7 @@ def verify(browser, url, width):
     assert len(exposures) == 3, "Each exposure mode must render the custom lines."
     view = saved(page)
     page.reload(wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     assert saved(page) == view
     charts(panel_a, 5)
     charts(panel_b, 4)

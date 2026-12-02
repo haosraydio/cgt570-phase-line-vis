@@ -167,8 +167,20 @@
   background: transparent;
   color: var(--ink);
 }
-.tutorial::backdrop {
-  background: rgb(20 40 39 / 8%);
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+main:has(.tutorial[open]) > header {
+  position: relative;
+  z-index: 6;
+}
+.tutorial[open] {
+  z-index: 5;
+  pointer-events: none;
+}
+.tutorial-panel {
+  pointer-events: auto;
 }
 .tutorial-target {
   outline: 2px solid var(--accent);

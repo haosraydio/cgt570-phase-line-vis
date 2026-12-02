@@ -15,7 +15,7 @@ Use Play and the speed selector for 0.5×, 1× or 2× playback. Drag either phas
 
 The catalog covers 20 SkillCorner A-League matches, seven IDSSE matches across the Bundesliga and Bundesliga 2, and three Metrica sample games. Choose a team on the Matches screen, then select **Deep dive** beside a fixture. The score reads from the chosen team’s perspective. The suggested pair favors the same phase label across halves and always stays within the selected fixture. Use **Matches** in the analysis header to return. Shared analysis links open directly.
 
-The five-step guide appears on the first Deep dive. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
+The five-step guide appears when analysis first opens on each page visit, including from a shared link. Use the arrows or Next to move through it, Escape or Skip to dismiss it, and **?** to reopen it.
 
 Within analysis, choose a source, then a match or **All matches**. Each pitch has its own team, half and segment-type filters. Match and clip counts reflect the filters. Each selected clip loads on demand.
 

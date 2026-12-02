@@ -36,6 +36,7 @@ def check(browser, url, width):
     page.on("request", lambda r: requests.append(urlsplit(r.url).path))
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(analysis_url(url), wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     label = lambda name: page.get_by_label(name, exact=True)
     expect(label("Align")).to_have_value("phase")
     assert not any("/recovery" in r for r in requests)
@@ -100,6 +101,7 @@ def check(browser, url, width):
     assert state["align"] == "recovery" and [s["id"] for s in state["slots"]] == ids
     requests.clear()
     page.goto(link, wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     expect(slider).to_have_value("1.5")
     assert [label("Clip " + s).input_value() for s in "AB"] == ids
     assert all("/recovery/" in r for r in requests if "/segments/" in r)
@@ -131,6 +133,7 @@ def check(browser, url, width):
         )
         expect(page.locator("canvas.pitch")).to_have_count(2)
         page.reload(wait_until="networkidle")
+        page.get_by_role("button", name="Skip", exact=True).click()
         assert label("Match A").input_value() != label("Match B").input_value()
     label("Align").select_option("phase")
     expect(page.locator("canvas.pitch")).to_have_count(2)

@@ -28,6 +28,7 @@ def clip_ids(page):
 def inspect_guide(browser, url, width):
     mobile = width < 700
     ctx = browser.new_context(viewport={"width": width, "height": 844 if mobile else 900})
+    ctx.add_init_script("localStorage.setItem('phase-line.tutorial.completed', '1')")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -52,9 +53,14 @@ def inspect_guide(browser, url, width):
     shared = ctx.new_page()
     shared.goto(shared_url, wait_until="networkidle")
     expect(shared.locator("canvas.pitch")).to_have_count(2)
-    expect(shared.get_by_role("dialog")).to_have_count(0)
+    expect(shared.get_by_role("dialog")).to_have_accessible_name("Pitches")
+    shared.keyboard.press("Escape")
     assert clip_ids(shared) == pair
     baseline = shared.evaluate(MEASURE)
+    shared.get_by_role("button", name="Open tutorial").click()
+    shared.get_by_role("link", name="Phase Line home").click()
+    expect(shared.get_by_role("heading", name="Teams")).to_be_visible()
+    assert "view" not in parse_qs(urlsplit(shared.url).query)
     shared.close()
     page.evaluate("document.fonts.ready")
 
@@ -94,6 +100,8 @@ def inspect_guide(browser, url, width):
     stable()
     page.get_by_role("button", name="Matches", exact=True).click()
     expect(page.get_by_role("heading", name="Matches")).to_be_visible()
+    assert page.get_by_label("Team", exact=True).input_value() == ""
+    pick(page, BAYERN, mobile)
     assert "view" not in parse_qs(urlsplit(page.url).query)
     page.get_by_role("button", name="Deep dive").click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
@@ -101,7 +109,8 @@ def inspect_guide(browser, url, width):
     assert clip_ids(page) == pair
     page.reload(wait_until="networkidle")
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(dialog).to_have_count(0)
+    expect(dialog).to_have_accessible_name("Pitches")
+    page.keyboard.press("Escape")
     page.go_back()
     expect(page.get_by_role("heading", name="Matches")).to_be_visible()
     page.go_forward()

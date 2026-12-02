@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 
-const storageKey = "phase-line.tutorial.completed";
 const steps = [
   [
     ".pitch-slot",
@@ -29,14 +28,6 @@ const steps = [
   ],
 ];
 
-export function firstTutorial() {
-  try {
-    return !localStorage.getItem(storageKey);
-  } catch {
-    return true;
-  }
-}
-
 export default function Tutorial({ onClose, recovery }) {
   const [step, setStep] = useState(0);
   const dialog = useRef(null);
@@ -47,7 +38,7 @@ export default function Tutorial({ onClose, recovery }) {
   useLayoutEffect(() => {
     const el = dialog.current;
     const y = window.scrollY;
-    el.showModal();
+    el.show();
     next.current.focus({ preventScroll: true });
     return () => {
       el.close();
@@ -56,7 +47,8 @@ export default function Tutorial({ onClose, recovery }) {
   }, []);
 
   useLayoutEffect(() => {
-    const target = document.querySelector(selector);
+    const target =
+      document.querySelector(selector) ?? document.querySelector(".pitch-slot");
     target.classList.add("tutorial-target");
     const box = panel.current;
     function position() {
@@ -91,14 +83,20 @@ export default function Tutorial({ onClose, recovery }) {
   }, [selector]);
 
   function finish() {
-    try {
-      localStorage.setItem(storageKey, "1");
-    } catch {
-      // The guide remains usable when the browser disables local storage.
-    }
     dialog.current.close();
     onClose();
   }
+  useLayoutEffect(() => {
+    function escape(event) {
+      if (event.key === "Escape" && !document.querySelector("dialog:modal")) {
+        event.preventDefault();
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [onClose]);
+
   function advance() {
     if (step === steps.length - 1) finish();
     else setStep(step + 1);

@@ -27,6 +27,7 @@ export default function PlayerCard({
   teamColor,
   cursor,
   onClose,
+  onMatches,
   focusLayer,
 }) {
   const p = clip.players[playerIndex],
@@ -91,6 +92,7 @@ export default function PlayerCard({
     >
       <div className="sectionhead">
         <small>Player card</small>
+        <button onClick={onMatches}>Matches</button>
         <button onClick={onClose} autoFocus aria-label="Close player card">
           Close ×
         </button>

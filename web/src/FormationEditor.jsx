@@ -2,7 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { formationCounts, templates } from "./formations";
 import { lineNames } from "./data";
 
-export default function FormationEditor({ side, clip, config, change, close }) {
+export default function FormationEditor({
+  side,
+  clip,
+  config,
+  change,
+  close,
+  onMatches,
+}) {
   const dialog = useRef(null);
   const mode = config?.mode || "auto";
   const members = clip.groups.flat();
@@ -50,6 +57,7 @@ export default function FormationEditor({ side, clip, config, change, close }) {
     >
       <div className="settings-head">
         <h2 id="group-title">Pitch {side} lines</h2>
+        <button onClick={onMatches}>Matches</button>
         <button onClick={close}>Done</button>
       </div>
       <label>

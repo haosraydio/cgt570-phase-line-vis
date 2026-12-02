@@ -29,6 +29,7 @@ def main(url):
             ),
         )
         page.goto(analysis_url(url), wait_until="networkidle")
+        page.get_by_role("button", name="Skip", exact=True).click()
         assert len([u for u in requested if "/segments/" in u]) == 2
         expect(page.locator("canvas.pitch")).to_have_count(2)
         page.get_by_role("button", name="1 pitch", exact=True).click()

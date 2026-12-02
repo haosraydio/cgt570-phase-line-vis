@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { matches, catalog } from "./data";
 
 function keyForTeam(match, name) {
@@ -112,18 +112,28 @@ function comparison(match, team) {
   return ranked.slice(0, 2);
 }
 
-export function Brand() {
+export function Brand({ onHome }) {
   return (
-    <div className="brand">
+    <a
+      className="brand"
+      href={location.pathname}
+      aria-label="Phase Line home"
+      onClick={(e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onHome();
+      }}
+    >
       <span className="mark" aria-hidden="true">
         ≋
       </span>{" "}
       Phase Line
-    </div>
+    </a>
   );
 }
 
-export default function Landing({ teamKey, setTeamKey, onDive }) {
+export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const team = teamsByKey.get(teamKey);
   const fixtures = (team?.fixtures || [])
     .slice()
@@ -135,7 +145,7 @@ export default function Landing({ teamKey, setTeamKey, onDive }) {
   return (
     <main className="entry">
       <header>
-        <Brand />
+        <Brand onHome={onHome} />
       </header>
       <div className="title">
         <h1>Matches</h1>

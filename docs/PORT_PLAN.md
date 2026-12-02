@@ -37,7 +37,7 @@ Status: draft. Reference implementation (read-only): Match Echo, an earlier stan
 
 - **Flow.** New `Landing.jsx`: pick a team (list derived from the manifests, grouped by source, Metrica under "Anonymized samples") -> that team's matches (opponent, date, score if known) -> **Deep dive**. If the URL already carries view parameters, skip the landing and open the analysis as today.
 - **Deep dive preselects a side-by-side comparison.** Use a deterministic rule: the team's two segments with the same label, preferring different halves, then different matches. The existing `examples` map in `view.js` stays as fallback. Write the choice through the current URL state so it is shareable.
-- **Tutorial.** 3–5 anchored popovers on real controls: Selector, pitch pair, shared timeline, Exposure settings, metric plots. Skippable, first visit only (`localStorage`), reopened by a "?" button in the header. Popovers are absolutely positioned so they never move layout.
+- **Tutorial.** 3–5 anchored popovers on real controls: Selector, pitch pair, shared timeline, Exposure settings, metric plots. Skippable, on every fresh page visit when analysis opens, reopened by a "?" button in the header. Popovers are absolutely positioned so they never move layout.
 - **Light theme / no slop.** One line of text per step, no illustrations, same fonts and spacing tokens as `layout.css`.
 - **Risk.** The landing must not weaken the existing layout guarantees. Add a "Back to start" link, not a second header.
 - **Acceptance.** New Playwright `landing.py`: team list complete; Deep dive opens two pitches with two clips; a URL with parameters bypasses the landing; tutorial appears once, can be skipped and reopened; layout test still reports 0.000 px movement.

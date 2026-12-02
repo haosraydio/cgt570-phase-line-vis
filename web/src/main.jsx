@@ -31,7 +31,7 @@ import LineLegend from "./LineLegend";
 import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
 import Landing, { Brand } from "./Landing";
-import Tutorial, { firstTutorial } from "./Tutorial";
+import Tutorial from "./Tutorial";
 import "./style.css";
 import "./layout.css";
 import "./entry.css";
@@ -97,7 +97,8 @@ const pendingRecovery = {
 
 function Analysis({
   onMatches,
-  guideOnEntry,
+  guide,
+  setGuide,
   library,
   input,
   changeAlign,
@@ -107,7 +108,6 @@ function Analysis({
   const { catalog, matches, examples, readClip, recovery } = library;
   const lastSample = recovery ? 200 : 50;
   const helpButton = useRef(null);
-  const [guide, setGuide] = useState(guideOnEntry && !input.align);
   const [initial] = useState(() => readView(library, input));
   const [source, setSource] = useState(initial.source);
   const rows = useMemo(
@@ -431,7 +431,7 @@ function Analysis({
   return (
     <main>
       <header>
-        <Brand />
+        <Brand onHome={onMatches} />
         <div className="analysis-nav">
           <button onClick={onMatches}>Matches</button>
           <button
@@ -610,6 +610,7 @@ function Analysis({
       />
       {editing != null && clips[editing] && (
         <FormationEditor
+          onMatches={onMatches}
           side={editing ? "B" : "A"}
           clip={clips[editing]}
           config={slots[editing].formation}
@@ -628,6 +629,7 @@ function Analysis({
       )}
       {selection && clips[selection[0]] && (
         <PlayerCard
+          onMatches={onMatches}
           clip={clips[selection[0]]}
           playerIndex={selection[1]}
           teamColor={
@@ -715,7 +717,6 @@ function Workspace(props) {
   return (
     <Analysis
       {...props}
-      guideOnEntry={props.guideOnEntry && !Object.keys(previous.current).length}
       key={recovery ? (library ? "recovery" : "pending") : "phase"}
       input={initial}
       library={data}
@@ -730,10 +731,10 @@ const isAnalysis = () => new URLSearchParams(location.search).has("view");
 function App() {
   const [analysis, setAnalysis] = useState(isAnalysis);
   const [teamKey, setTeamKey] = useState("");
-  const [guideOnEntry, setGuideOnEntry] = useState(false);
+  const [guide, setGuide] = useState(true);
   useEffect(() => {
     const restore = () => {
-      setGuideOnEntry(false);
+      setTeamKey("");
       setAnalysis(isAnalysis());
     };
     window.addEventListener("popstate", restore);
@@ -746,15 +747,22 @@ function App() {
     if (view) url.searchParams.set("view", JSON.stringify(view));
     else url.searchParams.delete("view");
     history.pushState(null, "", url);
-    setGuideOnEntry(Boolean(view) && firstTutorial());
+    if (!view) {
+      setTeamKey("");
+      if (analysis) setGuide(false);
+    }
     setAnalysis(Boolean(view));
     window.scrollTo(0, 0);
   }
   return analysis ? (
-    <Workspace onMatches={() => navigate(null)} guideOnEntry={guideOnEntry} />
+    <Workspace onMatches={() => navigate(null)} {...{ guide, setGuide }} />
   ) : (
     <Landing
       {...{ teamKey, setTeamKey }}
+      onHome={() => {
+        setTeamKey("");
+        window.scrollTo(0, 0);
+      }}
       onDive={(source, pair) =>
         navigate({ source, slots: pair.map(({ id }) => ({ id })) })
       }

@@ -39,6 +39,7 @@ def verify(browser, url, width):
     delayed = []
     page.route("**/segments/*.json", lambda route: delayed.append(route))
     page.goto(analysis_url(url), wait_until="domcontentloaded")
+    page.get_by_role("button", name="Skip", exact=True).click()
     expect(page.locator(".pitch-placeholder")).to_have_count(2)
     page.evaluate("document.fonts.ready")
     initial = page.evaluate(MEASURE)
@@ -98,6 +99,7 @@ def verify(browser, url, width):
     if width == 1280:
         shared = browser.new_page()
         shared.goto(page.url, wait_until="networkidle")
+        shared.get_by_role("button", name="Skip", exact=True).click()
         expect(
             shared.get_by_text("No segments match these filters.", exact=True)
         ).to_be_visible()
@@ -129,6 +131,7 @@ def verify(browser, url, width):
     check("layers")
     score_before_reload = cls(page.evaluate("window.shifts"))
     page.reload(wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
     expect(picker("Team heatmaps")).to_be_checked()
     assert (
         picker("Lines").input_value() == "4"

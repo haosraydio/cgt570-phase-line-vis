@@ -52,6 +52,7 @@ def main(url):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script(INSTRUMENT)
         page.goto(analysis_url(url), wait_until="networkidle")
+        page.get_by_role("button", name="Skip", exact=True).click()
         chart = page.locator("canvas.pitch").first
         expect(chart).to_be_visible()
         assert (
@@ -192,6 +193,7 @@ def main(url):
         # Old links encoded sample counts, fractional-duration decay and palette slots.
         legacy = {"options": {"interval": 2, "decay": 2, "history": 4, "homeColor": "#543210"}}
         page.goto(url.split("?")[0] + "?" + urlencode({"view": json.dumps(legacy)}))
+        page.get_by_role("button", name="Skip", exact=True).click()
         expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
         expect(page.get_by_label("Fade time", exact=True)).to_have_value("10.5")
         expect(page.get_by_label("History", exact=True)).to_have_value("4")
@@ -203,6 +205,7 @@ def main(url):
         expect(page.locator(".recovery-anchor")).to_have_count(2)
         page.get_by_label("History", exact=True).press("End")
         page.reload(wait_until="networkidle")
+        page.get_by_role("button", name="Skip", exact=True).click()
         expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
         expect(page.get_by_label("Min. opacity")).to_have_value("0.22")
         expect(page.get_by_label("Home color")).to_have_value("#346633")
