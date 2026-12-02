@@ -35,6 +35,8 @@ The [report and illustrated cases](docs/REPORT.md), [walkthrough](docs/WALKTHROU
 
 ## Deployment
 
-Import the private GitHub repository into Vercel with `main` as the production branch and `web` as the root directory. Enable **Include source files outside of the Root Directory in the Build Step** so Vite can read the tracked `data/processed/` files. The project runs `npm ci` and `npm run build` and serves `web/dist/` at `/`.
+The [classroom site](https://cgt570-phase-line.raydiohaus.chatgpt.site/) is hosted on ChatGPT Sites. Anyone with the link can open it. The GitHub repository is private. Production releases are manual.
 
-Once the Git integration is connected, push to `main` to redeploy. To rebuild the same revision, select its production deployment in Vercel and choose **Redeploy**.
+1. From a clean checkout of `main`, run `npm --prefix web ci` and `npm --prefix web run build`. Vite copies the tracked processed data and logos into `web/dist/`.
+2. Open the existing Phase Line project in Sites. In its publishing checkout, replace `dist/` with the contents of `web/dist/` and keep [the hosting manifest](web/.openai/hosting.json) at `.openai/hosting.json`. Only the built files and manifest belong in that checkout.
+3. Save a new version, publish it with public-link access, and open the classroom URL in a signed-out browser. Choose a team, open **Deep dive**, press **Play**, then switch **Align** to **Recovery** to check the deployed data.
