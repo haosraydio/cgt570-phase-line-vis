@@ -1,0 +1,27 @@
+.match-stats .disclosure-meta { margin-left:auto; margin-right:var(--s2); font-size:var(--t13); font-weight:400; color:var(--muted); }
+.stats-table,.stats-rows { display:grid; gap:var(--s2); }
+.stats-table { width:100%; max-width:704px; margin-inline:auto; padding-block:var(--s2); }
+.stats-teams { display:flex; align-items:center; justify-content:space-between; gap:var(--s3); font-size:var(--t13); font-weight:600; }
+.stats-teams span { display:inline-flex; align-items:center; gap:var(--s2); }
+.stats-teams span:last-child { flex-direction:row-reverse; text-align:right; }
+.stats-teams i { width:8px; height:8px; border-radius:50%; flex:none; }
+.stat-row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--s1) var(--s2); font-size:var(--t13); line-height:20px; font-variant-numeric:tabular-nums; }
+.stat-number { color:var(--muted); }
+.stat-number[data-lead=true] { color:var(--ink); font-weight:600; }
+.stat-number:nth-child(3) { text-align:right; }
+.stat-bar { grid-column:1/-1; display:flex; height:6px; overflow:hidden; border-radius:6px; background:var(--quiet); }
+.stat-loading { min-height:30px; background:var(--quiet); border-radius:6px; }
+.stats-source { margin:0; color:var(--muted); font-size:var(--t13); }
+.studio .pitch-disclosure > div > .ui-reveal > .surface-body { display:grid; gap:var(--s2); padding:var(--s2) 0 0; }
+.studio .pitch-disclosure > div > .surface-head h2 > button { padding:0; gap:var(--s2); }
+.pitch-disclosure > div > .surface-head .card-title { min-width:0; flex:1; }
+.studio .pitch-card .match-panel:has(.pitch-disclosure > [data-state=closed]) { padding-block:0; }
+.pitch-grid[data-collapsed=true] .compare-empty { min-height:40px; padding:0 var(--s2); }
+.pitch-grid[data-collapsed=true] .comparison-invite { min-height:0; padding:0; }
+.pitch-grid[data-collapsed=true] :is(.recommend-preview,.vacant-field,.compare-slot-heading,.browse-link) { display:none; }
+@media (max-width:700px) {
+  .studio .pitch-disclosure .panel-head { min-width:0; }
+}
+.pitch-grid[data-collapsed=true] .comparison-invite { width:auto; background:transparent; box-shadow:none; }
+.pitch-grid[data-collapsed=true] .compare-slot-actions { justify-content:center; }
+.match-stats .disclosure-meta { line-height:var(--leading-body); }

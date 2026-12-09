@@ -50,7 +50,7 @@ export default function Tutorial({ onClose, recovery }) {
 
   useLayoutEffect(() => {
     const target =
-      document.querySelector(selector) ?? document.querySelector(".pitch-slot");
+      document.querySelector(selector) ?? document.querySelector(".pitch-disclosure .surface-head");
     target.classList.add("tutorial-target");
     const box = panel.current;
     function position() {

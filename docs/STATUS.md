@@ -1,6 +1,6 @@
 # Project status
 
-The current classroom release opens Deep dive in Simple mode with one pitch. Pro adds clip selection, event detail, paired charts and display settings. The former source, swap and pitch-count controls have been replaced by fixture navigation and the comparison slot. [Current operating guide](../README.md#playback-and-clip-layers)
+Deep dive opens in Simple mode with full-match stats expanded and one pitch ready to open. Pro adds clip selection, event detail, paired charts and display settings. The former source, swap and pitch-count controls have been replaced by fixture navigation and the comparison slot. [Current operating guide](../README.md#playback-and-clip-layers)
 
 9 December 2026 · `main`. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
 
@@ -80,6 +80,7 @@ npm --prefix web run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```sh
 ./.venv/bin/python preprocessing/validate.py
 ./.venv/bin/python preprocessing/test_recovery.py
+./.venv/bin/python preprocessing/test_match_stats.py
 ./.venv/bin/python web/tests/recovery.py
 node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/formations.py
@@ -93,6 +94,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/studio.py
 ./.venv/bin/python web/tests/comparison_browser.py
 ./.venv/bin/python web/tests/pixel_audit.py
+./.venv/bin/python web/tests/match_stats.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -100,6 +102,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ```powershell
 .\.venv\Scripts\python.exe preprocessing/validate.py
 .\.venv\Scripts\python.exe preprocessing/test_recovery.py
+.\.venv\Scripts\python.exe preprocessing/test_match_stats.py
 .\.venv\Scripts\python.exe web/tests/recovery.py
 node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/formations.py
@@ -113,13 +116,14 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/studio.py
 .\.venv\Scripts\python.exe web/tests/comparison_browser.py
 .\.venv\Scripts\python.exe web/tests/pixel_audit.py
+.\.venv\Scripts\python.exe web/tests/match_stats.py
 ```
 
 All twelve browser suites default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 
-The classroom site runs Sites version 15. The timeline identifies clips with a crest and team chip, labels the playhead and uses one keyboard-operable play/pause button. Comparison recommendations include a reason for the pairing. The player picker displays the selected name and offers **Clear selection**. All 40 desktop audit states matched the local production build, including the loaded Inter face and the settings control alignment. [Live measurements and screenshots](PIXEL_AUDIT.md#round-5-classroom-release)
+Sites version 15 introduced the following workspace changes. The timeline identifies clips with a crest and team chip, labels the playhead and uses one keyboard-operable play/pause button. Comparison recommendations include a reason for the pairing. The player picker displays the selected name and offers **Clear selection**. All 40 desktop audit states matched the local production build, including the loaded Inter face and the settings control alignment. [Live measurements and screenshots](PIXEL_AUDIT.md#round-5-classroom-release)
 
 The 9 December workspace release passed the production build, processed-data validator, 11 JavaScript unit tests, four Python recovery tests and 12 Playwright suites on macOS. At viewport widths of 390, 1280, 1440 and 1920 px, delayed loads, filter changes and player inspection produced 0.000 px measured slot movement and 0.000000 cumulative layout shift. Playback measured 60.0 canvas draws/s at 0.5×, 1× and 2×. The comparison browser regression selects a SkillCorner clip beside an IDSSE clip, restores both from the URL, then opens recovery windows and promotes B to A. The desktop [pixel audit](PIXEL_AUDIT.md) covers 20 interaction states at 1280 and 1440 px, including guide hit testing, shared header and pitch edges, full-width fields, inline trimming and typography. See [the workspace design](DESIGN.md).
 

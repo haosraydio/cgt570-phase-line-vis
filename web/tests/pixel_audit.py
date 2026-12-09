@@ -28,7 +28,7 @@ INVENTORY = r"""() => {
     const key = prop + '=' + value + ' on ' + describe(e);
     if (!issues.has(key)) issues.set(key, (e.textContent || '').trim().slice(0, 40));
   }
-  const smallMeta = '.story-competition,.fixture-details,.fixture-score,.match-meta,.result-count,.pick-fixture,.clip-stamp,.attribution,.pitch-actions output,.trim-control output,.lane-clock,.playhead-label,.anchor-mark,.axis-labels,.metric-scale,.metric-times';
+  const smallMeta = '.story-competition,.fixture-details,.fixture-score,.match-meta,.result-count,.pick-fixture,.clip-stamp,.attribution,.panel-head output,.trim-control output,.lane-clock,.playhead-label,.anchor-mark,.axis-labels,.metric-scale,.metric-times';
   const nodes = document.querySelectorAll('body *');
   for (const e of nodes) {
     if (e.closest('[hidden],[inert],select, [aria-hidden=true][data-state=closed]') && e.tagName !== 'SELECT') continue;
@@ -200,13 +200,15 @@ def check_workspace(a, count):
     divider = p.locator(".scoreboard").evaluate("e=>getComputedStyle(e).boxShadow")
     a.record("match bar has one divider", divider, divider.count("inset") == 1)
     a.record("match bar height", bar["height"], 56 <= bar["height"] <= 64)
-    a.record("pitches top", grid["y"], abs(grid["y"] - 128) <= HALF_PIXEL)
+    stats = box(p.locator(".match-stats"))
+    a.record("stats top", stats["y"], abs(stats["y"] - 128) <= HALF_PIXEL)
+    a.token_gap("stats to pitches", grid["y"] - stats["y"] - stats["height"])
     rails = [grid["x"], grid["x"] + grid["width"]]
     expected_rails = [88, 1352] if a.width == 1440 else [32, 1248]
     a.record("grid left and right", rails, all(abs(x - y) <= HALF_PIXEL for x, y in zip(rails, expected_rails)))
     a.aligned("page left rails", grid["x"], timeline["x"], metrics["x"], nav["x"], bar["x"])
     a.aligned("page right rails", *(b["x"] + b["width"] for b in (nav, bar, grid, timeline, metrics)))
-    a.token_gap("scoreboard to pitches", grid["y"] - bar["y"] - bar["height"])
+    a.token_gap("scoreboard to stats", stats["y"] - bar["y"] - bar["height"])
     a.token_gap("timeline to metrics", metrics["y"] - timeline["y"] - timeline["height"])
     a.record("timeline height", timeline["height"], timeline["height"] < 372)
     if count == 1:
@@ -243,12 +245,12 @@ def check_workspace(a, count):
         a.record(
             f"pitch {index + 1} collapsible",
             card.locator(
-                ":scope > .surface-head button[aria-expanded], :scope > [data-state] > .surface-head button[aria-expanded]"
+                ".pitch-disclosure > div > .surface-head button[aria-expanded=true]"
             ).count(),
             card.locator(
-                ":scope > .surface-head button[aria-expanded], :scope > [data-state] > .surface-head button[aria-expanded]"
+                ".pitch-disclosure > div > .surface-head button[aria-expanded=true]"
             ).count()
-            == 0,
+            == 1,
         )
         for word in ("Defense", "Midfield", "Attack", "Keeper", "Carrier", "Ball"):
             expect(legend).to_contain_text(word)
@@ -349,13 +351,60 @@ def audit_width(browser, width, url, folder):
     a.snapshot("home-team", page.locator(".fixtures"))
     check_directory_headings(a)
     page.get_by_role("button", name="Deep dive").click()
-    expect(page.locator("canvas.pitch")).to_have_count(1)
     audit_guide(a)
+    def trigger(name):
+        return page.get_by_role("button", name=name, exact=True)
+    stats = page.locator(".match-stats")
+    rows = stats.locator(".stat-row[data-stat]")
+    expect(rows).to_have_count(9)
+    expect(trigger("Match stats")).to_have_attribute("aria-expanded","true")
+    for name in ("Pitch A", "Timeline", "Shape metrics", "Display settings"):
+        expect(trigger(name)).to_have_attribute("aria-expanded","false")
+    page.evaluate("scrollTo(0,0)")
+    a.snapshot("simple-stats-expanded")
+    card, grid = box(stats), box(page.locator(".pitch-grid"))
+    a.aligned("stats left",card["x"],grid["x"])
+    a.aligned("stats right",card["x"]+card["width"],grid["x"]+grid["width"])
+    boxes = [box(row) for row in rows.all()]
+    for first, second in zip(boxes,boxes[1:]):
+        a.token_gap("stat row gap",second["y"]-first["y"]-first["height"],(8,))
+    trigger("Pitch A").click()
+    expect(page.locator("canvas.pitch")).to_have_count(1)
+    page.evaluate("scrollTo(0,0)")
+    a.snapshot("simple-stats-pitch-open")
+    pitch_inks = page.locator(".pitch-card :is(.team-key .clip-letter,.opponent-key i)").evaluate_all(
+        "els=>els.map(e=>getComputedStyle(e).getPropertyValue('--team-ink').trim())")
+    colors = rows.first.locator(".stat-bar i").evaluate_all(
+        "els=>els.map(e=>e.style.backgroundColor)")
+    expected_colors = page.evaluate("inks=>inks.reverse().map(color=>{const e=document.createElement('i');e.style.color=color;return e.style.color})",pitch_inks)
+    a.record("home and away bar colors",colors,colors == expected_colors and len(colors)==2)
+    mode(page,"Pro")
+    page.evaluate("scrollTo(0,0)")
+    expect(trigger("Match stats")).to_have_attribute("aria-expanded","false")
+    a.snapshot("pro-stats-collapsed")
+    a.aligned("collapsed disclosure height",box(stats)["height"],box(trigger("Timeline"))["height"])
+    page.evaluate("""() => {window.statsShifts=[]; new PerformanceObserver(l=>{
+        for (const e of l.getEntries()) if (!e.hadRecentInput) window.statsShifts.push(e.value)
+    }).observe({type:'layout-shift'})}""")
+    masthead = box(page.locator(".scoreboard"))
+    trigger("Match stats").click()
+    page.evaluate("scrollTo(0,0)")
+    a.snapshot("pro-stats-expanded")
+    page.wait_for_timeout(550)
+    a.aligned("scoreboard stays fixed on disclosure",masthead["y"],box(page.locator(".scoreboard"))["y"])
+    shift = page.evaluate("window.statsShifts.reduce((sum,n)=>sum+n,0)")
+    a.record("unexpected layout shift on disclosure",shift,shift == 0)
+    mode(page,"Simple")
+    expect(trigger("Match stats")).to_have_attribute("aria-expanded","true")
+    trigger("Match stats").click()
+    trigger("Timeline").click()
+    trigger("Shape metrics").click()
     page.evaluate("scrollTo(0,0)")
     a.snapshot("simple-single")
     check_workspace(a, 1)
     initial_grid = box(page.locator(".pitch-grid"))
     page.get_by_role("button", name="+ Add comparison").click()
+    trigger("Pitch B").click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
     page.evaluate("scrollTo(0,0)")
     a.snapshot("simple-pair")
@@ -546,7 +595,7 @@ def main(url):
         for key in (
             "back row height",
             "match bar height",
-            "pitches top",
+            "stats top",
             "pitch 1 canvas / available",
             "timeline height",
             "timeline title and lane",

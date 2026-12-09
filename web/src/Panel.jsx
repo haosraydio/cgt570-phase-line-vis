@@ -4,7 +4,6 @@ import {
   Button,
   Chip,
   IconButton,
-  SectionHeading,
   Select,
   Slider,
   Tooltip,
@@ -16,6 +15,7 @@ import Pitch from "./Pitch";
 
 export default function Panel({
   side,
+  panel,
   row,
   clip,
   cursor,
@@ -78,32 +78,17 @@ export default function Panel({
       aria-label={"Pitch " + side}
     >
       <article aria-label={"Pitch " + side} className="match-panel">
-        <div className="panel-head">
-          <div className="team-key" aria-label={"Team colors " + side}>
-            <Chip className="clip-letter" style={{ "--team-ink": focalInk }}>
-              {side}
-            </Chip>
-            <SectionHeading as="h2" className="focal-side">
-              {team || "No clip"}
-            </SectionHeading>
-          </div>
-          <div className="pitch-actions">
-            <output
-              aria-label={"Match clock " + side}
-              style={{ visibility: clip ? "visible" : "hidden" }}
-            >
+        <Disclosure className="pitch-disclosure" {...panel} triggerLabel={"Pitch " + side}
+          title={<span className="panel-head">
+            <span className="team-key" aria-label={"Team colors " + side}>
+              <Chip className="clip-letter" style={{"--team-ink":focalInk}}>{side}</Chip>
+              <span className="focal-side">{team || "No clip"}</span>
+            </span>
+            <output aria-label={"Match clock " + side} style={{visibility:clip ? "visible" : "hidden"}}>
               {clip ? `H${clip.half} ${matchClock}` : "—"}
             </output>
-            {onRemove && (
-              <IconButton
-                aria-label={"Remove pitch " + side}
-                onClick={onRemove}
-              >
-                ×
-              </IconButton>
-            )}
-          </div>
-        </div>
+          </span>}
+          actions={onRemove && <IconButton aria-label={"Remove pitch " + side} onClick={onRemove}>×</IconButton>}>
         <div className="field-meta">
           <span className="phase-name">{phase}</span>
           <Tooltip text={formationHint}>
@@ -247,6 +232,7 @@ export default function Panel({
             </Disclosure>
           )}
         </div>
+        </Disclosure>
       </article>
     </Card>
   );

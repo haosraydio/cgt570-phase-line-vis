@@ -47,7 +47,7 @@ def cold_guide(browser, url, width):
     page.get_by_role("button", name="Skip", exact=True).click()
     page.evaluate("scrollTo(0, 1600)")
     page.reload(wait_until="networkidle")
-    pitch = page.locator(".pitch-slot").first.bounding_box()
+    pitch = page.locator(".pitch-disclosure .surface-head").first.bounding_box()
     guide = page.locator(".tutorial-panel").bounding_box()
     assert pitch["y"] < 900 and pitch["y"] + pitch["height"] > 0
     assert 0 <= guide["y"] <= 900 - guide["height"] + 1
@@ -64,7 +64,7 @@ def verify(browser, url, width):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     delayed = []
     page.route("**/segments/*.json", lambda route: delayed.append(route))
-    page.goto(analysis_url(url), wait_until="domcontentloaded")
+    page.goto(analysis_url(url) + "&panels=-stats,pitchA,pitchB,timeline,metrics", wait_until="domcontentloaded")
     page.get_by_role("button", name="Skip", exact=True).click()
     expect(page.locator(".pitch-placeholder")).to_have_count(2)
     page.evaluate("document.fonts.ready")

@@ -19,6 +19,8 @@ def check(browser, url, width):
         page.get_by_role("button", name="FC Bayern München", exact=True).click()
     page.get_by_role("button", name="Deep dive").click()
     page.get_by_role("button", name="Skip", exact=True).click()
+    for name in ("Match stats", "Pitch A", "Timeline", "Shape metrics"):
+        page.get_by_role("button", name=name, exact=True).click()
     expect(page.locator("canvas.pitch")).to_have_count(1)
     expect(page.get_by_role("button", name="Simple", exact=True)).to_have_attribute("aria-pressed","true")
     # Each Simple value carries a full-clip trend and the shared current instant.

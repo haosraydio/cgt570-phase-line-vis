@@ -93,6 +93,9 @@ def check(browser, base, width):
     choices.first.click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
     expect(page.locator(".team-key .focal-side").last).to_have_text(club)
+    page.get_by_role("button",name="Match stats",exact=True).click()
+    expect(page.locator(".stats-teams")).to_have_text("1. FC KölnFC Bayern München")
+    expect(page.locator('.match-stats [data-stat="passes"]')).to_contain_text("461")
     saved = view(page)["slots"][1]["id"]
     assert saved.startswith("sc-")
     page.reload(wait_until="networkidle")
@@ -108,6 +111,8 @@ def check(browser, base, width):
     page.get_by_role("button", name="Remove pitch A").click()
     expect(page.locator("canvas.pitch")).to_have_count(1)
     expect(page.locator(".scoreboard")).to_contain_text(club)
+    expect(page.locator(".stats-teams")).to_contain_text(club)
+    expect(page.locator(".stats-source")).to_contain_text("A-Leagues")
     page.reload(wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
     expect(page.locator(".team-key .focal-side").first).to_have_text(club)

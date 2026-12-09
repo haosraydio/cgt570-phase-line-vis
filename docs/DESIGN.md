@@ -7,6 +7,7 @@ The directory supports finding a match. Stories share one dismissible region abo
 | Priority | Information | Placement and relationship |
 | --- | --- | --- |
 | Primary | Match identity | A dedicated scoreboard identifies pitch A’s fixture. Home and away flank the score, with competition and date on the same masthead. Navigation, mode and help occupy a separate utility row. |
+| Primary | Full-match comparison | Match stats sits between the scoreboard and pitch grid. Home is left and away is right, even when pitch A follows the away side. Each row places its label between tabular values and uses the same two team colors below. The wider part of the bar represents the larger share of that row’s total. |
 | Primary | Spatial view | Pitches A and B share equal columns and a common grid for team, clock, shape, field and symbols. A line and marker legend belongs to each pitch, using the same depth colors on both fields. Narrow screens retain the two-column comparison. |
 | Primary | Playback and time | A single Timeline card contains transport, time alignment, the clip lanes and their shared scrubber. The crest and A/B chip identify each lane. Ball progression has a saturated fill and darker outline. Marker shapes match the event key, and the playhead carries the time in the units of the active alignment. |
 | Secondary | Comparison setup | The vacant pitch position previews a comparison. It reserves the full pitch height and centers one recommendation over a faint field outline. Its chooser groups suggestions by relationship to A, then opens the full match catalog in the same dialog. Each suggestion is one keyboard-focusable row with a crest and a short reason for the pairing. The invitation underneath is hidden while the modal is open. |
@@ -18,13 +19,19 @@ Proximity connects controls with their effects. Common regions separate selectin
 
 The page preloads Inter and Geist Mono. If a face misses first paint, the browser can retain its fallback for that visit. The tutorial positions itself against the visible target and controls scroll restoration while open. Both choices keep a shared link stable on a cold connection.
 
+## Match stats and panel defaults
+
+Simple opens Match stats and folds the pitches, Timeline, Shape metrics and Display settings. Pro opens the analysis panels and folds Match stats. Manual choices take precedence in either mode. The optional `panels` URL parameter contains only explicit choices. The directory starts a fresh analysis visit. A missing stats pack leaves a quiet message and opens the first pitch by default.
+
+Stats use the fixture on the scoreboard throughout scrubbing, recovery alignment and cross-match comparison. Adding B keeps A’s figures. Removing A promotes B’s fixture and its stats. The card reserves the row heights while its file loads. Zero against zero has an unfilled track because neither side has a share. A tooltip on each label gives the definition and identifies the published or computed method.
+
 ## Borrowed patterns
 
 | Reference | Decision in Phase Line |
 | --- | --- |
 | [Apple HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout) and [Atlassian spacing](https://atlassian.design/foundations/spacing/) | One leading edge connects the clip identity, field and key. Small gaps connect labels with their values; 24 px separates tasks. |
 | [Material segmented buttons](https://developer.android.com/develop/ui/compose/components/segmented-button) | Simple/Pro and time alignment present mutually exclusive choices together, with a visible selected state. |
-| [Carbon accordion](https://carbondesignsystem.com/components/accordion/usage/) and [shadcn accordion](https://ui.shadcn.com/docs/components/radix/accordion) | A whole heading opens its section. The chevron stays at the trailing edge, settings expand vertically, and dismissal has a separate target. A pitch has no disclosure. |
+| [Carbon accordion](https://carbondesignsystem.com/components/accordion/usage/) and [shadcn accordion](https://ui.shadcn.com/docs/components/radix/accordion) | A whole heading opens its section. The chevron stays at the trailing edge, settings expand vertically, and dismissal has a separate target. A pitch uses its team identity as the disclosure heading. |
 | [Radix Accordion](https://www.radix-ui.com/primitives/docs/components/accordion), [Dialog](https://www.radix-ui.com/primitives/docs/components/dialog), [Select](https://www.radix-ui.com/primitives/docs/components/select), [Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) and [Tooltip](https://www.radix-ui.com/primitives/docs/components/tooltip) | Shared primitives provide disclosure state, keyboard tabs and focus-triggered explanations. The clip browser uses a native modal dialog with focus restoration. The tutorial uses the browser’s modeless top layer. Selects use a styled HTML picker where supported and a Radix listbox elsewhere. |
 | [Primer PageHeader](https://primer.style/product/components/page-header/guidelines/) and [Linear’s header redesign](https://linear.app/now/how-we-redesigned-the-linear-ui) | The 48 px navigation row groups Matches and the wordmark on the left, with mode and help on the right. All five interactive targets have the same 32 px height. |
 | [Opta match centre](https://theanalyst.com/articles/chelsea-vs-liverpool-stats-premier-league-live) | The fixture result introduces the analysis. Club crests, names and score form one line, with the competition and match date directly underneath. |

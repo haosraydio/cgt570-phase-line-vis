@@ -32,12 +32,14 @@ import Tutorial from "./Tutorial";
 import Card, { Disclosure } from "./Card";
 import CompareSlot, { comparisonIndex } from "./CompareSlot";
 import Scoreboard from "./Scoreboard";
+import MatchStats, { useMatchStats } from "./MatchStats";
 import { Measures, Transport, speeds } from "./Studio";
 import { Button, IconButton, SegmentedControl, TooltipProvider } from "./ui";
 import "./tokens.css";
 import "./base.css";
 import "./interface.css";
 import "./field-layout.css";
+import "./match-stats.css";
 
 const disclosures = {
   IDSSE: "Official optical tracking · 25 Hz · DFL / CC BY 4.0",
@@ -175,6 +177,23 @@ function Analysis({
     () => fixtureColors(fixtures, options.teamColors),
     [fixtures, options.teamColors],
   );
+  const [overrides, setOverrides] = useState(() => {
+    const tokens = new URLSearchParams(location.search).get("panels")?.split(",") || [];
+    return Object.fromEntries(tokens.filter(t => /^-?(stats|pitchA|pitchB|timeline|metrics|settings)$/.test(t))
+      .map(t => [t.replace(/^-/, ""), !t.startsWith("-")]));
+  });
+  function panel(key, fallback) {
+    return {open: overrides[key] ?? fallback, onOpenChange: open => {
+      const next = {...overrides, [key]:open};
+      setOverrides(next);
+      const url = new URL(location.href);
+      url.searchParams.set("panels", Object.entries(next).map(([name,on]) => (on ? "" : "-")+name).join(","));
+      history.replaceState(history.state, "", url);
+    }};
+  }
+  const statsPanel = panel("stats", !pro);
+  const stats = useMatchStats(fixtures[0]?.key, statsPanel.open);
+  const pitchDefault = pro || stats === null || stats?.rows.length === 0;
   const states = [
     useClip(ids[0], readClip),
     useClip(dual ? ids[1] : null, readClip),
@@ -537,10 +556,12 @@ function Analysis({
         </nav>
         <Scoreboard fixture={fixtures[0]} />
       </header>
-      <div className="pitch-grid">
+      <MatchStats fixture={fixtures[0]} data={stats} inks={inks} panel={statsPanel}/>
+      <div className="pitch-grid" data-collapsed={!panel("pitchA", pitchDefault).open}>
         {clips.slice(0, visible).map((clip, i) => (
           <Panel
               key={i}
+              panel={panel(i ? "pitchB" : "pitchA", pitchDefault)}
               row={index.byId.get(ids[i])}
               lineCount={counts[i]}
               activeDepth={activeDepth}
@@ -605,6 +626,7 @@ function Analysis({
         </p>
       )}
       <Transport
+        panel={panel("timeline", pro)}
         alignment={alignment}
         fixtures={fixtures}
         phases={options.phases}
@@ -625,6 +647,7 @@ function Analysis({
         duration={maxDuration}
       />
       <Measures
+        panel={panel("metrics", pro)}
         duration={maxDuration}
         percent={percent}
         recovery={recovery}
@@ -645,8 +668,8 @@ function Analysis({
           slots.some((s) => s.formation)) && (
           <p>Simple uses the default display. Your Pro settings are saved.</p>
         )}
-      {pro && (
-        <Card title="Display settings" className="display-card">
+      <Card title="Display settings" className="display-card" {...panel("settings", pro)}>
+        {pro ? <>
           <Disclosure className="settings-section" title="Clip selection" initialOpen={false}>
             <div className="settings-selectors">
               {ids.slice(0, visible).map((id, i) => (
@@ -691,8 +714,8 @@ function Analysis({
               restoreFocusedLine(defaults.count, next);
             }}
           />
-        </Card>
-      )}
+        </> : <Button onClick={() => switchMode(true)}>Open Pro display settings</Button>}
+      </Card>
       {editing != null && clips[editing] && (
         <FormationEditor
           onMatches={onMatches}
@@ -838,6 +861,7 @@ function App() {
   function navigate(view) {
     const url = new URL(location.href);
     url.hash = "";
+    url.searchParams.delete("panels");
     if (view) url.searchParams.set("view", JSON.stringify(view));
     else {
       url.searchParams.delete("view");

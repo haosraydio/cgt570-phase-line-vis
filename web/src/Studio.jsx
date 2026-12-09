@@ -237,6 +237,7 @@ function Lane({ clip, fixture, data, span, cursor, seek, pro, color, side, phase
 }
 
 export function Transport({
+  panel,
   clips,
   fixtures,
   spans,
@@ -291,7 +292,7 @@ export function Transport({
     );
   }
   return (
-    <Card title="Timeline" className="time studio-time">
+    <Card {...panel} title="Timeline" className="time studio-time">
       <div className="time-tools">
         <div className="transport">
           <Button
@@ -486,6 +487,7 @@ const PlotInk = React.memo(function PlotInk({ plot, a, b, dual }) {
   );
 });
 export function Measures({
+  panel,
   clips,
   spans,
   colors,
@@ -562,6 +564,7 @@ export function Measures({
   }
   return (
     <Card
+      {...panel}
       title="Shape metrics"
       id="metrics"
       actions={!pro && <Button onClick={more}>More detail</Button>}

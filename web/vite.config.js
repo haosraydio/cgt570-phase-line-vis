@@ -16,6 +16,7 @@ const cardName =
   /^players\/(?:sc-\d+|idsse-J03[A-Z0-9]+|metrica-[123])\/[\w-]+\.json$/;
 const recoveryName =
   /^recovery\/(?:index\.json|(?:sc-\d+|idsse-J03[A-Z0-9]+)(?:\.cards)?\.json\.gz)$/;
+const statsName = /^stats\/(?:sc-\d+|idsse-J03[A-Z0-9]+|metrica-[123])\.json$/;
 function processedAssets() {
   return {
     name: "processed-match-assets",
@@ -26,6 +27,7 @@ function processedAssets() {
           !(
             clipName.test(name) ||
             cardName.test(name) ||
+            statsName.test(name) ||
             recoveryName.test(name)
           ) ||
           !existsSync(join(root, name))
@@ -48,6 +50,9 @@ function processedAssets() {
           fileName: prefix + name,
           source: readFileSync(join(root, name)),
         });
+      for (const file of readdirSync(join(root, "stats"))) {
+        if (statsName.test("stats/" + file)) emit("stats/" + file);
+      }
       for (const file of readdirSync(join(root, "recovery"))) {
         if (recoveryName.test("recovery/" + file)) emit("recovery/" + file);
       }

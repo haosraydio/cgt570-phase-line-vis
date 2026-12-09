@@ -30,7 +30,9 @@ def main(url):
         )
         page.goto(analysis_url(url), wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
-        assert len([u for u in requested if "/segments/" in u]) == 2
+        assert len([u for u in requested if "/segments/" in u and "/stats/" not in u]) == 2
+        assert len([u for u in requested if "/segments/stats/" in u]) == 1
+        open_pro_settings(page)
         expect(page.locator("canvas.pitch")).to_have_count(2)
         clips = page.get_by_label("Clip A", exact=True)
         for name in ("SkillCorner", "IDSSE", "Metrica"):
