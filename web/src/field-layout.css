@@ -669,7 +669,7 @@
 .studio .panel-head .focal-side,.clip-identity-meta .phase-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .clip-identity-meta { display:flex; gap:var(--s2); align-items:center; min-width:0; font-size:var(--t13); line-height:var(--leading-body); font-weight:400; }
 .clip-duration { white-space:nowrap; color:var(--muted); }
-.studio .pitch-disclosure .change-clip { flex:none; margin-inline:var(--s2); }
+.studio .pitch-disclosure .change-clip { min-inline-size:104px; flex:none; margin-inline:var(--s2); }
 .studio .match-panel .field-meta { grid-template-columns:1fr auto; }
 .studio .field-meta .formation-estimate { justify-self:start; }
 @media (max-width:700px) {
