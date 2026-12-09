@@ -24,7 +24,9 @@ def analysis_url(url):
 
 def open_pro_settings(page):
     """Expose all disclosure bodies before exercising their individual controls."""
-    page.get_by_role("button", name="Pro", exact=True).click()
+    pro = page.get_by_role("button", name="Pro", exact=True)
+    if pro.get_attribute("aria-pressed") != "true":
+        pro.click()
     closed = page.locator(".display-card .surface-head h2 button[aria-expanded=false]")
     while closed.count():
         closed.first.click()

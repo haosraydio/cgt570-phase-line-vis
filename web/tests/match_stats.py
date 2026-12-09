@@ -32,6 +32,7 @@ def check(browser, base, width):
     before = [el.bounding_box() for el in (card, grid)]
     assert len(pending) == 1
     pending.pop().continue_()
+    page.unroute(pattern)
     expect(table).to_have_attribute("aria-busy", "false")
     page.wait_for_timeout(250)
     assert before == [el.bounding_box() for el in (card, grid)]
@@ -51,9 +52,9 @@ def check(browser, base, width):
     assert cls(page.evaluate("window.shifts")) == 0
     page.get_by_role("button", name="Pro", exact=True).click()
     page.get_by_role("button", name="Simple", exact=True).click()
-    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
     page.reload(wait_until="networkidle")
-    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
     page.close()
     assert not errors, errors
 

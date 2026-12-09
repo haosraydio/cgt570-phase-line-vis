@@ -75,6 +75,8 @@ def check(browser, url, width):
     cursor=page.get_by_label("Shared time").input_value()
     assert float(cursor)>0
     page.get_by_role("button",name="Simple",exact=True).click()
+    expect(page.get_by_role("button",name="Timeline",exact=True)).to_have_attribute("aria-expanded","false")
+    page.get_by_role("button",name="Timeline",exact=True).click()
     assert page.get_by_label("Shared time").input_value()==cursor
     page.get_by_role("button",name="More detail").click()
     page.get_by_role("button",name="Ball won",exact=True).click()

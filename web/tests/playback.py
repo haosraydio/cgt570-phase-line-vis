@@ -79,7 +79,13 @@ def main(url):
         slider.press("End")
 
         def pixels():
-            return hashlib.sha256(chart.screenshot(animations="disabled")).digest()
+            # Compare the actual drawing. Scrolling a scaled canvas can change the
+            # fractional screen crop without changing a single backing pixel.
+            bitmap = chart.evaluate("""async canvas => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                return canvas.toDataURL();
+            }""")
+            return hashlib.sha256(bitmap.encode("ascii")).digest()
 
         def change(label, action):
             before = pixels()

@@ -1,7 +1,8 @@
 """Measure the rendered Phase Line UI at desktop widths.
 
 Run against a production preview or the classroom site. Set PHASE_LINE_SCREENSHOTS
-to save each audited state and a JSON file of measured values. Values are CSS px.
+to save each state and its measurements. Geometry is in rendered viewport pixels
+at 100% browser zoom. Font inventory includes the effective size after CSS zoom.
 """
 
 import json
@@ -14,7 +15,8 @@ from playwright.sync_api import expect, sync_playwright
 
 from browser import launch_browser
 
-WIDTHS = (1280, 1440)
+VIEWPORTS = ((1280, 900), (1440, 900), (1512, 860))
+DESKTOP_SCALE = 0.75
 SPACES = (4, 8, 16, 24, 32, 48)
 HALF_PIXEL = 0.5
 
@@ -22,13 +24,16 @@ HALF_PIXEL = 0.5
 # and closed disclosures have no painted UI. SVG paths encode data in user units.
 INVENTORY = r"""() => {
   const sizes = new Set(), weights = new Set(), radii = new Set(), gaps = new Set();
-  const issues = new Map(), styles = new Set(), typeCounts = {};
+  const issues = new Map(), styles = new Set(), typeCounts = {}, effectiveSizes = new Set();
+  const scale = document.body.currentCSSZoom;
+  const spaces = [4,8,16,24,32,48];
+  // The original 12–14px tokens share a 15px desktop floor before zoom.
+  const leading = {15:20,16:24,20:24,24:32,32:36};
   const describe = e => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '');
   function flag(e, prop, value) {
     const key = prop + '=' + value + ' on ' + describe(e);
     if (!issues.has(key)) issues.set(key, (e.textContent || '').trim().slice(0, 40));
   }
-  const smallMeta = '.story-competition,.fixture-details,.fixture-score,.match-meta,.result-count,.pick-fixture,.clip-stamp,.attribution,.panel-head output,.trim-control output,.lane-clock,.playhead-label,.anchor-mark,.axis-labels,.metric-scale,.metric-times';
   const nodes = document.querySelectorAll('body *');
   for (const e of nodes) {
     if (e.closest('[hidden],[inert],select, [aria-hidden=true][data-state=closed]') && e.tagName !== 'SELECT') continue;
@@ -41,11 +46,12 @@ INVENTORY = r"""() => {
       sizes.add(cs.fontSize); weights.add(cs.fontWeight);
       typeCounts[cs.fontSize] = (typeCounts[cs.fontSize] || 0) + 1;
       styles.add([cs.fontSize,cs.fontWeight,cs.lineHeight].join('/'));
-      if (![12,13,14,16,20,24,32].includes(parseFloat(cs.fontSize))) flag(e,'font-size',cs.fontSize);
-      if (cs.fontSize === '12px' && !e.closest(smallMeta)) flag(e,'12px reading text',cs.fontSize);
+      if (!(parseFloat(cs.fontSize) in leading)) flag(e,'font-size',cs.fontSize);
+      const effective = parseFloat(cs.fontSize) * e.currentCSSZoom;
+      effectiveSizes.add(Number(effective.toFixed(3)));
+      if (effective < 10.99) flag(e,'effective font-size',effective);
       if (!['400','500','600'].includes(cs.fontWeight)) flag(e,'font-weight',cs.fontWeight);
-      const leading = {12:16,13:20,14:20,16:24,20:24,24:32,32:36};
-      if (parseFloat(cs.lineHeight) !== leading[parseFloat(cs.fontSize)]) flag(e,'line-height', cs.lineHeight);
+      if (leading[parseFloat(cs.fontSize)] !== parseFloat(cs.lineHeight)) flag(e,'line-height', cs.lineHeight);
       if (!/Inter|Geist|JetBrains Mono/i.test(cs.fontFamily)) flag(e,'font-family',cs.fontFamily);
       if (/\d/.test([...e.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n=>n.textContent).join('')) &&
           !cs.fontVariantNumeric.includes('tabular-nums')) flag(e,'font-variant-numeric',cs.fontVariantNumeric);
@@ -53,7 +59,7 @@ INVENTORY = r"""() => {
     for (const k of ['borderTopLeftRadius','borderTopRightRadius','borderBottomRightRadius','borderBottomLeftRadius']) {
       const val = cs[k];
       if (val === '0px') continue; // square edges, axes, separators
-      const pill = val === '50%' || (val.endsWith('px') && parseFloat(val) >= Math.min(r.width,r.height)/2);
+      const pill = val === '50%' || (val.endsWith('px') && parseFloat(val) >= Math.min(r.width,r.height)/(2 * e.currentCSSZoom));
       const token = ['6px','10px','12px'].includes(val) ? val : pill ? 'full' : val;
       radii.add(token);
       if (!['6px','10px','12px','full'].includes(token)) flag(e,k,val);
@@ -83,7 +89,7 @@ INVENTORY = r"""() => {
       const px = vertical ? b.top-a.bottom : b.left-a.right;
       if (Math.abs(px) <= .5) continue; // adjacent rows sharing a separator
       measuredGaps.add(Math.round(px*100)/100);
-      if (![4,8,16,24,32,48].some(n => Math.abs(n-px)<=.5)) flag(group,'sibling-gap',px);
+      if (!spaces.some(n => Math.abs(n*scale-px)<=.5)) flag(group,'sibling-gap',px);
     }
   }
   // Catch off-scale spaces in nested content as well as the main layout rails.
@@ -96,11 +102,11 @@ INVENTORY = r"""() => {
       const prev = children[i-1], next = children[i];
       const sameRow = Math.min(prev.bottom,next.bottom) > Math.max(prev.top,next.top);
       const sameColumn = Math.min(prev.right,next.right) > Math.max(prev.left,next.left);
-      if ((sameRow && Math.round(next.left-prev.right) === 3) ||
-          (sameColumn && Math.round(next.top-prev.bottom) === 3)) flag(parent,'sibling-gap',3);
+      if ((sameRow && Math.abs((next.left-prev.right) / scale - 3) < .12) ||
+          (sameColumn && Math.abs((next.top-prev.bottom) / scale - 3) < .12)) flag(parent,'sibling-gap',3);
     }
   }
-  return {sizes:[...sizes],typeCounts,weights:[...weights],radii:[...radii],gaps:[...gaps],
+  return {scale,effectiveSizes:[...effectiveSizes],sizes:[...sizes],typeCounts,weights:[...weights],radii:[...radii],gaps:[...gaps],
           styles:[...styles],measuredGaps:[...measuredGaps],issues:[...issues].map(([k,s]) => k + ' ('+s+')')};
 }"""
 
@@ -123,7 +129,7 @@ class Audit:
         self.record(label, round(spread, 3), spread <= HALF_PIXEL)
 
     def token_gap(self, label, gap, allowed=SPACES):
-        self.record(label, round(gap, 3), any(abs(gap - x) <= HALF_PIXEL for x in allowed))
+        self.record(label, round(gap, 3), any(abs(gap - x * DESKTOP_SCALE) <= HALF_PIXEL for x in allowed))
 
     def snapshot(self, name, target=None):
         self.state = name
@@ -132,12 +138,13 @@ class Audit:
         data = self.page.evaluate(INVENTORY)
         self.states[name] = data
         self.failures.extend(f"{self.width} / {name} / {error}" for error in data["issues"])
+        self.record("desktop scale", data["scale"], data["scale"] == DESKTOP_SCALE)
         width = self.page.evaluate("document.documentElement.scrollWidth")
         self.record("page width", width, width <= self.width)
         if self.folder:
             if target is not None:
                 target.scroll_into_view_if_needed()
-            self.page.screenshot(path=str(self.folder / f"{name}-{self.width}.png"), animations="disabled")
+            self.page.screenshot(path=str(self.folder / f"{name}-{self.width}.png"), animations="disabled", scale="css")
 
 
 def box(locator):
@@ -172,19 +179,19 @@ def check_workspace(a, count):
         box(p.locator(s))
         for s in (".workspace-nav", ".scoreboard", ".pitch-grid", ".studio-time", "#metrics")
     ]
-    a.record("back row height", nav["height"], abs(nav["height"] - 48) <= 1)
+    a.record("back row height", nav["height"], abs(nav["height"] - 48 * DESKTOP_SCALE) <= 1)
     nav_element = p.get_by_role("navigation", name="Analysis navigation")
     expect(nav_element.get_by_role("link", name="Phase Line home")).to_be_visible()
     expect(nav_element.locator("a, button")).to_have_count(5)
     for control in nav_element.locator("a, button, .mode-switch").all():
         bounds = box(control)
         label = control.get_attribute("aria-label") or control.inner_text()
-        a.record(label + " height", bounds["height"], abs(bounds["height"] - 32) <= HALF_PIXEL)
+        a.record(label + " height", bounds["height"], abs(bounds["height"] - 32 * DESKTOP_SCALE) <= HALF_PIXEL)
         a.aligned(label + " vertical center", bounds["y"] + bounds["height"]/2, nav["y"] + nav["height"]/2)
     back = nav_element.locator(".back").evaluate("e=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]")
-    a.record("back link type", back, back == ["14px", "500"])
+    a.record("back link type", back, back == ["15px", "500"])
     help_width = box(nav_element.locator(".guide-button"))["width"]
-    a.record("help width", help_width, abs(help_width - 32) <= HALF_PIXEL)
+    a.record("help width", help_width, abs(help_width - 32 * DESKTOP_SCALE) <= HALF_PIXEL)
     radius = nav_element.locator(".guide-button").evaluate("e=>getComputedStyle(e).borderRadius")
     a.record("help radius", radius, radius == "50%")
     crests = p.locator(".scoreboard .crest-well").evaluate_all("xs=>xs.map(e=>[e.offsetWidth,e.offsetHeight])")
@@ -199,18 +206,17 @@ def check_workspace(a, count):
     a.record("score type", score, score[:3] == ["20px", "tabular-nums", "600"] and score[3] < 0)
     divider = p.locator(".scoreboard").evaluate("e=>getComputedStyle(e).boxShadow")
     a.record("match bar has one divider", divider, divider.count("inset") == 1)
-    a.record("match bar height", bar["height"], 56 <= bar["height"] <= 64)
+    a.record("match bar height", bar["height"], 56 * DESKTOP_SCALE - HALF_PIXEL <= bar["height"] <= 64 * DESKTOP_SCALE + HALF_PIXEL)
     stats = box(p.locator(".match-stats"))
-    a.record("stats top", stats["y"], abs(stats["y"] - 128) <= HALF_PIXEL)
+    a.record("stats top", stats["y"], abs(stats["y"] - 128 * DESKTOP_SCALE) <= HALF_PIXEL)
     a.token_gap("stats to pitches", grid["y"] - stats["y"] - stats["height"])
     rails = [grid["x"], grid["x"] + grid["width"]]
-    expected_rails = [88, 1352] if a.width == 1440 else [32, 1248]
-    a.record("grid left and right", rails, all(abs(x - y) <= HALF_PIXEL for x, y in zip(rails, expected_rails)))
+    a.record("grid left and right", rails, abs(rails[0] - (a.width - rails[1])) <= HALF_PIXEL)
     a.aligned("page left rails", grid["x"], timeline["x"], metrics["x"], nav["x"], bar["x"])
     a.aligned("page right rails", *(b["x"] + b["width"] for b in (nav, bar, grid, timeline, metrics)))
     a.token_gap("scoreboard to stats", stats["y"] - bar["y"] - bar["height"])
     a.token_gap("timeline to metrics", metrics["y"] - timeline["y"] - timeline["height"])
-    a.record("timeline height", timeline["height"], timeline["height"] < 372)
+    a.record("timeline height", timeline["height"], timeline["height"] < 372 * DESKTOP_SCALE)
     if count == 1:
         slot, pitch = box(p.locator(".compare-empty")), box(cards.first)
         a.aligned("empty slot and pitch top", slot["y"], pitch["y"])
@@ -230,12 +236,22 @@ def check_workspace(a, count):
         legend = card.locator(".legend")
         expect(legend).to_have_count(1)
         key = box(legend)
+        height = p.viewport_size["height"]
+        if a.width in (1440, 1512):
+            a.record(f"pitch {index + 1} bottom / viewport", [outer["y"] + outer["height"], height],
+                     outer["y"] >= 0 and outer["y"] + outer["height"] <= height + HALF_PIXEL)
+        resolution = card.locator("canvas.pitch").evaluate("""c => {
+          const r = c.getBoundingClientRect();
+          return [c.width, c.height, r.width, r.height, Math.min(2, devicePixelRatio)];
+        }""")
+        a.record(f"pitch {index + 1} backing / rendered", resolution,
+                 all(resolution[i] >= resolution[i+2] * resolution[4] - 1 for i in range(2)))
         a.aligned(f"pitch {index + 1} left rails", head["x"], canvas["x"], key["x"])
         left = canvas["x"] - outer["x"]
         right = outer["x"] + outer["width"] - canvas["x"] - canvas["width"]
         a.token_gap(f"pitch {index + 1} inset", left, (16, 24))
         a.aligned(f"pitch {index + 1} balanced padding", left, right)
-        expected = outer["width"] - 2 * min((16, 24), key=lambda n: abs(left - n))
+        expected = outer["width"] - 2 * min((16 * DESKTOP_SCALE, 24 * DESKTOP_SCALE), key=lambda n: abs(left - n))
         a.record(
             f"pitch {index + 1} canvas / available",
             [canvas["width"], expected],
@@ -259,6 +275,48 @@ def check_workspace(a, count):
     rail = p.locator(".studio-time .lane-rail").first
     a.aligned("timeline title and lane", box(title)["x"], box(rail)["x"])
     expect(p.locator(".metric-cell .metric-plot svg")).to_have_count(3 if "simple" in a.state else 4)
+
+
+def check_stat_tracks(a, rows, pitch_colors):
+    # Use the source precision (xG is rounded only for display).
+    fixture = Path(__file__).resolve().parents[2] / "data/processed/stats/idsse-J03WMX.json"
+    values = {row["stat"]: row["values"] for row in json.loads(fixture.read_text())["rows"]}
+    assert len(values) == rows.count()
+    for row in rows.all():
+        stat = row.get_attribute("data-stat")
+        pair = values[stat]
+        reference = 100 if stat in ("possession", "accuracy") else max(pair) or 1
+        tracks = row.locator(".stat-track")
+        expect(tracks).to_have_count(2)
+        boxes = [box(track) for track in tracks.all()]
+        a.aligned(stat + " equal tracks", *(r["width"] for r in boxes))
+        a.aligned(stat + " track baseline", *(r["y"] for r in boxes))
+        middle = box(row)["x"] + box(row)["width"] / 2
+        a.aligned(stat + " mirrored tracks", middle - boxes[0]["x"] - boxes[0]["width"], boxes[1]["x"] - middle)
+        label = box(row.locator("[aria-description]").first)
+        a.aligned(stat + " label center", middle, label["x"] + label["width"] / 2)
+        ends = row.locator(".stat-number").evaluate_all("""xs => xs.map(e => {
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            const r = range.getBoundingClientRect();
+            return [r.left, r.right];
+        })""")
+        edge = box(row)
+        a.aligned(stat + " home value at outer edge", ends[0][0], edge["x"])
+        a.aligned(stat + " away value at outer edge", ends[1][1], edge["x"] + edge["width"])
+        for side, track in enumerate(tracks.all()):
+            fill = track.locator("i")
+            # A valid zero has a zero-width rectangle; Playwright bounding_box()
+            # can omit it, while getBoundingClientRect reports the anchored edge.
+            rect = fill.evaluate("e=>e.getBoundingClientRect().toJSON()")
+            bounds = boxes[side]
+            origin = bounds["x"] if side else bounds["x"] + bounds["width"]
+            a.aligned(f"{stat} side {side} inner origin", rect["left"] if side else rect["right"], origin)
+            a.aligned(f"{stat} side {side} length", rect["width"], bounds["width"] * pair[side] / reference)
+            color = fill.evaluate("e=>getComputedStyle(e).backgroundColor")
+            a.record(f"{stat} side {side} pitch color", color, color == pitch_colors[side])
+            background = track.evaluate("e=>getComputedStyle(e).backgroundColor")
+            a.record(f"{stat} side {side} track color", background, background not in ("transparent", "rgba(0, 0, 0, 0)", color))
 
 
 def audit_guide(a):
@@ -285,8 +343,11 @@ def audit_guide(a):
         panel.get_by_role("button", name="Done" if step == 5 else "Next", exact=True).click()
 
 
-def audit_width(browser, width, url, folder):
-    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+def audit_width(browser, width, height, url, folder):
+    # The MacBook-sized case also exercises Retina canvas backing stores.
+    page = browser.new_page(viewport={"width": width, "height": height},
+                            device_scale_factor=2 if width == 1512 else 1,
+                            reduced_motion="reduce")
     errors = []
     font_responses = []
     def record_font(response):
@@ -324,11 +385,11 @@ def audit_width(browser, width, url, folder):
     a.record(
         "dismiss extent",
         [close["width"], close["height"]],
-        all(28 <= v <= 32 for v in [close["width"], close["height"]]),
+        all(28 * DESKTOP_SCALE <= v <= 32 * DESKTOP_SCALE for v in [close["width"], close["height"]]),
     )
     free = close["x"] - trigger["x"] - trigger["width"]
     a.record(
-        "space between disclosure target and dismiss", round(free, 3), -HALF_PIXEL <= free <= 8 + HALF_PIXEL
+        "space between disclosure target and dismiss", round(free, 3), -HALF_PIXEL <= free <= 8 * DESKTOP_SCALE + HALF_PIXEL
     )
     a.aligned("header and disclosure leading edge", box(header)["x"], trigger["x"])
     team_list = page.locator(".team-list")
@@ -344,8 +405,8 @@ def audit_width(browser, width, url, folder):
     toggle.press("Enter")
     expect(toggle).to_have_attribute("aria-expanded", "false")
     a.snapshot("home-collapsed")
-    height = box(intro)["height"]
-    a.record("intro height", height, height <= 56)
+    intro_height = box(intro)["height"]
+    a.record("intro height", intro_height, intro_height <= 56 * DESKTOP_SCALE)
     toggle.press("Space")
     page.get_by_role("button", name="FC Bayern München", exact=True).click()
     a.snapshot("home-team", page.locator(".fixtures"))
@@ -374,13 +435,25 @@ def audit_width(browser, width, url, folder):
     a.snapshot("simple-stats-pitch-open")
     pitch_inks = page.locator(".pitch-card :is(.team-key .clip-letter,.opponent-key i)").evaluate_all(
         "els=>els.map(e=>getComputedStyle(e).getPropertyValue('--team-ink').trim())")
-    colors = rows.first.locator(".stat-bar i").evaluate_all(
-        "els=>els.map(e=>e.style.backgroundColor)")
     expected_colors = page.evaluate("inks=>inks.reverse().map(color=>{const e=document.createElement('i');e.style.color=color;return e.style.color})",pitch_inks)
-    a.record("home and away bar colors",colors,colors == expected_colors and len(colors)==2)
+    assert len(expected_colors) == 2
+    check_stat_tracks(a, rows, expected_colors)
+    stat_label = rows.first.locator("[aria-description]").first
+    stat_label.hover()
+    tooltip = page.locator(".ui-tooltip")
+    expect(tooltip).to_be_visible()
+    page.evaluate(FRAME)
+    tip, anchor = box(tooltip), box(stat_label)
+    a.record("stats tooltip scale", tooltip.evaluate("e=>e.currentCSSZoom"), tooltip.evaluate("e=>e.currentCSSZoom") == DESKTOP_SCALE)
+    a.record("stats tooltip horizontal overlap", [tip, anchor], tip["x"] < anchor["x"] + anchor["width"] and tip["x"] + tip["width"] > anchor["x"])
+    a.record("stats tooltip near label", [tip, anchor], min(abs(tip["y"]+tip["height"]-anchor["y"]), abs(anchor["y"]+anchor["height"]-tip["y"])) <= 16)
+    a.record("stats tooltip inside viewport", tip, 0 <= tip["x"] <= width-tip["width"]+HALF_PIXEL and 0 <= tip["y"] <= height-tip["height"]+HALF_PIXEL)
+    page.keyboard.press("Escape")
     mode(page,"Pro")
     page.evaluate("scrollTo(0,0)")
     expect(trigger("Match stats")).to_have_attribute("aria-expanded","false")
+    for name in ("Pitch A", "Timeline", "Shape metrics", "Display settings"):
+        expect(trigger(name)).to_have_attribute("aria-expanded", "true")
     a.snapshot("pro-stats-collapsed")
     a.aligned("collapsed disclosure height",box(stats)["height"],box(trigger("Timeline"))["height"])
     page.evaluate("""() => {window.statsShifts=[]; new PerformanceObserver(l=>{
@@ -390,13 +463,17 @@ def audit_width(browser, width, url, folder):
     trigger("Match stats").click()
     page.evaluate("scrollTo(0,0)")
     a.snapshot("pro-stats-expanded")
+    check_stat_tracks(a, rows, expected_colors)
     page.wait_for_timeout(550)
     a.aligned("scoreboard stays fixed on disclosure",masthead["y"],box(page.locator(".scoreboard"))["y"])
     shift = page.evaluate("window.statsShifts.reduce((sum,n)=>sum+n,0)")
     a.record("unexpected layout shift on disclosure",shift,shift == 0)
     mode(page,"Simple")
     expect(trigger("Match stats")).to_have_attribute("aria-expanded","true")
+    for name in ("Pitch A", "Timeline", "Shape metrics", "Display settings"):
+        expect(trigger(name)).to_have_attribute("aria-expanded", "false")
     trigger("Match stats").click()
+    trigger("Pitch A").click()
     trigger("Timeline").click()
     trigger("Shape metrics").click()
     page.evaluate("scrollTo(0,0)")
@@ -426,7 +503,7 @@ def audit_width(browser, width, url, folder):
         expect(row.locator(".directory-mark")).to_be_visible()
         expect(row.locator(".clip-reason")).to_be_visible()
     dw = box(dialog)["width"]
-    a.record("dialog width", dw, 640 <= dw <= 720)
+    a.record("dialog width", dw, 640 * DESKTOP_SCALE <= dw <= 720 * DESKTOP_SCALE)
     close = dialog.get_by_role("button", name="Close clip browser")
     ring = close.evaluate("e => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle !== 'none'")
     a.record("close focus ring on pointer open", ring, not ring)
@@ -482,9 +559,10 @@ def audit_width(browser, width, url, folder):
     a.snapshot("pro-timeline", timeline)
     ticks = timeline.locator(".axis-labels > span")
     for tick in ticks.all():
-        expect(tick).to_have_css("font-size", "12px")
+        assert tick.evaluate("e=>parseFloat(getComputedStyle(e).fontSize) * e.currentCSSZoom >= 10.99")
         expect(tick).to_have_css("font-variant-numeric", "tabular-nums")
-        assert box(tick)["height"] <= box(timeline.locator(".axis-labels"))["height"] + HALF_PIXEL
+        tick_height, axis_height = box(tick)["height"], box(timeline.locator(".axis-labels"))["height"]
+        a.record("axis reserves tick height", [tick_height, axis_height], tick_height <= axis_height + HALF_PIXEL)
     label = box(timeline.locator(".playhead-label"))
     for lane in timeline.locator(".lane").all():
         rail, cursor = box(lane.locator(".lane-rail")), box(lane.locator(".cursor-mark"))
@@ -536,12 +614,12 @@ def audit_width(browser, width, url, folder):
     a.aligned("slider width spread", *sliders)
     rows = settings.locator(".setting-row:visible")
     widths = rows.evaluate_all("xs=>xs.map(e=>e.getBoundingClientRect().width)")
-    a.record("maximum settings row width", max(widths), max(widths) <= 560 + HALF_PIXEL)
+    a.record("maximum settings row width", max(widths), max(widths) <= 560 * DESKTOP_SCALE + HALF_PIXEL)
     heights = rows.evaluate_all("xs => xs.map(e=>e.getBoundingClientRect().height)")
     a.record(
         "settings row heights",
         sorted(set(heights)),
-        bool(heights) and all(abs(h - 40) <= HALF_PIXEL for h in heights),
+        bool(heights) and all(abs(h - 40 * DESKTOP_SCALE) <= HALF_PIXEL for h in heights),
     )
     settings.get_by_role("button", name="Display settings", exact=True).click()
     page.get_by_role("button", name="Timeline", exact=True).click()
@@ -549,7 +627,7 @@ def audit_width(browser, width, url, folder):
     a.snapshot("pro-settings-collapsed", settings)
     for section in (page.locator(".studio-time"), page.locator("#metrics"), settings):
         height = box(section)["height"]
-        a.record("collapsed " + section.get_attribute("aria-label"), height, height <= 56)
+        a.record("collapsed " + section.get_attribute("aria-label"), height, height <= 56 * DESKTOP_SCALE)
     page.get_by_label("Inspect player A", exact=True).select_option(index=1)
     player = page.get_by_role("dialog")
     expect(player.get_by_text("Distance", exact=True)).to_be_visible()
@@ -586,7 +664,7 @@ def main(url):
         folder.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = launch_browser(p)
-        results = [audit_width(browser, width, url, folder) for width in WIDTHS]
+        results = [audit_width(browser, w, h, url, folder) for w, h in VIEWPORTS]
         browser.close()
     if folder:
         (folder / "measurements.json").write_text(json.dumps({a.width: a.states for a in results}, indent=2))
@@ -597,6 +675,7 @@ def main(url):
             "match bar height",
             "stats top",
             "pitch 1 canvas / available",
+            "pitch 1 backing / rendered",
             "timeline height",
             "timeline title and lane",
         ):

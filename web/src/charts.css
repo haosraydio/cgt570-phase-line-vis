@@ -489,3 +489,9 @@
   .studio-time .transport .speed-control input { width: clamp(32px, 10vw, 48px); }
   .speed-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+@media (max-width:480px) {
+  /* Pro's event selector and clock need two lines on a phone. Keep their
+     space when a clip is loading or the selected filters have no results. */
+  .studio.pro .lane-meta { min-height:48px; }
+  .studio.pro .lane-skeleton { height:108px; }
+}

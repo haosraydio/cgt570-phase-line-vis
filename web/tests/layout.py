@@ -119,11 +119,31 @@ def verify(browser, url, width):
 
     open_pro_settings(page)
     check("mode")
+    def chart_sections():
+        return page.locator(".studio-time, #metrics, .display-card").evaluate_all(
+            """sections => sections.map(e => {
+                const r = e.getBoundingClientRect();
+                // The settings body can gain new controls for a different source.
+                return e.matches(".display-card") ? [r.top + scrollY] : [r.top + scrollY, r.height];
+            })"""
+        )
+
+    # Replacing a missing lane or a metric dash must preserve the surrounding
+    # workspace, including sections that are below the pitches at this width.
+    loaded_sections = chart_sections()
+
+    def assert_chart_sections(label):
+        current = chart_sections()
+        assert len(current) == len(loaded_sections) == 3
+        for before, after in zip(loaded_sections, current):
+            assert all(abs(a-b) <= 0.5 for a, b in zip(before, after)), (width, label, loaded_sections, current)
+
     picker("Match A").select_option("idsse-J03WN1")
     expect(
         page.get_by_text("No segments match these filters.", exact=True)
     ).to_be_visible()
     check("zero segments")
+    assert_chart_sections("missing A")
     if width == 1280:
         shared = browser.new_page()
         shared.goto(page.url, wait_until="networkidle")
@@ -138,6 +158,7 @@ def verify(browser, url, width):
         shared.close()
     picker("Match A").select_option("idsse-J03WMX")
     expect(page.locator("canvas.pitch")).to_have_count(2)
+    assert_chart_sections("restored A")
     card_requests = []
     page.route("**/segments/players/**/*.json", lambda r: card_requests.append(r))
     picker("Inspect player A").select_option(index=1)
