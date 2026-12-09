@@ -92,6 +92,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/stories.py
 ./.venv/bin/python web/tests/studio.py
 ./.venv/bin/python web/tests/comparison_browser.py
+./.venv/bin/python web/tests/pixel_audit.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -111,13 +112,14 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/stories.py
 .\.venv\Scripts\python.exe web/tests/studio.py
 .\.venv\Scripts\python.exe web/tests/comparison_browser.py
+.\.venv\Scripts\python.exe web/tests/pixel_audit.py
 ```
 
-All ten browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All twelve browser suites default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 
-The 9 December workspace release passed the production build, processed-data validator, 11 JavaScript unit tests, four Python recovery tests and 11 Playwright suites on macOS. At viewport widths of 390, 1280, 1440 and 1920 px, delayed loads, filter changes and player inspection produced 0.000 px measured slot movement and 0.000000 cumulative layout shift. Playback measured 60.0 canvas draws/s at 0.5×, 1× and 2×. The comparison browser regression selects a SkillCorner clip beside an IDSSE clip, restores both from the URL, then opens recovery windows and promotes B to A. See [the workspace design](DESIGN.md).
+The 9 December workspace release passed the production build, processed-data validator, 11 JavaScript unit tests, four Python recovery tests and 12 Playwright suites on macOS. At viewport widths of 390, 1280, 1440 and 1920 px, delayed loads, filter changes and player inspection produced 0.000 px measured slot movement and 0.000000 cumulative layout shift. Playback measured 60.0 canvas draws/s at 0.5×, 1× and 2×. The comparison browser regression selects a SkillCorner clip beside an IDSSE clip, restores both from the URL, then opens recovery windows and promotes B to A. The desktop [pixel audit](PIXEL_AUDIT.md) covers 19 interaction states at 1280 and 1440 px, including guide hit testing, full-width fields, shared edges and typography. See [the workspace design](DESIGN.md).
 
 The original Step 4 validation ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
 

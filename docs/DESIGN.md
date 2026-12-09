@@ -7,13 +7,28 @@ The directory supports finding a match. Stories share one dismissible region abo
 | Priority | Information | Placement and relationship |
 | --- | --- | --- |
 | Primary | Match identity | A dedicated scoreboard identifies pitch A’s fixture. Home and away flank the score, with competition and date on the same masthead. Navigation, mode and help occupy a separate utility row. |
-| Primary | Spatial view | Pitches A and B share equal columns and a common grid for team, clock, shape, field and symbols. A shared line legend serves both fields. Narrow screens retain the two-column comparison. |
+| Primary | Spatial view | Pitches A and B share equal columns and a common grid for team, clock, shape, field and symbols. A line and marker legend belongs to each pitch, using the same depth colors on both fields. Narrow screens retain the two-column comparison. |
 | Primary | Playback and time | A single Timeline card contains transport, time alignment, the clip lanes and their shared scrubber. One letter and team color follow each clip from its lane to the measurements. |
 | Secondary | Comparison setup | The vacant pitch position previews a comparison. Its chooser groups suggestions by relationship to A, then opens the full match catalog in the same dialog. Filters and results stay together. |
-| Secondary | Measurements | A shared Shape metrics card follows the timeline. The current readings lead, followed in Pro by plots on a common time axis. Distinct strokes identify A and B even when they use the same club color. |
+| Secondary | Measurements | A shared Shape metrics card follows the timeline. Simple pairs three current readings with trend lines. Pro adds a fourth metric, labeled shared time axes and a shaded difference between the clips. Distinct strokes identify A and B even when they use the same club color. |
 | Tertiary | Display configuration | Pro groups clip selection, formation, exposure, layers and colors under Display settings. Each disclosure uses the same heading and keyboard behavior. |
 | Tertiary | Help and metadata | The guide stays with the mode switch. Event provenance belongs to its marker, pitch provenance to its field, and metric definitions to their readings. |
 
 Proximity connects controls with their effects. Common regions separate selecting clips, reading the field, moving time and measuring shape. Similar placement, lettering, color and stroke carry the same clip identity across these regions. Simple and Pro share their pitch geometry.
 
-The page preloads IBM Plex Sans and Mono. If a face misses first paint, the browser can retain its fallback for that visit. The tutorial positions itself against the visible target and controls scroll restoration while open. Both choices keep a shared link stable on a cold connection.
+The page preloads Inter and Geist Mono. If a face misses first paint, the browser can retain its fallback for that visit. The tutorial positions itself against the visible target and controls scroll restoration while open. Both choices keep a shared link stable on a cold connection.
+
+## Borrowed patterns
+
+| Reference | Decision in Phase Line |
+| --- | --- |
+| [Apple HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout) and [Atlassian spacing](https://atlassian.design/foundations/spacing/) | One leading edge connects the clip identity, field and key. Small gaps connect labels with their values; 24 px separates tasks. |
+| [Material segmented buttons](https://developer.android.com/develop/ui/compose/components/segmented-button) | Simple/Pro and time alignment present mutually exclusive choices together, with a visible selected state. |
+| [Carbon accordion](https://carbondesignsystem.com/components/accordion/usage/) and [shadcn accordion](https://ui.shadcn.com/docs/components/radix/accordion) | A whole heading opens its section. The chevron stays at the trailing edge, settings expand vertically, and dismissal has a separate target. A pitch has no disclosure. |
+| [Radix Accordion](https://www.radix-ui.com/primitives/docs/components/accordion), [Dialog](https://www.radix-ui.com/primitives/docs/components/dialog), [Select](https://www.radix-ui.com/primitives/docs/components/select), [Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) and [Tooltip](https://www.radix-ui.com/primitives/docs/components/tooltip) | Shared primitives provide disclosure state, keyboard tabs and focus-triggered explanations. The clip browser uses a native modal dialog with focus restoration. The tutorial uses the browser’s modeless top layer. Selects use a styled HTML picker where supported and a Radix listbox elsewhere. |
+| [Primer ActionList](https://primer.style/product/components/action-list/) | Each club has one selectable row, a leading crest, a quiet league heading and a selected-row tint. The directory uses page scrolling. |
+| [The Athletic’s Chalk design system](https://mattnoe.com/work/ta-product-design) | Shared controls use the same typography and spacing on the home page, in analysis and in dialogs. The browser audit checks the resulting pixels across all three surfaces. |
+| [Geist typography](https://vercel.com/geist/typography) | Type roles combine size, weight and leading. Inter serves interface text and tabular data, with Geist Mono reserved for compact numeric readouts. |
+| [FotMob match centre](https://www.fotmob.com/matches/1-fc-koln-vs-bayern-munchen/2ue2rs) and [The Athletic’s match dashboards](https://johnspacemuller.substack.com/p/premier-league-match-dashboards) | Keep teams, result and date together for a quick score check. Place formation with the team on its pitch. The 64 px bar is a Phase Line measurement. |
+| [Opta match momentum](https://theanalyst.com/articles/what-is-match-momentum) and [StatsBomb IQ freeze-frame viewer](https://blogarchive.statsbomb.com/news/statsbomb-360-freeze-frame-viewer-a-new-release-in-statsbomb-iq/) | Put event markers on the time profile and connect a selected instant with its spatial evidence. The Phase Line band measures tracked ball progression toward goal. |
+| [Carbon chart axes and labels](https://carbondesignsystem.com/data-visualization/axes-and-labels/) | Readings retain units, comparisons share time ticks, and gaps in observation break the plotted series. Simple shows a trend beside each current measurement. |

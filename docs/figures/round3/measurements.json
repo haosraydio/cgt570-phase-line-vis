@@ -1,0 +1,2140 @@
+{
+  "1280": {
+    "home-expanded": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "32px",
+        "12px",
+        "13px",
+        "20px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "14px/400/20px",
+        "12px/400/16px",
+        "16px/600/24px",
+        "13px/400/20px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16,
+        8
+      ],
+      "issues": [],
+      "page width": 1280,
+      "directory heading text tops": 0,
+      "intro and directory": 0,
+      "intro to directory": 24,
+      "nested directory card": 0,
+      "chevron vertical center": 0.0,
+      "chevron trailing inset": 24,
+      "dismiss extent": [
+        32,
+        32
+      ],
+      "space between disclosure target and dismiss": 0,
+      "header and disclosure leading edge": 0,
+      "directory overflow": 0
+    },
+    "home-collapsed": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "20px",
+        "12px",
+        "13px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "16px/600/24px",
+        "12px/400/16px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        8,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "intro height": 48
+    },
+    "home-team": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "32px",
+        "12px",
+        "13px",
+        "20px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "14px/400/20px",
+        "12px/400/16px",
+        "16px/600/24px",
+        "13px/400/20px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/600/20px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16,
+        8
+      ],
+      "issues": [],
+      "page width": 1280,
+      "directory heading text tops": 0
+    },
+    "guide-1": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "guide-2": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "minimum viewport inset": 32,
+      "intercepted buttons": []
+    },
+    "guide-3": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "guide-4": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "minimum viewport inset": 32,
+      "intercepted buttons": []
+    },
+    "guide-5": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "simple-single": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 236,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        568,
+        568
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "simple-pair": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "14px/400/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 312,
+      "pitch top edges": 0,
+      "pitch widths": 0,
+      "between pitches": 16,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        568,
+        568
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 16,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        568,
+        568
+      ],
+      "pitch 2 field to legend": 8,
+      "pitch 2 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "simple-metrics": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "14px/400/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280
+    },
+    "compare-suggestions": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "20px/600/24px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "dialog width": 688,
+      "close focus ring on pointer open": false,
+      "dialog title and content": 0
+    },
+    "compare-browse": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "20px/600/24px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "styled filter Competition": true,
+      "styled filter Team": true,
+      "styled filter Phase type": true,
+      "incorrect singular": []
+    },
+    "pro-pair": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 312,
+      "pitch top edges": 0,
+      "pitch widths": 0,
+      "between pitches": 16,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        568,
+        568
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 16,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        568,
+        568
+      ],
+      "pitch 2 field to legend": 8,
+      "pitch 2 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "pro-timeline": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280
+    },
+    "pro-metrics": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280
+    },
+    "pro-settings-expanded": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "settings row heights": [
+        40
+      ]
+    },
+    "pro-settings-collapsed": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "collapsed Timeline": 40,
+      "collapsed Shape metrics": 40,
+      "collapsed Display settings": 40
+    },
+    "player-card": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "24px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "24px/400/32px",
+        "20px/600/24px",
+        "14px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1280,
+      "console errors": []
+    }
+  },
+  "1440": {
+    "home-expanded": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "32px",
+        "12px",
+        "13px",
+        "20px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "14px/400/20px",
+        "12px/400/16px",
+        "16px/600/24px",
+        "13px/400/20px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16,
+        8
+      ],
+      "issues": [],
+      "page width": 1440,
+      "directory heading text tops": 0,
+      "intro and directory": 0,
+      "intro to directory": 24,
+      "nested directory card": 0,
+      "chevron vertical center": 0.0,
+      "chevron trailing inset": 24,
+      "dismiss extent": [
+        32,
+        32
+      ],
+      "space between disclosure target and dismiss": 0,
+      "header and disclosure leading edge": 0,
+      "directory overflow": 0
+    },
+    "home-collapsed": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "20px",
+        "12px",
+        "13px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "16px/600/24px",
+        "12px/400/16px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        8,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "intro height": 48
+    },
+    "home-team": {
+      "sizes": [
+        "24px",
+        "14px",
+        "16px",
+        "32px",
+        "12px",
+        "13px",
+        "20px"
+      ],
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "14px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "14px/400/20px",
+        "12px/400/16px",
+        "16px/600/24px",
+        "13px/400/20px",
+        "20px/600/24px",
+        "12px/500/16px",
+        "13px/600/20px",
+        "13px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16,
+        8
+      ],
+      "issues": [],
+      "page width": 1440,
+      "directory heading text tops": 0
+    },
+    "guide-1": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "guide-2": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "minimum viewport inset": 88,
+      "intercepted buttons": []
+    },
+    "guide-3": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "guide-4": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "minimum viewport inset": 88,
+      "intercepted buttons": []
+    },
+    "guide-5": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "minimum viewport inset": 16,
+      "intercepted buttons": []
+    },
+    "simple-single": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "20px/600/24px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 236,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        592,
+        592
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "simple-pair": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "14px/400/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 312,
+      "pitch top edges": 0,
+      "pitch widths": 0,
+      "between pitches": 16,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        592,
+        592
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 16,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        592,
+        592
+      ],
+      "pitch 2 field to legend": 8,
+      "pitch 2 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "simple-metrics": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "13px/500/16px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "14px/400/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440
+    },
+    "compare-suggestions": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "20px/600/24px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "dialog width": 688,
+      "close focus ring on pointer open": false,
+      "dialog title and content": 0
+    },
+    "compare-browse": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "20px/600/24px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "styled filter Competition": true,
+      "styled filter Team": true,
+      "styled filter Phase type": true,
+      "incorrect singular": []
+    },
+    "pro-pair": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "back row height": 40,
+      "club names": [
+        [
+          "16px",
+          "600"
+        ],
+        [
+          "16px",
+          "600"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums"
+      ],
+      "match bar height": 64,
+      "pitches top": 128,
+      "page left rails": 0,
+      "page right rails": 0,
+      "scoreboard to pitches": 24,
+      "timeline to metrics": 24,
+      "timeline height": 312,
+      "pitch top edges": 0,
+      "pitch widths": 0,
+      "between pitches": 16,
+      "pitch 1 left rails": 0,
+      "pitch 1 inset": 16,
+      "pitch 1 balanced padding": 0,
+      "pitch 1 canvas / available": [
+        592,
+        592
+      ],
+      "pitch 1 field to legend": 8,
+      "pitch 1 collapsible": 0,
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 16,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        592,
+        592
+      ],
+      "pitch 2 field to legend": 8,
+      "pitch 2 collapsible": 0,
+      "timeline title and lane": 0
+    },
+    "pro-timeline": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440
+    },
+    "pro-metrics": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440
+    },
+    "pro-settings-expanded": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "32px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "14px/600/20px",
+        "13px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "settings row heights": [
+        40
+      ]
+    },
+    "pro-settings-collapsed": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "collapsed Timeline": 40,
+      "collapsed Shape metrics": 40,
+      "collapsed Display settings": 40
+    },
+    "player-card": {
+      "sizes": [
+        "13px",
+        "16px",
+        "20px",
+        "12px",
+        "14px",
+        "24px"
+      ],
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "10px",
+        "full",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "4px",
+        "16px"
+      ],
+      "styles": [
+        "13px/500/20px",
+        "16px/500/24px",
+        "16px/600/24px",
+        "20px/500/24px",
+        "12px/400/16px",
+        "13px/600/16px",
+        "12px/500/16px",
+        "13px/400/20px",
+        "12px/600/16px",
+        "14px/400/20px",
+        "24px/400/32px",
+        "20px/600/24px",
+        "14px/500/20px"
+      ],
+      "measuredGaps": [
+        24,
+        16
+      ],
+      "issues": [],
+      "page width": 1440,
+      "console errors": []
+    }
+  }
+}

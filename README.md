@@ -4,22 +4,22 @@ A Purdue CGT 570 group project for comparing short football phases. Both teams u
 
 From the repository root, run `npm --prefix web ci` then `npm --prefix web run dev`. Open the local address Vite prints. The committed clips run offline after dependency installation. Build with `npm --prefix web run build`.
 
-Use the repo `.venv` for Python. All ten browser tests use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
+Use the repo `.venv` for Python. All twelve browser suites use installed Chrome on macOS and Edge on Windows when `PLAYWRIGHT_CHANNEL` is unset. Set it to `chrome` or `msedge` to select either browser explicitly. An empty value or `chromium` uses Playwright's bundled Chromium, which must be installed with the venv's `python -m playwright install chromium`. The tests default to the production preview at `http://127.0.0.1:4173/`. See [setup and test commands for both platforms](docs/STATUS.md#run-and-validate) and the [data regeneration instructions](DATA.md).
 
 
 ## Playback and clip layers
 
 Choose a team and fixture, then **Deep dive**. Open a story to start with its measured pair. **← Matches** returns to the directory. The reading guide opens on each new analysis visit and **?** reopens it.
 
-**Simple** shows a pitch, a recommended comparison, playback, a live reading and three shape measurements. **+ Add comparison** accepts the recommendation. **Pro** adds recommendations grouped by same match, same team and other matches, frame stepping, playback speeds from 0.25× to 4×, event marks, paired metric curves and display controls. Use **Browse all matches** in either mode to search fixtures and filter clips by competition, focal team or phase type. Each pitch keeps its own match and source when you share the URL. Click **×** on a pitch to keep the other clip. The mode switch preserves the selection and cursor. Shared links carry the mode, and the browser remembers the last choice.
+**Simple** shows a pitch, a recommended comparison, playback, a live reading and three shape measurements with a trend beside each reading. **+ Add comparison** accepts the recommendation. **Pro** adds recommendations grouped by same match, same team and other matches, frame stepping, playback speeds from 0.25× to 4×, event marks, paired metric curves and display controls. Use **Browse all matches** in either mode to search fixtures and filter clips by competition, focal team or phase type. Each pitch keeps its own match and source when you share the URL. Click **×** on a pitch to keep the other clip. The mode switch preserves the selection and cursor. Shared links carry the mode, and the browser remembers the last choice.
 
-**Phase start** compares elapsed seconds. A shorter clip stops at its end. **Ball won** aligns windows at the recorded possession win. **Clip progress** in Pro compares progress through each clip. The strip in each lane follows the ball toward or away from the attacking goal. Hover over a tick for its event and match time. The longest back-line step is inferred from tracking. Move over a Pro metric chart to inspect that instant on both pitches. Solid and dashed traces identify A and B when both pitches follow the same team.
+**Phase start** compares elapsed seconds. A shorter clip stops at its end. **Ball won** aligns windows at the recorded possession win. **% of clip** in Pro compares progress through each clip. The strip in each lane follows the ball toward or away from the attacking goal. Hover over a tick for its event and match time. The longest back-line step is inferred from tracking. Move over a Pro metric chart to inspect that instant on both pitches. Solid and dashed traces identify A and B when both pitches follow the same team.
 
 Click a shirt to read its card. **Isolate** focuses the pitch on the selection. Escape or another click on the shirt clears it. Distance and sprints can be read to the cursor or across the full match. Pro offers team and player heatmaps, growing trajectories, exposure controls, team colors and manual formation templates under **Display settings**. Simple renders the default display and preserves Pro preferences.
 
 **Est. shape** gives the closest standard formation over the full clip. **Unresolved** indicates insufficient coverage or a tie. [Method and limits](docs/DECISIONS.md#estimated-clip-formation)
 
-The [workspace information architecture](docs/DESIGN.md) describes the directory, scoreboard, analysis controls and disclosure hierarchy.
+The [workspace information architecture](docs/DESIGN.md) describes the directory, scoreboard, analysis controls and disclosure hierarchy. The [pixel audit](docs/PIXEL_AUDIT.md) records the dimensions and keyboard and pointer checks for the classroom release.
 
 ## Deployment
 
