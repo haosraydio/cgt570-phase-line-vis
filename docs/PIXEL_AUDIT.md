@@ -4,6 +4,19 @@ The audit follows a classroom visit in a fresh Chrome context at 1280 × 900 and
 
 The test inventories computed font sizes, weights, line heights and families for painted text and form controls, tabular settings on numeric text, nonzero corner radii, and nonzero flex/grid gaps. Bounding boxes independently measure section and pitch alignment, true inter-card gutters, title-to-lane and canvas-to-legend alignment, field width, dialog width, and disclosure hit areas. For each guide step, the center of every guide button must hit that button through `document.elementFromPoint`. The test also clicks Back and Next at the mode switch, where the previous scoreboard intercepted input.
 
+## Round 6 classroom release
+
+Fresh signed-out Chrome sessions on Sites version 16 passed all 24 desktop states at each width. The card starts at y = 128 px, directly below the 48 px navigation row and 56 px scoreboard. Its left and right edges matched the pitch grid exactly at both widths. Stat rows had 8 px between them. The collapsed header measured 40 px, matching the Timeline disclosure. In the Köln–Bayern fixture, home red and away blue matched the pitch inks even though pitch A followed Bayern.
+
+| Live state | 1280 px | 1440 px |
+| --- | --- | --- |
+| Simple with full-match stats open | [Stats first](figures/round6/simple-stats-expanded-1280.png) | [Stats first](figures/round6/simple-stats-expanded-1440.png) |
+| Simple after opening pitch A | [Opened pitch](figures/round6/simple-stats-pitch-open-1280.png) | [Opened pitch](figures/round6/simple-stats-pitch-open-1440.png) |
+| Pro with stats folded | [Analysis](figures/round6/pro-stats-collapsed-1280.png) | [Analysis](figures/round6/pro-stats-collapsed-1440.png) |
+| Pro after opening Match stats | [Full-match comparison](figures/round6/pro-stats-expanded-1280.png) | [Full-match comparison](figures/round6/pro-stats-expanded-1440.png) |
+
+Opening stats recorded zero unexpected layout shift. Holding the stats response past first paint, then releasing it, moved the pitch grid by 0 px. The layout suite measured 0.000 px maximum slot movement at 390, 1280, 1440 and 1920 px. Playback measured 60.0 moving canvas draws/s at 0.5×, 1× and 2×, with a 16.7 ms median interval. Both desktop audits reported no console errors. [Full measurement inventory](figures/round6/measurements.json)
+
 ## Round 5 classroom release
 
 Sites version 15 and the local production preview returned identical measurements for all 20 states at both viewport widths. Fresh Chrome sessions reported no console errors. The font check inspects the first computed family on the page body and a player metric, the font request’s HTTP status and the face Chrome used to draw the metric’s glyphs.

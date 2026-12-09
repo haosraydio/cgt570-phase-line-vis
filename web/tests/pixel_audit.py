@@ -370,7 +370,7 @@ def audit_width(browser, width, url, folder):
         a.token_gap("stat row gap",second["y"]-first["y"]-first["height"],(8,))
     trigger("Pitch A").click()
     expect(page.locator("canvas.pitch")).to_have_count(1)
-    page.evaluate("scrollTo(0,0)")
+    page.locator(".pitch-grid").evaluate("e => scrollTo(0, scrollY + e.getBoundingClientRect().top - 128)")
     a.snapshot("simple-stats-pitch-open")
     pitch_inks = page.locator(".pitch-card :is(.team-key .clip-letter,.opponent-key i)").evaluate_all(
         "els=>els.map(e=>getComputedStyle(e).getPropertyValue('--team-ink').trim())")
