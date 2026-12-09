@@ -7,6 +7,34 @@ from playwright.sync_api import expect, sync_playwright
 from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
 
+def same_image(page, first, second):
+    if first == second:
+        return True
+    # Chrome can rasterize a few stroke-edge pixels differently after readback.
+    # Reject any strong change or a change covering over 0.01% of the image.
+    return page.evaluate("""async urls => {
+      const images = await Promise.all(urls.map(async url => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        return ctx.getImageData(0, 0, canvas.width, canvas.height);
+      }));
+      const [a, b] = images;
+      if (a.width !== b.width || a.height !== b.height) return false;
+      let changed = 0;
+      for (let i = 0; i < a.data.length; i += 4) {
+        const diff = Math.max(...[0, 1, 2, 3].map(k => Math.abs(a.data[i+k] - b.data[i+k])));
+        if (diff > 32 || (diff && ++changed > a.width * a.height / 10000)) return false;
+      }
+      return true;
+    }""", [first, second])
+
+
 def check(page, recovery):
     expect(page.locator("canvas.pitch")).to_have_count(2)
     label = lambda name: page.get_by_label(name, exact=True)
@@ -25,11 +53,14 @@ def check(page, recovery):
             }"""
         )
 
+    def same_frame(before, after):
+        return len(before) == len(after) and all(same_image(page, a, b) for a, b in zip(before, after))
+
     slider.press("Home")
     start = pixels()
     players.uncheck()
     ball.uncheck()
-    assert pixels() == start, "Trails must be empty at the window start"
+    assert same_frame(pixels(), start), "Trails must be empty at the window start"
     slider.fill("0.7")
     bare = pixels()
     players.check()
@@ -38,12 +69,13 @@ def check(page, recovery):
     both = pixels()
     assert len(bare) == 2
     for before, after_players, after_ball in zip(bare, team, both):
-        assert len({before, after_players, after_ball}) == 3
+        assert not same_image(page, before, after_players)
+        assert not same_image(page, after_players, after_ball)
     slider.press("End")
     slider.press("Home")
-    assert pixels() == start
+    assert same_frame(pixels(), start)
     slider.fill("0.7")
-    assert pixels() == both, "Seeking must reconstruct the same trail endpoints and fade"
+    assert same_frame(pixels(), both), "Seeking must reconstruct the same trail endpoints and fade"
 
     # Keep the same selected players when comparing layers so marker focus is constant.
     team_heat = label("Team heatmaps")
@@ -54,19 +86,20 @@ def check(page, recovery):
     heat_start = pixels()
     team_heat.uncheck()
     player_heat.uncheck()
-    assert pixels() == heat_start, "Heatmaps must be empty at the window start"
+    assert same_frame(pixels(), heat_start), "Heatmaps must be empty at the window start"
     slider.fill("0.7")
     no_heat = pixels()
     player_heat.check()
     player_only = pixels()
     team_heat.check()
     combined = pixels()
-    assert all(len({a, b, c}) == 3 for a, b, c in zip(no_heat, player_only, combined))
+    assert all(not same_image(page, a, b) and not same_image(page, b, c)
+               for a, b, c in zip(no_heat, player_only, combined))
     slider.press("End")
     slider.fill("0.7")
-    assert pixels() == combined, "Rewinding must remove all later heat"
+    assert same_frame(pixels(), combined), "Rewinding must remove all later heat"
     slider.press("Home")
-    assert pixels() == heat_start
+    assert same_frame(pixels(), heat_start)
     slider.fill("0.7")
 
     # Isolate density so moving markers or paths cannot mask a full-window heatmap.
@@ -80,9 +113,9 @@ def check(page, recovery):
         layer.uncheck()
     mid_heat = pixels()
     slider.press("End")
-    assert all(a != b for a, b in zip(pixels(), mid_heat)), "Density must keep accumulating"
+    assert all(not same_image(page, a, b) for a, b in zip(pixels(), mid_heat)), "Density must keep accumulating"
     slider.fill("0.7")
-    assert pixels() == mid_heat
+    assert same_frame(pixels(), mid_heat)
     for layer in moving_layers:
         layer.check()
     mode.select_option(original_mode)
