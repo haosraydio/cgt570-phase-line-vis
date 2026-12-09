@@ -275,7 +275,7 @@ export default function Pitch({
     }
     function resize() {
       const width = Math.round(
-        canvas.clientWidth * Math.min(devicePixelRatio, 2),
+        canvas.getBoundingClientRect().width * devicePixelRatio,
       );
       if (!width || (base && width === canvas.width)) return;
       radius = Math.max(1.5, (8.3 * WIDTH) / canvas.clientWidth);

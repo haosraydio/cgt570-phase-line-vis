@@ -9,7 +9,10 @@
 .stat-number { color:var(--muted); }
 .stat-number[data-lead=true] { color:var(--ink); font-weight:600; }
 .stat-number:nth-child(3) { text-align:right; }
-.stat-bar { grid-column:1/-1; display:flex; height:6px; overflow:hidden; border-radius:6px; background:var(--quiet); }
+.stat-bar { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); height:6px; }
+.stat-track { display:flex; overflow:hidden; border-radius:6px; background:#e8edea; }
+.stat-track:first-child { justify-content:flex-end; }
+.stat-track i { height:100%; border-radius:inherit; }
 .stat-loading { min-height:30px; background:var(--quiet); border-radius:6px; }
 .stats-source { margin:0; color:var(--muted); font-size:var(--t13); }
 .studio .pitch-disclosure > div > .ui-reveal > .surface-body { display:grid; gap:var(--s2); padding:var(--s2) 0 0; }

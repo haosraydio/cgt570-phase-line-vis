@@ -71,8 +71,7 @@
   display: block;
   margin: 0;
 }
-.studio-time .lane + .lane,
-.studio-time .lane-skeleton + .lane-skeleton {
+.studio-time :is(.lane,.lane-skeleton) + :is(.lane,.lane-skeleton) {
   margin-top: var(--s2);
 }
 .studio-time .lane-meta {
@@ -279,7 +278,7 @@
 }
 .timeline-board .axis-labels {
   position: relative;
-  height: 20px;
+  height: calc(var(--leading-label) + var(--s1));
   font-variant-numeric: tabular-nums;
 }
 .axis-labels > span {
@@ -375,6 +374,8 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
+/* A missing reading occupies the same numeric column as a pitch-length measurement. */
+.metric-cell .readings strong > span:not(.reading-side) { min-inline-size:4.5ch; text-align:right; font-variant-numeric:tabular-nums; }
 .metric-cell .readings strong .reading-side {
   line-height: var(--leading-body);
   align-self: center;

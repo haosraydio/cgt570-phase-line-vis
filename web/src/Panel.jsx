@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import DirectoryMark from "./DirectoryMark";
 import Card, { Disclosure } from "./Card";
 import {
   Button,
@@ -37,6 +38,7 @@ export default function Panel({
   onPlayer,
   onLine,
   onBoundary,
+  onChangeClip,
   onRemove,
   remove,
 }) {
@@ -69,6 +71,8 @@ export default function Panel({
     .filter(Boolean)
     .join(" ");
   const phase = clip?.label || row?.label;
+  const half = clip?.half ?? row?.half;
+  const duration = clip?.duration ?? row?.duration;
   const matchClock = clip ? clock(clip.start + cursor * clip.duration) : null;
 
   return (
@@ -82,15 +86,20 @@ export default function Panel({
           title={<span className="panel-head">
             <span className="team-key" aria-label={"Team colors " + side}>
               <Chip className="clip-letter" style={{"--team-ink":focalInk}}>{side}</Chip>
-              <span className="focal-side">{team || "No clip"}</span>
+              {team && <DirectoryMark key={team} name={team} file={fixture?.source !== "Metrica" && fixture?.teamKeys?.[team]}
+                tone={fixture?.source === "Metrica" ? "neutral" : team === fixture?.home ? "home" : "away"}/>}
+              <span className="focal-side" title={team}>{team || "No clip"}</span>
+            </span>
+            <span className="clip-identity-meta">
+              <span className="phase-name" title={phase}>{phase}</span>
+              {duration != null && <span className="clip-duration">{duration.toFixed(1)} s</span>}
             </span>
             <output aria-label={"Match clock " + side} style={{visibility:clip ? "visible" : "hidden"}}>
-              {clip ? `H${clip.half} ${matchClock}` : "—"}
+              {clip ? `H${half} ${matchClock}` : "—"}
             </output>
           </span>}
-          actions={onRemove && <IconButton aria-label={"Remove pitch " + side} onClick={onRemove}>×</IconButton>}>
+          actions={<>{panel.open && <Button className="change-clip" aria-label={"Change clip " + side} onClick={onChangeClip}>Change clip</Button>}{onRemove && <IconButton aria-label={"Remove pitch " + side} onClick={onRemove}>×</IconButton>}</>}>
         <div className="field-meta">
-          <span className="phase-name">{phase}</span>
           <Tooltip text={formationHint}>
             <span
               tabIndex="0"

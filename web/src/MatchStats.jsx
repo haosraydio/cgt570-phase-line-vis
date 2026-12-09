@@ -73,7 +73,8 @@ export default function MatchStats({ fixture, data, inks, panel }) {
           <span key={i}><i style={{backgroundColor: inks[fixture?.teamKeys?.[name]]}}/>{displayNames[i]}</span>)}</div>
         <div className="stats-rows">{(rows || Array(count).fill(null)).map((row,i) => {
           if (!row) return <div className="stat-row stat-loading" key={i} aria-hidden="true"/>;
-          const {stat, values, shares, origin} = row;
+          const {stat, values, origin} = row;
+          const maximum = stat === "possession" || stat === "accuracy" ? 100 : Math.max(...values);
           const [label, meaning] = labels[stat];
           const hint = meaning + " " + (origin === "official" ? "Published by " + league + "." : computed[provider][stat]);
           const formatted = values.map(v => format(stat,v));
@@ -81,8 +82,10 @@ export default function MatchStats({ fixture, data, inks, panel }) {
             <span className="stat-number" data-lead={parseFloat(formatted[0]) > parseFloat(formatted[1])} aria-label={displayNames[0]+" "+formatted[0]}>{formatted[0]}</span>
             <Tooltip text={hint}><span tabIndex={0} aria-description={hint}>{label}</span></Tooltip>
             <span className="stat-number" data-lead={parseFloat(formatted[1]) > parseFloat(formatted[0])} aria-label={displayNames[1]+" "+formatted[1]}>{formatted[1]}</span>
-            <div className="stat-bar" aria-hidden="true">{shares?.map((share,j) =>
-              <i key={j} style={{width:share+"%", backgroundColor:inks[fixture.teamKeys[names[j]]]}}/>)}</div>
+            <div className="stat-bar" aria-hidden="true">{values.map((value,j) =>
+              <span className="stat-track" key={j}>
+                <i style={{width:(maximum ? 100 * value / maximum : 0)+"%", backgroundColor:inks[fixture.teamKeys[names[j]]]}}/>
+              </span>)}</div>
           </div>;
         })}</div>
         <p className="stats-source">Source: {foot}</p>

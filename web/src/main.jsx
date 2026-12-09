@@ -30,7 +30,7 @@ import Panel from "./Panel";
 import Landing, { Brand } from "./Landing";
 import Tutorial from "./Tutorial";
 import Card, { Disclosure } from "./Card";
-import CompareSlot, { comparisonIndex } from "./CompareSlot";
+import CompareSlot, { ClipPicker, comparisonIndex } from "./CompareSlot";
 import Scoreboard from "./Scoreboard";
 import MatchStats, { useMatchStats } from "./MatchStats";
 import { Measures, Transport, speeds } from "./Studio";
@@ -144,10 +144,16 @@ function Analysis({
   const percent = pro && normalized && !recovery;
   const [isolated, setIsolated] = useState(false);
   const options = pro ? settings : defaults;
+  const [changingSide, setChangingSide] = useState(null);
+  const [modeChosen, setModeChosen] = useState(false);
   function switchMode(next) {
+    setModeChosen(true);
+    setOverrides({});
+    setChangingSide(null);
     setPro(next);
     localStorage.setItem("phase.mode", next ? "pro" : "simple");
     const url = new URL(location.href);
+    url.searchParams.delete("panels");
     url.searchParams.set("mode", next ? "pro" : "simple");
     history.replaceState(null, "", url);
   }
@@ -193,7 +199,7 @@ function Analysis({
   }
   const statsPanel = panel("stats", !pro);
   const stats = useMatchStats(fixtures[0]?.key, statsPanel.open);
-  const pitchDefault = pro || stats === null || stats?.rows.length === 0;
+  const pitchDefault = pro || (!modeChosen && (stats === null || stats?.rows.length === 0));
   const states = [
     useClip(ids[0], readClip),
     useClip(dual ? ids[1] : null, readClip),
@@ -561,6 +567,7 @@ function Analysis({
         {clips.slice(0, visible).map((clip, i) => (
           <Panel
               key={i}
+              onChangeClip={() => { seek(playback.value); setChangingSide(i); }}
               panel={panel(i ? "pitchB" : "pitchA", pitchDefault)}
               row={index.byId.get(ids[i])}
               lineCount={counts[i]}
@@ -617,6 +624,17 @@ function Analysis({
           />
         )}
       </div>
+      {changingSide !== null && <ClipPicker
+        title={"Change clip " + (changingSide ? "B" : "A")}
+        index={index}
+        anchor={index.byId.get(dual ? ids[1-changingSide] : ids[changingSide])}
+        excludeId={ids[changingSide]}
+        onClose={() => setChangingSide(null)}
+        pick={row => {
+          setSlot(changingSide, row.id, filtersFor(row.id, catalog));
+          setChangingSide(null);
+        }}
+      />}
       {story && (
         <p
           className="story-caption"

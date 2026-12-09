@@ -658,3 +658,24 @@
     grid-template-rows: 24px 16px 16px;
   }
 }
+
+/* The collapsed and expanded pitch share a stable two-line identity. */
+.studio .match-panel .panel-head {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:24px 20px;
+  gap:0 var(--s2); height:48px; align-content:center; text-align:left;
+}
+.studio .panel-head .team-key { grid-column:1/-1; min-width:0; height:auto; }
+.panel-head .directory-mark { flex:none; }
+.studio .panel-head .focal-side,.clip-identity-meta .phase-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.clip-identity-meta { display:flex; gap:var(--s2); align-items:center; min-width:0; font-size:var(--t13); line-height:var(--leading-body); font-weight:400; }
+.clip-duration { white-space:nowrap; color:var(--muted); }
+.studio .pitch-disclosure .change-clip { flex:none; margin-inline:var(--s2); }
+.studio .match-panel .field-meta { grid-template-columns:1fr auto; }
+.studio .field-meta .formation-estimate { justify-self:start; }
+@media (max-width:700px) {
+  .pitch-disclosure > div > .surface-head { flex-wrap:wrap; }
+  .pitch-disclosure > div > .surface-head h2 { flex-basis:100%; }
+  .studio .match-panel .panel-head { grid-template-columns:minmax(0,1fr); grid-template-rows:24px 20px 16px; height:64px; }
+  .studio .pitch-disclosure .change-clip { margin:0 var(--s2) 0 0; }
+  .studio .match-panel .field-meta { grid-template-columns:minmax(0,1fr); grid-template-rows:20px 20px; height:44px; }
+}

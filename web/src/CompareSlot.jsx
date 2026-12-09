@@ -31,14 +31,14 @@ export function comparisonIndex(matches, rows) {
   return { matches, fixtures, bySource, byId, byMatch };
 }
 
-function recommend(anchor, index) {
+function recommend(anchor, index, excludeId) {
   const groups = [[], [], []];
   if (!anchor) return groups;
   const anchorTeam = index.fixtures.get(anchor.matchKey).teamKeys[anchor.team];
   for (const [key, rows] of index.byMatch) {
     const fixture = index.fixtures.get(key);
     for (const row of rows) {
-      if (row.id === anchor.id) continue;
+      if (row.id === anchor.id || row.id === excludeId) continue;
       const sameTeam = fixture.teamKeys[row.team] === anchorTeam;
       const group = key === anchor.matchKey ? 0 : sameTeam ? 1 : 2;
       const samePhase = row.label === anchor.label;
@@ -104,7 +104,7 @@ function ClipChoice({ row, fixture, reason, showFixture, pick }) {
   );
 }
 
-function Browser({ index, anchor, pick }) {
+function Browser({ index, excludeId, pick }) {
   const [query, search] = useState(""),
     [competition, setCompetition] = useState("");
   const [team, setTeam] = useState(""),
@@ -135,7 +135,7 @@ function Browser({ index, anchor, pick }) {
       .get(m.key)
       .filter(
         (r) =>
-          r.id !== anchor?.id &&
+          r.id !== excludeId &&
           (!team || r.team === team) &&
           (!phase || r.label === phase) &&
           (fixtureHit || fold(r.label + " " + r.team).includes(term)),
@@ -203,24 +203,9 @@ function Browser({ index, anchor, pick }) {
 }
 
 export default function CompareSlot({ index, anchor, pick, pro }) {
-  const searchPanel = useRef(null);
-  const [tab, setTab] = useState("suggested"),
-    [open, setOpen] = useState(false);
+  const [tab, launch] = useState(null);
   const groups = useMemo(() => recommend(anchor, index), [anchor, index]);
-  const first = groups.find((group) => group.length)?.[0];
-  function launch(tab) {
-    setTab(tab);
-    setOpen(true);
-
-  }
-  function choose(row) {
-    setOpen(false);
-    pick(row);
-  }
-  function changeTab(next) {
-    setTab(next);
-
-  }
+  const first = groups.find(group => group.length)?.[0];
   return (
     <div className="compare-empty">
       <svg className="vacant-field" viewBox="0 0 68 105" aria-hidden="true" focusable="false">
@@ -244,10 +229,22 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
           <Button className="browse-link" onClick={() => launch("browse")}>Browse all matches</Button>
         </div>
       </div>
-      {open && <Dialog className="clip-picker" aria-labelledby="compare-heading" onDismiss={() => setOpen(false)}>
-        <div className="picker-heading"><SectionHeading id="compare-heading" tabIndex={-1} autoFocus>Compare clips</SectionHeading>
-          <IconButton aria-label="Close clip browser" onClick={() => setOpen(false)}>×</IconButton></div>
-        <TabViews className="picker-tabs" label="Clip browser views" value={tab} onChange={changeTab} items={[
+      {tab && <ClipPicker {...{index,anchor,groups}} excludeId={anchor?.id} initialTab={tab}
+        title="Compare clips" onClose={() => launch(null)} pick={row => {launch(null); pick(row);}}/>}
+
+    </div>
+  );
+}
+
+export function ClipPicker({index, anchor, excludeId, groups: suggested, title, initialTab = "suggested", pick, onClose}) {
+  const searchPanel = useRef(null);
+  const [tab, setTab] = useState(initialTab);
+  const groups = useMemo(() => suggested ?? recommend(anchor, index, excludeId), [suggested, anchor, index, excludeId]);
+  return (
+      <Dialog className="clip-picker" aria-labelledby="compare-heading" onDismiss={onClose}>
+        <div className="picker-heading"><SectionHeading id="compare-heading" tabIndex={-1} autoFocus>{title}</SectionHeading>
+          <IconButton aria-label="Close clip browser" onClick={onClose}>×</IconButton></div>
+        <TabViews className="picker-tabs" label="Clip browser views" value={tab} onChange={setTab} items={[
           {id:"suggested",label:"Recommended",content:<div className="picker-content">
                 {groups.map(
                   (group, i) =>
@@ -263,7 +260,7 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
                             {...{ row, reason }}
                             fixture={index.fixtures.get(row.matchKey)}
                             showFixture={i !== 0}
-                            pick={choose}
+                            pick={pick}
                           />
                         ))}
                         </div>
@@ -271,11 +268,10 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
                     ),
                 )}
 
-            <Button className="browse-footer" onClick={()=>{ changeTab("browse"); requestAnimationFrame(()=>searchPanel.current?.querySelector("input")?.focus()); }}>Browse all matches</Button>
+            <Button className="browse-footer" onClick={()=>{ setTab("browse"); requestAnimationFrame(()=>searchPanel.current?.querySelector("input")?.focus()); }}>Browse all matches</Button>
           </div>},
-          {id:"browse",label:"All matches",content:<div className="picker-content" ref={searchPanel}><Browser {...{index,anchor}} pick={choose}/></div>}
+          {id:"browse",label:"All matches",content:<div className="picker-content" ref={searchPanel}><Browser {...{index,excludeId}} pick={pick}/></div>}
         ]}/>
-      </Dialog>}
-    </div>
+      </Dialog>
   );
 }

@@ -15,7 +15,7 @@ const steps = [
   [
     ".mode-switch",
     "Simple and Pro",
-    "Switch to Pro to choose comparison clips, inspect event markers and adjust the display.",
+    "Either mode lets you change clips. Pro adds event markers and display controls.",
   ],
   [
     "#metrics",
@@ -62,7 +62,8 @@ export default function Tutorial({ onClose, recovery }) {
         below + height <= viewport.height - 16 ? below : r.top - height - 8;
       const x = Math.max(16, Math.min(r.left, viewport.width - width - 16));
       const y = Math.max(16, Math.min(top, viewport.height - height - 16));
-      box.style.transform = `translate(${x}px, ${y}px)`;
+      const zoom = box.currentCSSZoom || 1;
+      box.style.transform = `translate(${x / zoom}px, ${y / zoom}px)`;
     }
     target.scrollIntoView({
       block: "center",

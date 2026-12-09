@@ -7,7 +7,7 @@ The directory supports finding a match. Stories share one dismissible region abo
 | Priority | Information | Placement and relationship |
 | --- | --- | --- |
 | Primary | Match identity | A dedicated scoreboard identifies pitch A’s fixture. Home and away flank the score, with competition and date on the same masthead. Navigation, mode and help occupy a separate utility row. |
-| Primary | Full-match comparison | Match stats sits between the scoreboard and pitch grid. Home is left and away is right, even when pitch A follows the away side. Each row places its label between tabular values and uses the same two team colors below. The wider part of the bar represents the larger share of that row’s total. |
+| Primary | Full-match comparison | Match stats sits between the scoreboard and pitch grid. Home is left and away is right, even when pitch A follows the away side. Each row places its label between tabular values and uses the same two team colors below. The two bars grow outward from the centre. Possession and pass accuracy each use a 100% track. For other measures, the larger value fills its track. |
 | Primary | Spatial view | Pitches A and B share equal columns and a common grid for team, clock, shape, field and symbols. A line and marker legend belongs to each pitch, using the same depth colors on both fields. Narrow screens retain the two-column comparison. |
 | Primary | Playback and time | A single Timeline card contains transport, time alignment, the clip lanes and their shared scrubber. The crest and A/B chip identify each lane. Ball progression has a saturated fill and darker outline. Marker shapes match the event key, and the playhead carries the time in the units of the active alignment. |
 | Secondary | Comparison setup | The vacant pitch position previews a comparison. It reserves the full pitch height and centers one recommendation over a faint field outline. Its chooser groups suggestions by relationship to A, then opens the full match catalog in the same dialog. Each suggestion is one keyboard-focusable row with a crest and a short reason for the pairing. The invitation underneath is hidden while the modal is open. |
@@ -21,9 +21,15 @@ The page preloads Inter and Geist Mono. If a face misses first paint, the browse
 
 ## Match stats and panel defaults
 
-Simple opens Match stats and folds the pitches, Timeline, Shape metrics and Display settings. Pro opens the analysis panels and folds Match stats. Manual choices take precedence in either mode. The optional `panels` URL parameter contains only explicit choices. The directory starts a fresh analysis visit. A missing stats pack leaves a quiet message and opens the first pitch by default.
+Simple opens Match stats and folds the pitches, Timeline, Shape metrics and Display settings. Pro opens the analysis panels and folds Match stats. Within a mode, manual choices stay in effect and the optional `panels` URL parameter records them for sharing. Selecting a mode clears these overrides from the view and URL. Clips, cursor and Pro display preferences survive the switch. The directory starts a fresh analysis visit. On the first view, a missing stats pack opens the first pitch alongside an availability message. Later mode selections use the normal defaults.
 
-Stats use the fixture on the scoreboard throughout scrubbing, recovery alignment and cross-match comparison. Adding B keeps A’s figures. Removing A promotes B’s fixture and its stats. The card reserves the row heights while its file loads. Zero against zero has an unfilled track because neither side has a share. A tooltip on each label gives the definition and identifies the published or computed method.
+Stats use the fixture on the scoreboard throughout scrubbing, recovery alignment and cross-match comparison. Either pitch header opens the same clip picker. Recommended clips are ranked against the opposite pitch when present, or the current clip when A stands alone. Changing A loads its new fixture and stats. Adding or changing B keeps A’s figures. Removing A promotes B’s fixture and its stats. The card reserves the row heights while its file loads. Zero against zero has an unfilled track because neither side has a share. A tooltip on each label gives the definition and identifies the published or computed method.
+
+## Desktop scale and pitch fit
+
+At viewport widths of 1000 px and above, the root renders at **75%**. This keeps the existing grid, card proportions and 4/8/16/24/32/48 spacing rhythm across the directory, analysis, dialogs and reading guide. The navigation and scoreboard become 36 and 42 px tall. The three smallest type tokens share an 11.25 px rendered floor. Narrower viewports keep their original scale.
+
+The desktop pitch grid also follows viewport height. A height limit on the shared content column leaves space for the scoreboard, folded stats, pitch identity, legend and player selector at laptop heights. The default Pro view fits from the top of the page. Opening other panels above the pitch adds scrollable content. Each canvas sizes its bitmap from its rendered rectangle and the screen’s pixel ratio.
 
 ## Borrowed patterns
 

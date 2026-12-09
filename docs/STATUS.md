@@ -1,6 +1,6 @@
 # Project status
 
-Deep dive opens in Simple mode with full-match stats expanded and one pitch ready to open. Pro adds clip selection, event detail, paired charts and display settings. The former source, swap and pitch-count controls have been replaced by fixture navigation and the comparison slot. [Current operating guide](../README.md#playback-and-clip-layers)
+Deep dive opens in Simple mode with full-match stats expanded and one pitch ready to open. Either pitch has a clip picker in both modes. Pro adds event detail, paired charts and display settings. The former source, swap and pitch-count controls have been replaced by fixture navigation and the comparison slot. [Current operating guide](../README.md#playback-and-clip-layers)
 
 9 December 2026 · `main`. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
 
@@ -95,6 +95,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/comparison_browser.py
 ./.venv/bin/python web/tests/pixel_audit.py
 ./.venv/bin/python web/tests/match_stats.py
+./.venv/bin/python web/tests/workspace_changes.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -117,6 +118,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/comparison_browser.py
 .\.venv\Scripts\python.exe web/tests/pixel_audit.py
 .\.venv\Scripts\python.exe web/tests/match_stats.py
+.\.venv\Scripts\python.exe web/tests/workspace_changes.py
 ```
 
 All twelve browser suites default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)

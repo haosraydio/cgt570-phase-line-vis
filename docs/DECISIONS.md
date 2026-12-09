@@ -100,7 +100,7 @@ The A-Leagues published eight of the nine rows for each of the 20 SkillCorner fi
 
 For anonymous Metrica matches, estimate possession by elapsed event frames. A pass, carry, recovery or restart establishes an owner. Ownership runs until the next change, ball loss, ball out, shot, or foul received. Each half starts without an owner. Exclude intervals with unknown ownership, time after the last event and half-time. The two shares use only the total assigned time. Shots and corners come from their event types, and shot outcomes identify goals and on-target attempts. Credit a foul received to the opposing side as a foul committed. Card subtypes identify yellows. The raw labels Home/Away map to Team A/B in the card. The samples lack xG. Completed passes are identifiable, but failed balls also include thefts, clearances, shot rebounds and end-of-half events. Those ambiguities prevent a reliable total-attempt denominator, so Metrica omits passes and pass accuracy.
 
-**Checks against the source.** Values are home / away. Published xG retains provider precision in JSON and displays to one decimal. Each bar normalizes the two values in its own row, including pass accuracy.
+**Checks against the source.** Values are home / away. Published xG retains provider precision in JSON and displays to one decimal. Home and away have independent tracks with a common origin. Possession and pass accuracy use 100% as the denominator. Other measures use the larger team value in that row. Both zero values leave both tracks empty.
 
 | Fixture | Card / generated row | Independent source reading |
 | --- | --- | --- |
