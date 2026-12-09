@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
 
 def main(url):
@@ -32,11 +32,9 @@ def main(url):
         page.get_by_role("button", name="Skip", exact=True).click()
         assert len([u for u in requested if "/segments/" in u]) == 2
         expect(page.locator("canvas.pitch")).to_have_count(2)
-        page.get_by_role("button", name="1 pitch", exact=True).click()
-        source = page.get_by_label("Source", exact=True)
         clips = page.get_by_label("Clip A", exact=True)
         for name in ("SkillCorner", "IDSSE", "Metrica"):
-            source.select_option(name)
+            visit_fixture(page,url,name,False)
             subset = [m for m in matches if m["source"] == name]
             pick = page.get_by_label("Match A", exact=True)
             assert pick.locator("option").count() == len(subset) + 1
@@ -92,13 +90,13 @@ def main(url):
                 len(wanted),
                 "segments",
             )
-        source.select_option("SkillCorner")
+        visit_fixture(page,url,"SkillCorner",False)
         page.get_by_label("Match A", exact=True).select_option("sc-2006363")
         clips.select_option("sc-2006363-28949")
         expect(
             page.get_by_text("Attack ↑ · Tracking unavailable at this time")
         ).to_be_visible()
-        expect(page.locator("article .chart output").first).to_have_text("Unavailable")
+        expect(page.locator(".metric-cell strong").first).to_contain_text("—")
         assert not errors, errors
         browser.close()
 

@@ -1,6 +1,8 @@
 # Project status
 
-2 December 2026 · `feat/phase-comparison` · Step 4 recovery-event alignment. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
+The current classroom release opens Deep dive in Simple mode with one pitch. Pro adds clip selection, event detail, paired charts and display settings. The former source, swap and pitch-count controls have been replaced by fixture navigation and the comparison slot. [Current operating guide](../README.md#playback-and-clip-layers)
+
+9 December 2026 · `main`. Opening the app shows Matches. URLs carrying `view` open analysis directly, including the default Bayern pair at `?view={}`. The committed release runs offline after dependency installation. A full-match feed is needed only to regenerate or audit the derived data.
 
 ## Released data
 
@@ -21,11 +23,11 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 
 | Capability | Current behavior | Implementation history |
 | --- | --- | --- |
-| Compare | One larger centered pitch or two equal vertical pitches. Attack points up. Select by source, match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Phase clips share elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
+| Compare | One pitch and a recommended comparison slot, or two equal pitches. Attack points up. Pro filters the selected source by match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Start aligns elapsed seconds. Pro can also align elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
 | Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Phase and recovery both sample every 0.5 s by default. Fade retains all traces with a 3 s half-life and 14% minimum. History can limit each pitch to the latest 1–60 traces. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
-| Follow time and space | A shared animation clock interpolates between timestamped samples at 0.5×, 1× or 2×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Heatmaps accumulate observed residence from the window start through the cursor. Whole-team and ball paths grow from the clip or recovery-window start to the cursor by default. | `f550261`, `3e9120e` |
+| Follow time and space | A shared animation clock interpolates between timestamped samples at seven speeds from 0.25× to 4×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Heatmaps accumulate observed residence from the window start through the cursor. Whole-team and ball paths grow from the clip or recovery-window start to the cursor by default. | `f550261`, `3e9120e` |
 | Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
-| Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Swap A/B or choose the other half. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
+| Restore a view | Fixed slots reserve space during loading, empty filters, trim controls and card inspection. Add a recommended comparison or remove either pitch. The URL restores both selections, filters, trims, players, line, paused cursor, speed, layout and display settings. | `9548222` |
 | Follow a selection | Club colors identify numbered jerseys, chips and cards. Automatic alternatives handle clashes and pitch contrast. Home and away overrides follow the club across views. Separate line colors and patterns encode depth. Hover identifies the player. Selecting a focal outfielder links pitch, legend, charts and card. A picker reaches obscured players. | `078fd7f` |
 
 On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bundesliga, A-League and Anonymized in that order. Teams sort alphabetically by display label within each group. The competition comes from the catalog fixture. The directory uses 18 px local marks for all three named leagues and 23 named clubs. A missing image shows initials in the same slot. The six anonymous sample teams use neutral initials. [Asset credits](../DATA.md#matches-directory-logos) Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The five-step guide opens on every Deep dive and fresh shared analysis URL. Matches and the Phase Line brand return to the unselected Teams list. The “?” button reopens the guide.
@@ -86,6 +88,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/playback.py
 ./.venv/bin/python web/tests/trajectories.py
 ./.venv/bin/python web/tests/stories.py
+./.venv/bin/python web/tests/studio.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -103,9 +106,10 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/playback.py
 .\.venv\Scripts\python.exe web/tests/trajectories.py
 .\.venv\Scripts\python.exe web/tests/stories.py
+.\.venv\Scripts\python.exe web/tests/studio.py
 ```
 
-All nine browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All ten browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 

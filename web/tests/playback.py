@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit, urlencode
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
 INSTRUMENT = """
 const originalText=CanvasRenderingContext2D.prototype.fillText;
@@ -53,6 +53,7 @@ def main(url):
         page.add_init_script(INSTRUMENT)
         page.goto(analysis_url(url), wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
+        open_pro_settings(page)
         page.evaluate("""window.midfieldInk = document.querySelector(
           '.legend button[aria-label="Midfield"] line').getAttribute('stroke')""")
         chart = page.locator("canvas.pitch").first
@@ -156,7 +157,7 @@ def main(url):
         page.get_by_label("Shared time").press("Home")
 
         for speed in (0.5, 1, 2):
-            page.get_by_label("Playback speed").select_option(str(speed))
+            page.get_by_label("Playback speed").fill(str([.25,.5,1,1.5,2,3,4].index(speed)))
             # Measure draws of Bayern #38 on A, independently of team palette or focus.
             page.evaluate(
                 """() => {window.target=document.querySelector('canvas.pitch');window.capture=[]}"""
@@ -177,7 +178,7 @@ def main(url):
             distinct = len({(round(x, 3), round(y, 3)) for _, x, y in renders})
             assert distinct > 35, f"Positions appear frame-stepped at {speed}x"
             # The default A clip lasts 30 s. The UI reports rounded percent.
-            percent = float(page.get_by_label("Shared time").input_value())
+            percent = 100 * float(page.get_by_label("Shared time").input_value())
             elapsed = (renders[-1][0] - renders[0][0]) / 1000
             assert abs(percent - elapsed * speed / 30 * 100) < 2, (
                 speed,
@@ -193,13 +194,14 @@ def main(url):
         page.get_by_role("button", name="Play", exact=True).click()
         page.get_by_label("Shared time").press("End")
         expect(page.get_by_role("button", name="Play", exact=True)).to_be_visible()
-        expect(page.get_by_label("Shared time")).to_have_value("100")
+        expect(page.get_by_label("Shared time")).to_have_value("1")
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         # Old links encoded sample counts, fractional-duration decay and palette slots.
         legacy = {"options": {"interval": 2, "decay": 2, "history": 4, "homeColor": "#543210"}}
         page.goto(url.split("?")[0] + "?" + urlencode({"view": json.dumps(legacy)}))
         page.get_by_role("button", name="Skip", exact=True).click()
+        open_pro_settings(page)
         expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
         expect(page.get_by_label("Fade time", exact=True)).to_have_value("10.5")
         expect(page.get_by_label("History", exact=True)).to_have_value("4")
@@ -207,16 +209,19 @@ def main(url):
         expect(page.get_by_label("Away color")).to_have_value("#543210")
         page.get_by_label("Min. opacity").fill("0.22")
         page.get_by_label("Home color").fill("#346633")
-        page.get_by_label("Align", exact=True).select_option("recovery")
-        expect(page.locator(".recovery-anchor")).to_have_count(2)
+        page.get_by_role("button", name="Recovery", exact=True).click()
+        open_pro_settings(page)
+        expect(page.locator(".anchor-mark")).to_have_count(2)
         page.get_by_label("History", exact=True).press("End")
         page.reload(wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
+        open_pro_settings(page)
         expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
         expect(page.get_by_label("Min. opacity")).to_have_value("0.22")
         expect(page.get_by_label("Home color")).to_have_value("#346633")
         expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
-        page.get_by_label("Align", exact=True).select_option("phase")
+        page.get_by_role("button", name="Start", exact=True).click()
+        open_pro_settings(page)
         expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
         saved = json.loads(parse_qs(urlsplit(page.url).query)["view"][0])["options"]
         assert "interval" not in saved and "homeColor" not in saved

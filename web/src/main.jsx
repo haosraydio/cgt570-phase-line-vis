@@ -516,7 +516,7 @@ function Analysis({
             disabled={i === 1 && source === "Metrica"}
             aria-pressed={i === (recovery ? 1 : percent ? 2 : 0)}
             onClick={() => {
-              if (recovery !== (i === 1))
+              if (Boolean(recovery) !== (i === 1))
                 changeAlign(
                   i === 1 ? "recovery" : i === 2 ? "phase" : "start",
                   source,

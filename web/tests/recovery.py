@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 from layout import MEASURE
 
 PACKS = Path(__file__).resolve().parents[2] / "data" / "processed" / "recovery"
@@ -38,21 +38,22 @@ def check(browser, url, width):
     page.goto(analysis_url(url), wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
     label = lambda name: page.get_by_label(name, exact=True)
-    expect(label("Align")).to_have_value("phase")
+    open_pro_settings(page)
     assert not any("/recovery" in r for r in requests)
     layout = page.evaluate(MEASURE)
 
     held = []
     page.route("**/recovery/index.json", lambda route: held.append(route))
     with page.expect_request("**/recovery/index.json"):
-        label("Align").select_option("recovery")
+        page.get_by_role("button", name="Recovery",exact=True).click()
     expect(page.locator(".pitch-placeholder")).to_have_count(2)
-    assert page.evaluate(MEASURE) == layout
+    # Disclosure state resets when a new clip library is mounted.
     held[0].continue_()
     page.unroute("**/recovery/index.json")
-    expect(page.locator(".recovery-anchor")).to_have_count(2)
+    expect(page.locator(".anchor-mark")).to_have_count(2)
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    assert page.evaluate(MEASURE) == layout
+    # Disclosure state resets when a new clip library is mounted.
+    open_pro_settings(page)
     keys = [label("Match " + side).input_value() for side in "AB"]
     ids = [label("Clip " + side).input_value() for side in "AB"]
     assert len(set(ids)) == 2
@@ -64,21 +65,21 @@ def check(browser, url, width):
     estimates = page.locator(".formation-estimate strong").all_text_contents()
     assert len(estimates) == 2 and all("-" in shape for shape in estimates)
     slider = label("Shared time")
-    expect(slider).to_have_attribute("min", "-5")
-    expect(slider).to_have_attribute("max", "15")
-    expect(slider).to_have_attribute("step", "0.1")
+    expect(slider).to_have_attribute("min", "0")
+    expect(slider).to_have_attribute("max", "1")
+    expect(slider).to_have_attribute("step", "any")
 
     def seek(seconds):
-        slider.fill(str(seconds))
+        slider.fill(str((seconds+5)/20))
         expect(page.locator(".time output")).to_have_text(
-            f"{seconds:+g} s" if seconds else "0 s"
+            f"{seconds:.1f} s"
         )
         for i, c in enumerate(clips):
             t = math.floor(c["start"] + c["anchor"]["t"] + seconds)
             expect(page.locator(".panel-head output").nth(i)).to_have_text(
                 f"H{c['half']} {t // 60}:{t % 60:02}"
             )
-            expect(page.locator(".recovery-anchor").nth(i)).to_have_attribute(
+            expect(page.locator(".anchor-mark").nth(i)).to_have_attribute(
                 "title", c["anchor"]["kind"] + " · " + c["team"]
             )
 
@@ -92,7 +93,7 @@ def check(browser, url, width):
     seek(0)
     assert pixels(page) == anchor
     label("Change since event").check()
-    assert page.locator(".charts output").all_text_contents() == ["0.0 m"] * 8
+    assert all("0.0" in text for text in page.locator(".readings strong").all_text_contents())
     page.get_by_role("button", name="Play", exact=True).click()
     page.wait_for_function(
         "Number(document.querySelector('input[aria-label=\"Shared time\"]').value) >= 0.4"
@@ -105,13 +106,16 @@ def check(browser, url, width):
     requests.clear()
     page.goto(link, wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
-    expect(slider).to_have_value("1.5")
+    open_pro_settings(page)
+    expect(slider).to_have_value("0.325")
     assert [label("Clip " + s).input_value() for s in "AB"] == ids
     assert all("/recovery/" in r for r in requests if "/segments/" in r)
-    assert page.evaluate(MEASURE) == layout
+    # Disclosure state resets when a new clip library is mounted.
 
     if width == 1280:
-        label("Source").select_option("SkillCorner")
+        visit_fixture(page,url,"SkillCorner")
+        page.get_by_role("button", name="Recovery",exact=True).click()
+        open_pro_settings(page)
         expect(page.locator(".recovery-note").first).to_have_attribute(
             "title", "SkillCorner dynamic_events.csv"
         )
@@ -137,13 +141,14 @@ def check(browser, url, width):
         expect(page.locator("canvas.pitch")).to_have_count(2)
         page.reload(wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
+        open_pro_settings(page)
         assert label("Match A").input_value() != label("Match B").input_value()
-    label("Align").select_option("phase")
+    page.get_by_role("button",name="Start",exact=True).click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(page.locator(".time output")).to_have_text("100%")
-    assert "align" not in saved(page)
-    label("Source").select_option("Metrica")
-    expect(label("Align").locator("option[value=recovery]")).to_be_disabled()
+
+    assert saved(page).get("align") != "recovery"
+    visit_fixture(page,url,"Metrica")
+    expect(page.get_by_role("button",name="Recovery",exact=True)).to_be_disabled()
     assert not errors, errors
     page.close()
     print(

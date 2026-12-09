@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
 ROOT = Path(__file__).resolve().parents[2] / "data" / "processed"
 
@@ -21,7 +21,7 @@ def main(url):
         page.goto(analysis_url(url), wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
         for source in ("IDSSE", "SkillCorner", "Metrica"):
-            page.get_by_label("Source", exact=True).select_option(source)
+            visit_fixture(page, url, source)
             expect(page.locator("canvas.pitch")).to_have_count(2)
             team_colors = {}
             for i, side in enumerate("AB"):
@@ -51,18 +51,13 @@ def main(url):
                 dialog = page.get_by_role("dialog")
                 expect(dialog).to_contain_text("Midfield")
                 expect(dialog.locator(".shirt")).to_have_text("#" + str(player["no"]))
+                isolate = dialog.get_by_role("button", name="Isolate")
+                expect(isolate).to_have_attribute("aria-pressed", "false")
+                isolate.click()
+                expect(isolate).to_have_attribute("aria-pressed", "true")
                 page.keyboard.press("Escape")
-                expect(
-                    page.get_by_role("button", name="Midfield", exact=True)
-                ).to_have_attribute("aria-pressed", "true")
-                expect(panel.locator(".selected-roster button").last).to_contain_text(
-                    "#" + str(player["no"])
-                )
-                chart = panel.locator(".chart").first
-                expect(chart.locator("path").nth(1)).to_have_attribute("opacity", "1")
-                expect(chart.locator("path").first).to_have_attribute("opacity", "0.22")
-            page.get_by_role("button", name="Midfield", exact=True).click()
-            expect(page.locator(".selected-roster button")).to_have_count(0)
+                expect(dialog).to_have_count(0)
+                expect(panel.locator(".selected-roster button")).to_have_count(0)
             picker = page.get_by_label("Opponents", exact=True)
             picker.select_option("Emphasize")
             assert not page.locator(".team-key .outlined").count()

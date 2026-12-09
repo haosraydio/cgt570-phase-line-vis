@@ -20,3 +20,19 @@ def analysis_url(url):
     query = dict(parse_qsl(parts.query, keep_blank_values=True))
     query.setdefault("view", "{}")
     return urlunsplit(parts._replace(query=urlencode(query)))
+
+
+def open_pro_settings(page):
+    """Expose all disclosure bodies before exercising their individual controls."""
+    page.get_by_role("button", name="Pro", exact=True).click()
+    closed = page.locator(".display-card .surface-head h2 button[aria-expanded=false]")
+    while closed.count():
+        closed.first.click()
+
+
+def visit_fixture(page, url, source, dual=True):
+    import json
+    parts = urlsplit(url)
+    page.goto(urlunsplit(parts._replace(query=urlencode({"mode":"pro","view":json.dumps({"source":source,"dual":dual})}))), wait_until="networkidle")
+    page.get_by_role("button", name="Skip", exact=True).click()
+    open_pro_settings(page)

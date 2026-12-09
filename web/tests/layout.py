@@ -6,9 +6,9 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
-MEASURE = """() => [...document.querySelectorAll('.selector,.time,.legend,.panel-head,.team-key,.states,.direction,.formation-estimate,.pitch-slot,.marker-key,.charts,.settings')].map(el=>{
+MEASURE = """() => [...document.querySelectorAll('.panel-head,.team-key,.states,.direction,.formation-estimate,.pitch-slot,.marker-key')].map(el=>{
  const r=el.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]
 })"""
 OBSERVE = """window.shifts=[];new PerformanceObserver(list=>{
@@ -78,21 +78,8 @@ def verify(browser, url, width):
     def picker(label):
         return page.get_by_label(label, exact=True)
 
-    picker("Source").select_option("SkillCorner")
-    expect(page.locator("article h2").first).to_have_text("Brisbane Roar FC")
-    check("source")
-    before = [picker("Clip " + s).input_value() for s in "AB"]
-    page.get_by_role("button", name="Swap A/B").click()
-    assert [picker("Clip " + s).input_value() for s in "AB"] == before[::-1]
-    page.get_by_role("button", name="Same match, other half").click()
-    assert picker("Match A").input_value() == picker("Match B").input_value()
-    assert (
-        picker("Clip A").locator("option:checked").inner_text()[:2]
-        != picker("Clip B").locator("option:checked").inner_text()[:2]
-    )
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    check("swap and opposite half")
-    picker("Source").select_option("IDSSE")
+    open_pro_settings(page)
+    check("mode")
     picker("Match A").select_option("idsse-J03WN1")
     expect(
         page.get_by_text("No segments match these filters.", exact=True)
@@ -105,6 +92,7 @@ def verify(browser, url, width):
         expect(
             shared.get_by_text("No segments match these filters.", exact=True)
         ).to_be_visible()
+        open_pro_settings(shared)
         assert (
             shared.get_by_label("Match A", exact=True).input_value() == "idsse-J03WN1"
         )
@@ -134,6 +122,7 @@ def verify(browser, url, width):
     score_before_reload = cls(page.evaluate("window.shifts"))
     page.reload(wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
+    open_pro_settings(page)
     expect(picker("Team heatmaps")).to_be_checked()
     assert (
         picker("Lines").input_value() == "4"
@@ -141,34 +130,30 @@ def verify(browser, url, width):
     )
     check("reloaded view")
     expect(page.locator(".selected-roster").first.get_by_role("button")).to_have_count(
-        1
+        0
     )
     page.get_by_role("button", name="Reset settings").click()
     assert picker("Lines").input_value() == "3"
     expect(picker("Team heatmaps")).not_to_be_checked()
     # Use a non-editable target. Focused form controls retain native input behavior.
+    picker("Shared time").press("End")
     page.locator("h1").click()
     for key in ("ArrowLeft", "["):
         page.keyboard.press(key)
     assert (
-        int(picker("Shared time").input_value()) < 100
-        and picker("Playback speed").input_value() == "0.5"
+        float(picker("Shared time").input_value()) < 1
+        and picker("Playback speed").input_value() == "1"
     )
     page.keyboard.press("ArrowRight")
     page.keyboard.press("]")
     assert (
-        picker("Shared time").input_value() == "100"
-        and picker("Playback speed").input_value() == "1"
+        picker("Shared time").input_value() == "1"
+        and picker("Playback speed").input_value() == "2"
     )
     page.keyboard.press("Space")
     expect(page.get_by_role("button", name="Pause", exact=True)).to_be_visible()
     page.keyboard.press("Space")
     expect(page.get_by_role("button", name="Play", exact=True)).to_be_visible()
-    page.keyboard.press("1")
-    expect(page.locator("canvas.pitch")).to_have_count(1)
-    page.keyboard.press("2")
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    check("restored dual layout")
     page.evaluate("window.scrollTo(0,0)")
     page.wait_for_timeout(650)
     score = max(score_before_reload, cls(page.evaluate("window.shifts")))

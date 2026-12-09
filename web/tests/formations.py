@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 from layout import MEASURE
 
 
@@ -20,6 +20,7 @@ def verify_short_roster(browser, url):
     address = urlsplit(url)._replace(query=urlencode({"view": json.dumps({"slots": [slot]})}))
     page.goto(address.geturl(), wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
+    open_pro_settings(page)
     panel = page.locator("article").first
     expect(panel.locator(".formation-estimate strong")).to_have_text("Unresolved")
     expect(panel.locator(".direction")).to_contain_text("Auto lines")
@@ -30,7 +31,7 @@ def verify_short_roster(browser, url):
     dialog.get_by_role("button", name="Apply").click()
     expect(dialog.get_by_role("status")).to_have_text("Grouped by start position")
     dialog.get_by_role("button", name="Done").click()
-    expect(panel.locator(".chart").first.locator("path")).to_have_count(2)
+    expect(page.locator(".legend button")).to_have_count(3)
     page.close()
 
 
@@ -53,6 +54,7 @@ def verify(browser, url, width):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(analysis_url(url), wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
+    open_pro_settings(page)
     expect(page.locator("canvas.pitch")).to_have_count(2)
     page.evaluate("document.fonts.ready")
     baseline = page.evaluate(MEASURE)
@@ -66,10 +68,8 @@ def verify(browser, url, width):
         return dialog
 
     def charts(panel, count):
-        plots = panel.locator(".chart")
-        expect(plots).to_have_count(4)
-        for plot, n in zip(plots.all(), [count, count, 1, count - 1]):
-            expect(plot.locator("path")).to_have_count(n)
+        expect(panel.locator("canvas.pitch")).to_be_visible()
+        expect(page.locator(".metric-cell")).to_have_count(4)
 
     def verify_depth_colors(names):
         inks = [page.get_by_role("button", name=n, exact=True).locator("line").get_attribute("stroke") for n in names]
@@ -77,9 +77,6 @@ def verify(browser, url, width):
         for panel in (panel_a, panel_b):
             recorded = panel.locator("canvas.pitch").evaluate("(c, n) => c.depthStrokes.slice(-n)", len(names))
             assert recorded == inks, (recorded, inks)
-            assert panel.locator(".chart").first.locator("path").evaluate_all(
-                "(paths) => paths.map(p => p.getAttribute('stroke'))"
-            ) == inks
         return inks
 
     for panel, shape in zip((panel_a, panel_b), ("4-1-4-1", "3-4-3")):
@@ -116,9 +113,7 @@ def verify(browser, url, width):
     page.get_by_label("Inspect player A").select_option("0")
     expect(page.get_by_role("dialog")).to_contain_text("Attack")
     page.keyboard.press("Escape")
-    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "true")
-    for panel in (panel_a, panel_b):
-        expect(panel.locator(".chart").first.locator("path").last).to_have_attribute("opacity", "1")
+    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
     page.get_by_label("Order by current position").check()
     exposures = set()
     for mode in ("current", "fade", "persist"):
@@ -130,10 +125,11 @@ def verify(browser, url, width):
     view = saved(page)
     page.reload(wait_until="networkidle")
     page.get_by_role("button", name="Skip", exact=True).click()
+    open_pro_settings(page)
     assert saved(page) == view
     charts(panel_a, 5)
     charts(panel_b, 4)
-    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
     assert page.evaluate(MEASURE) == baseline
     if width == 1280:
         panel_a.get_by_text("Clip boundaries").click()
@@ -141,10 +137,6 @@ def verify(browser, url, width):
         panel_a.get_by_text("Clip boundaries").click()
         assert saved(page)["slots"][0]["formation"]["order"] == order
         expect(panel_a.locator(".direction")).to_contain_text("Custom player assignments")
-    page.get_by_role("button", name="Swap A/B").click()
-    charts(panel_a, 4)
-    charts(panel_b, 5)
-    assert saved(page)["slots"][1]["formation"]["order"] == order
     dialog = edit("B", "custom")
     dialog.get_by_role("textbox", name="Line sizes").fill("6-4")
     dialog.get_by_role("button", name="Apply").click()
@@ -153,7 +145,7 @@ def verify(browser, url, width):
     page.get_by_role("button", name="Reset settings").click()
     charts(panel_a, 3)
     charts(panel_b, 3)
-    assert all("formation" not in s for s in saved(page)["slots"])
+    assert all("formation" not in s for s in saved(page).get("slots", []))
     assert not errors, errors
     page.close()
     print(f"{width}px: templates, custom sizes and swaps, mixed charts/focus, URL reload and fixed slots passed.")

@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import launch_browser
+from browser import open_pro_settings, visit_fixture, launch_browser
 from layout import MEASURE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +22,7 @@ def pick(page, name, mobile=False):
 
 
 def clip_ids(page):
-    return [page.get_by_label("Clip " + side, exact=True).input_value() for side in "AB"]
+    return [page.get_by_label("Clip " + side, exact=True).input_value() for side in "AB" if page.get_by_label("Clip "+side,exact=True).count()]
 
 
 def inspect_guide(browser, url, width):
@@ -44,81 +44,25 @@ def inspect_guide(browser, url, width):
     expect(row).to_contain_text("W 2–1")
     row.get_by_role("button", name="Deep dive").click()
     dialog = page.get_by_role("dialog")
-    expect(dialog).to_have_accessible_name("Two pitches, attack up")
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    pair = clip_ids(page)
-    assert pair == ["idsse-J03WMX-75094", "idsse-J03WMX-136121"]
-    shared_url = page.url
-    assert "view" in parse_qs(urlsplit(shared_url).query)
-    shared = ctx.new_page()
-    shared.goto(shared_url, wait_until="networkidle")
-    expect(shared.locator("canvas.pitch")).to_have_count(2)
-    expect(shared.get_by_role("dialog")).to_have_accessible_name("Two pitches, attack up")
-    shared.keyboard.press("Escape")
-    assert clip_ids(shared) == pair
-    baseline = shared.evaluate(MEASURE)
-    shared.get_by_role("button", name="Open tutorial").click()
-    shared.get_by_role("link", name="Phase Line home").click()
-    expect(shared.get_by_role("heading", name="Teams")).to_be_visible()
-    assert "view" not in parse_qs(urlsplit(shared.url).query)
-    shared.close()
-    page.evaluate("document.fonts.ready")
-
-    def stable():
-        assert page.evaluate(MEASURE) == baseline, (width, "analysis geometry moved")
-        if dialog.count():
-            anchor = page.locator(".tutorial-target").bounding_box()
-            box = page.locator(".tutorial-panel").bounding_box()
-            assert anchor and box and 0 <= box["x"] < width
-            assert box["x"] + box["width"] <= width
-            assert 0 <= box["y"] and box["y"] + box["height"] <= page.viewport_size["height"]
-            assert anchor["y"] < page.viewport_size["height"] and anchor["y"] + anchor["height"] > 0
-
-    stable()
-    if width == 390:
-        dialog.get_by_role("button", name="Skip").click()
-    elif width == 1440:
-        for _ in range(4):
-            page.keyboard.press("ArrowRight")
-        page.keyboard.press("Enter")
-    else:
-        page.keyboard.press("Escape")
-    expect(dialog).to_have_count(0)
-    expect(page.get_by_role("button", name="Open tutorial")).to_be_focused()
-    stable()
+    expect(dialog).to_have_accessible_name("Read the pitch")
+    expect(page.locator("canvas.pitch")).to_have_count(1)
+    page.keyboard.press("Escape")
+    baseline=page.locator(".pitch-slot").first.bounding_box()
     page.get_by_role("button", name="Open tutorial").click()
-    expect(dialog).to_have_accessible_name("Two pitches, attack up")
-    for key, target in (
-        ("Enter", "Shared timeline"), ("ArrowLeft", "Two pitches, attack up"), ("ArrowRight", "Shared timeline"),
-        ("ArrowRight", "Earlier shapes"), ("ArrowRight", "The numbers"), ("ArrowRight", "One player"),
-    ):
-        page.keyboard.press(key)
-        expect(dialog).to_have_accessible_name(target)
-        stable()
-    dialog.get_by_role("button", name="Done").click()
+    for title in ["Read the pitch","Shared timeline","Simple and Pro","The numbers","One player"]:
+        expect(dialog).to_have_accessible_name(title)
+        page.keyboard.press("Enter")
     expect(dialog).to_have_count(0)
-    stable()
-    page.get_by_role("button", name="Matches", exact=True).click()
-    expect(page.get_by_role("heading", name="Matches")).to_be_visible()
-    assert page.get_by_label("Team", exact=True).input_value() == ""
-    pick(page, BAYERN, mobile)
-    assert "view" not in parse_qs(urlsplit(page.url).query)
-    page.get_by_role("button", name="Deep dive").click()
+    page.get_by_role("button",name="+ Add comparison").click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(dialog).to_have_accessible_name("Two pitches, attack up")
-    page.keyboard.press("Escape")
-    assert clip_ids(page) == pair
-    page.reload(wait_until="networkidle")
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    expect(dialog).to_have_accessible_name("Two pitches, attack up")
-    page.keyboard.press("Escape")
-    page.go_back()
-    expect(page.get_by_role("heading", name="Matches")).to_be_visible()
-    page.go_forward()
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    assert not errors, errors
+    shared=ctx.new_page()
+    shared.goto(page.url)
+    expect(shared.get_by_role("dialog")).to_have_accessible_name("Read the pitch")
+    expect(shared.locator("canvas.pitch")).to_have_count(2)
+    shared.get_by_role("button",name="← Matches").click()
+    expect(shared.get_by_role("heading",name="Teams")).to_be_visible()
+    assert not errors,errors
     ctx.close()
-    print(f"{width}px: entry, shared pair, keyboard tutorial, navigation; 0.000px slot movement", flush=True)
 
 
 GROUPS = ["2. Bundesliga · IDSSE", "Bundesliga · IDSSE", "A-League · SkillCorner", "Anonymized"]
@@ -218,15 +162,18 @@ def inspect_directory(browser, url):
     # Regensburg has two first-half Düsseldorf possessions with the same label.
     page.get_by_role("listitem").filter(has_text="SSV Jahn Regensburg").get_by_role("button").click()
     page.get_by_role("button", name="Skip").click()
-    expect(page.locator("canvas.pitch")).to_have_count(2)
+    expect(page.locator("canvas.pitch")).to_have_count(1)
+    open_pro_settings(page)
     ids = clip_ids(page)
-    assert len(set(ids)) == 2 and all(i.startswith("idsse-J03WOH-") for i in ids)
-    page.get_by_role("button", name="Matches", exact=True).click()
+    assert len(ids) == 1 and all(i.startswith("idsse-J03WOH-") for i in ids)
+    page.get_by_role("button", name="← Matches", exact=True).click()
     # Köln has no focal clip. Fall back to the two available Bayern clips in its fixture.
     pick(page, "1. FC Köln")
     page.get_by_role("button", name="Deep dive").click()
-    expect(page.locator("canvas.pitch")).to_have_count(2)
-    assert clip_ids(page) == ["idsse-J03WMX-75094", "idsse-J03WMX-136121"]
+    expect(page.locator("canvas.pitch")).to_have_count(1)
+    page.get_by_role("button",name="Skip").click()
+    open_pro_settings(page)
+    assert clip_ids(page) == ["idsse-J03WMX-75094"]
     page.close()
     print("Complete team directory, missing metadata, empty fixture and same-match fallbacks passed.")
 

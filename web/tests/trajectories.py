@@ -4,7 +4,7 @@ import sys
 
 from playwright.sync_api import expect, sync_playwright
 
-from browser import analysis_url, launch_browser
+from browser import open_pro_settings, visit_fixture, analysis_url, launch_browser
 
 
 def check(page, recovery):
@@ -30,7 +30,7 @@ def check(page, recovery):
     players.uncheck()
     ball.uncheck()
     assert pixels() == start, "Trails must be empty at the window start"
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
     bare = pixels()
     players.check()
     team = pixels()
@@ -42,7 +42,7 @@ def check(page, recovery):
     slider.press("End")
     slider.press("Home")
     assert pixels() == start
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
     assert pixels() == both, "Seeking must reconstruct the same trail endpoints and fade"
 
     # Keep the same selected players when comparing layers so marker focus is constant.
@@ -55,7 +55,7 @@ def check(page, recovery):
     team_heat.uncheck()
     player_heat.uncheck()
     assert pixels() == heat_start, "Heatmaps must be empty at the window start"
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
     no_heat = pixels()
     player_heat.check()
     player_only = pixels()
@@ -63,11 +63,11 @@ def check(page, recovery):
     combined = pixels()
     assert all(len({a, b, c}) == 3 for a, b, c in zip(no_heat, player_only, combined))
     slider.press("End")
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
     assert pixels() == combined, "Rewinding must remove all later heat"
     slider.press("Home")
     assert pixels() == heat_start
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
 
     # Isolate density so moving markers or paths cannot mask a full-window heatmap.
     mode = label("Exposure mode")
@@ -81,7 +81,7 @@ def check(page, recovery):
     mid_heat = pixels()
     slider.press("End")
     assert all(a != b for a, b in zip(pixels(), mid_heat)), "Density must keep accumulating"
-    slider.fill("9" if recovery else "70")
+    slider.fill("0.7")
     assert pixels() == mid_heat
     for layer in moving_layers:
         layer.check()
@@ -121,9 +121,11 @@ if __name__ == "__main__":
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.goto(analysis_url(url), wait_until="networkidle")
         page.get_by_role("button", name="Skip", exact=True).click()
+        open_pro_settings(page)
         expect(page.locator("canvas.pitch")).to_have_count(2)
         check(page, False)
-        page.get_by_label("Align", exact=True).select_option("recovery")
-        expect(page.locator(".recovery-anchor")).to_have_count(2)
+        page.get_by_role("button", name="Recovery", exact=True).click()
+        open_pro_settings(page)
+        expect(page.locator(".anchor-mark")).to_have_count(2)
         check(page, True)
         browser.close()
