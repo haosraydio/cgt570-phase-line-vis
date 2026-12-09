@@ -121,9 +121,11 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/workspace_changes.py
 ```
 
-All twelve browser suites default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
+All fourteen browser suites default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
+
+Sites version 18 lets either pitch change clips and restores panel defaults on every mode selection. The desktop workspace uses 75% scale with an 11.25 px minimum for body text. The full Pro pitch fits at 1440 × 900 and 1512 × 860. The validator covered 30 matches, 1,022 segments, 930 player cards, 432 recovery windows and 261 full-match stat rows. The production build and validator used a clean export of tracked files to exclude Finder duplicates. All 19 unit tests and 14 Playwright suites passed, including signed-out checks on the classroom release. [Round 7 measurements and screenshot pairs](PIXEL_AUDIT.md#round-7-classroom-release)
 
 Sites version 16 added full-match comparisons for all 30 fixtures. Each of the 30 deployed stats files matched the local release byte for byte. A second preprocessing run produced identical output. The production build, data validator, 11 JavaScript and eight Python unit tests passed. All 13 Playwright suites passed against both the clean production preview and the public site. [Round 6 measurements and screenshots](PIXEL_AUDIT.md#round-6-classroom-release)
 

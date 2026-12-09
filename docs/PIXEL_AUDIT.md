@@ -1,8 +1,34 @@
 # Desktop pixel audit
 
-The audit follows a classroom visit in a fresh Chrome context at 1280 × 900 and 1440 × 900 CSS pixels. It opens and closes About Phase Line by keyboard, chooses Bayern, tests every tutorial step, adds a second pitch in Simple, browses and chooses a clip in Pro, opens and closes the analysis panels, and inspects a player's measures. Each width covers 20 states, including the open inline boundary editor and separate views of the timeline and metric plots.
+The audit follows a classroom visit in a fresh Chrome context at 1280 × 900, 1440 × 900 and 1512 × 860 logical pixels. The last viewport uses a device pixel ratio of two. It opens and closes About Phase Line by keyboard, chooses Bayern, tests every tutorial step, adds a second pitch in Simple, browses and chooses a clip in Pro, opens and closes the analysis panels, and inspects a player's measures. Each width covers 24 states, including the open inline boundary editor and separate views of the timeline and metric plots.
 
 The test inventories computed font sizes, weights, line heights and families for painted text and form controls, tabular settings on numeric text, nonzero corner radii, and nonzero flex/grid gaps. Bounding boxes independently measure section and pitch alignment, true inter-card gutters, title-to-lane and canvas-to-legend alignment, field width, dialog width, and disclosure hit areas. For each guide step, the center of every guide button must hit that button through `document.elementFromPoint`. The test also clicks Back and Next at the mode switch, where the previous scoreboard intercepted input.
+
+## Round 7 classroom release
+
+Desktop uses 75% design scale at 100% browser zoom. In the default Pro view, the top of the pitch card is at y = 144 px. The full card, including the legend and player selector, fits on both laptops. The v16 reference uses the same clip and simulates 70% Chrome page zoom through the CSS viewport and device scale factor. Each capture is a single viewport at the stated pixel dimensions.
+
+| Viewport | v16 at 70% | v18 at 100% | Pitch card bottom, before → after |
+| --- | --- | --- | --- |
+| [1440 × 900 pair](figures/round7/v16-70pc-v18-100pc-1440x900.png) | [Before](figures/round7/v16-70pc-1440x900.png) | [After](figures/round7/v18-100pc-1440x900.png) | 924.0 → 873.4 px |
+| [1512 × 860 pair](figures/round7/v16-70pc-v18-100pc-1512x860.png) | [Before](figures/round7/v16-70pc-1512x860.png) | [After](figures/round7/v18-100pc-1512x860.png) | 924.0 → 833.4 px |
+
+The navigation row is 36 px high and the match bar is 42 px. The stats card starts at y = 96 px and shares both pitch-grid edges. A 6 px gutter separates the two stat tracks. Both the pitch inks and the shaded lengths are checked against the actual fixture. Each percentage point fills 1% of that side’s track. At 1512 × 860 on a 2× display the 335.6 × 503.4 px canvas has a 671 × 1007 pixel bitmap.
+
+| Browser state | 1280 px | 1440 px |
+| --- | --- | --- |
+| Simple stats | [View](figures/round7/simple-stats-bars-1280.png) | [View](figures/round7/simple-stats-bars-1440.png) |
+| Pro stats | [View](figures/round7/pro-stats-bars-1280.png) | [View](figures/round7/pro-stats-bars-1440.png) |
+| 1. Simple after manual toggles | [View](figures/round7/switch-1-simple-manual-1280.png) | [View](figures/round7/switch-1-simple-manual-1440.png) |
+| 2. After selecting Pro | [View](figures/round7/switch-2-pro-default-1280.png) | [View](figures/round7/switch-2-pro-default-1440.png) |
+| 3. Pro after manual toggles | [View](figures/round7/switch-3-pro-manual-1280.png) | [View](figures/round7/switch-3-pro-manual-1440.png) |
+| 4. After selecting Simple | [View](figures/round7/switch-4-simple-default-1280.png) | [View](figures/round7/switch-4-simple-default-1440.png) |
+| Simple before changing A | [View](figures/round7/simple-change-a-before-1280.png) | [View](figures/round7/simple-change-a-before-1440.png) |
+| Simple after changing A | [View](figures/round7/simple-change-a-after-1280.png) | [View](figures/round7/simple-change-a-after-1440.png) |
+| Pro before changing A | [View](figures/round7/pro-change-a-before-1280.png) | [View](figures/round7/pro-change-a-before-1440.png) |
+| Pro after changing A | [View](figures/round7/pro-change-a-after-1280.png) | [View](figures/round7/pro-change-a-after-1440.png) |
+
+All 14 Playwright suites passed on the public release in signed-out Chrome. The pixel audit covered 24 states at each of three viewport widths with zero violations or console errors. The layout suite measured 0.000 px of slot movement and 0.000000 cumulative layout shift at 390, 1280, 1440 and 1920 px, including the cold-font reload checks. Playback drew 60.0 frames/s at 0.5×, 1× and 2× with a median 16.7 ms frame interval. [Live geometry and interaction measurements](figures/round7/measurements.json)
 
 ## Round 6 classroom release
 

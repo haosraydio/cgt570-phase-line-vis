@@ -1,0 +1,5949 @@
+{
+  "1280": {
+    "home-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 71,
+        "16px": 13,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "directory heading text tops": 0,
+      "intro and directory": 0,
+      "intro to directory": 18,
+      "nested directory card": 0,
+      "chevron vertical center": 0.0,
+      "chevron trailing inset": 18,
+      "dismiss extent": [
+        24,
+        24
+      ],
+      "space between disclosure target and dismiss": 0,
+      "header and disclosure leading edge": 0,
+      "directory overflow": 0
+    },
+    "home-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 57,
+        "16px": 9,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/500/20px",
+        "15px/400/20px",
+        "16px/600/24px"
+      ],
+      "measuredGaps": [
+        18,
+        6,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "intro height": 36
+    },
+    "home-team": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 61,
+        "16px": 6,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "directory heading text tops": 0
+    },
+    "guide-1": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 19,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "minimum viewport inset": 259.75,
+      "intercepted buttons": []
+    },
+    "guide-2": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "minimum viewport inset": 228.5,
+      "intercepted buttons": []
+    },
+    "guide-3": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "minimum viewport inset": 38,
+      "intercepted buttons": []
+    },
+    "guide-4": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "minimum viewport inset": 165.5,
+      "intercepted buttons": []
+    },
+    "guide-5": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "minimum viewport inset": 259.75,
+      "intercepted buttons": []
+    },
+    "simple-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 42,
+        "16px": 9,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "stats left": 0.0,
+      "stats right": 0.0,
+      "stat row gap": 6.0
+    },
+    "simple-stats-pitch-open": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 10,
+        "20px": 2
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0,
+      "possession away value at outer edge": 0,
+      "possession side 0 inner origin": 0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0,
+      "xg away value at outer edge": 0,
+      "xg side 0 inner origin": 0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0,
+      "shots away value at outer edge": 0,
+      "shots side 0 inner origin": 0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0,
+      "onTarget away value at outer edge": 0,
+      "onTarget side 0 inner origin": 0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0,
+      "corners away value at outer edge": 0,
+      "corners side 0 inner origin": 0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0,
+      "passes away value at outer edge": 0,
+      "passes side 0 inner origin": 0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0,
+      "accuracy away value at outer edge": 0,
+      "accuracy side 0 inner origin": 0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0,
+      "fouls away value at outer edge": 0,
+      "fouls side 0 inner origin": 0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0,
+      "yellow away value at outer edge": 0,
+      "yellow side 0 inner origin": 0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "stats tooltip scale": 0.75,
+      "stats tooltip horizontal overlap": [
+        {
+          "x": 526,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 609.84375,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip near label": [
+        {
+          "x": 526,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 609.84375,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip inside viewport": {
+        "x": 526,
+        "y": 107,
+        "width": 227.109375,
+        "height": 42
+      }
+    },
+    "pro-stats-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 100,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "collapsed disclosure height": 0
+    },
+    "pro-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 130,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0,
+      "possession away value at outer edge": 0,
+      "possession side 0 inner origin": 0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0,
+      "xg away value at outer edge": 0,
+      "xg side 0 inner origin": 0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0,
+      "shots away value at outer edge": 0,
+      "shots side 0 inner origin": 0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0,
+      "onTarget away value at outer edge": 0,
+      "onTarget side 0 inner origin": 0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0,
+      "corners away value at outer edge": 0,
+      "corners side 0 inner origin": 0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0,
+      "passes away value at outer edge": 0,
+      "passes side 0 inner origin": 0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0,
+      "accuracy away value at outer edge": 0,
+      "accuracy side 0 inner origin": 0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0,
+      "fouls away value at outer edge": 0,
+      "fouls side 0 inner origin": 0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0,
+      "yellow away value at outer edge": 0,
+      "yellow side 0 inner origin": 0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "scoreboard stays fixed on disclosure": 0,
+      "unexpected layout shift on disclosure": 0
+    },
+    "simple-single": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 77,
+        "16px": 10,
+        "20px": 2,
+        "32px": 3
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        247.75,
+        1032.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 189,
+      "empty slot and pitch top": 0,
+      "pitch and placeholder heights": [
+        729.375,
+        729.375
+      ],
+      "centered recommendation": 0.0,
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "grid height after adding B": 0.0,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        247.75,
+        1032.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 249,
+      "pitch top edges": 0,
+      "pitch widths": 0.0,
+      "between pitches": 12.0,
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 12,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280
+    },
+    "compare-suggestions": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 116,
+        "16px": 12,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "invitation hidden beneath modal": "0",
+      "dialog width": 516,
+      "close focus ring on pointer open": false,
+      "dialog title and content": 0
+    },
+    "compare-browse": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 189,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "filters to result count": 12,
+      "styled filter Competition": true,
+      "styled filter Team": true,
+      "styled filter Phase type": true,
+      "incorrect singular": []
+    },
+    "pro-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        247.75,
+        1032.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 267,
+      "pitch top edges": 0,
+      "pitch widths": 0.0,
+      "between pitches": 12.0,
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 12,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "pro-clip-boundaries": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 127,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "timeline with boundaries open": 0.0,
+      "timeline after editing boundaries": 0.0
+    },
+    "pro-timeline": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "axis reserves tick height": [
+        18,
+        18
+      ],
+      "playhead center A": 0.0,
+      "progression RGB A": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "playhead center B": 0.0,
+      "progression RGB B": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "event marker inset": [
+        "4px"
+      ]
+    },
+    "pro-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280
+    },
+    "pro-settings-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 209,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px",
+        "48px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        36,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "Clip selection surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Formation grouping surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Exposure surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Colors surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Layers surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Heatmap surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Trajectories surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "settings rail at 419.0": 0.0,
+      "settings rail at 805.3": 0.0,
+      "slider width spread": 0.0,
+      "maximum settings row width": 350.25,
+      "settings row heights": [
+        30
+      ]
+    },
+    "pro-settings-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 44,
+        "16px": 12,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "collapsed Timeline": 30,
+      "collapsed Shape metrics": 30,
+      "collapsed Display settings": 30
+    },
+    "player-card": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        18
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "24px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 14,
+        "20px": 2,
+        "24px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "24px/400/32px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1280,
+      "body and data-cell font families": [
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      ],
+      "Inter font responses": [
+        [
+          "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          200
+        ]
+      ],
+      "rendered data-cell fonts": [
+        "Inter"
+      ],
+      "console errors": []
+    }
+  },
+  "1440": {
+    "home-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 71,
+        "16px": 13,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "directory heading text tops": 0,
+      "intro and directory": 0,
+      "intro to directory": 18,
+      "nested directory card": 0,
+      "chevron vertical center": 0.0,
+      "chevron trailing inset": 18,
+      "dismiss extent": [
+        24,
+        24
+      ],
+      "space between disclosure target and dismiss": 0,
+      "header and disclosure leading edge": 0,
+      "directory overflow": 0
+    },
+    "home-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 57,
+        "16px": 9,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/500/20px",
+        "15px/400/20px",
+        "16px/600/24px"
+      ],
+      "measuredGaps": [
+        18,
+        6,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "intro height": 36
+    },
+    "home-team": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 61,
+        "16px": 6,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "directory heading text tops": 0
+    },
+    "guide-1": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 19,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "minimum viewport inset": 276.5,
+      "intercepted buttons": []
+    },
+    "guide-2": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "minimum viewport inset": 228.5,
+      "intercepted buttons": []
+    },
+    "guide-3": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "minimum viewport inset": 38,
+      "intercepted buttons": []
+    },
+    "guide-4": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "minimum viewport inset": 165.5,
+      "intercepted buttons": []
+    },
+    "guide-5": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "minimum viewport inset": 261.5,
+      "intercepted buttons": []
+    },
+    "simple-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 42,
+        "16px": 9,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "stats left": 0.0,
+      "stats right": 0.0,
+      "stat row gap": 6.0
+    },
+    "simple-stats-pitch-open": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 10,
+        "20px": 2
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0,
+      "possession away value at outer edge": 0,
+      "possession side 0 inner origin": 0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0,
+      "xg away value at outer edge": 0,
+      "xg side 0 inner origin": 0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0,
+      "shots away value at outer edge": 0,
+      "shots side 0 inner origin": 0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0,
+      "onTarget away value at outer edge": 0,
+      "onTarget side 0 inner origin": 0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0,
+      "corners away value at outer edge": 0,
+      "corners side 0 inner origin": 0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0,
+      "passes away value at outer edge": 0,
+      "passes side 0 inner origin": 0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0,
+      "accuracy away value at outer edge": 0,
+      "accuracy side 0 inner origin": 0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0,
+      "fouls away value at outer edge": 0,
+      "fouls side 0 inner origin": 0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0,
+      "yellow away value at outer edge": 0,
+      "yellow side 0 inner origin": 0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "stats tooltip scale": 0.75,
+      "stats tooltip horizontal overlap": [
+        {
+          "x": 606,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 689.84375,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip near label": [
+        {
+          "x": 606,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 689.84375,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip inside viewport": {
+        "x": 606,
+        "y": 107,
+        "width": 227.109375,
+        "height": 42
+      }
+    },
+    "pro-stats-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 100,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "collapsed disclosure height": 0
+    },
+    "pro-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 130,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0,
+      "possession away value at outer edge": 0,
+      "possession side 0 inner origin": 0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0,
+      "xg away value at outer edge": 0,
+      "xg side 0 inner origin": 0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0,
+      "shots away value at outer edge": 0,
+      "shots side 0 inner origin": 0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0,
+      "onTarget away value at outer edge": 0,
+      "onTarget side 0 inner origin": 0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0,
+      "corners away value at outer edge": 0,
+      "corners side 0 inner origin": 0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0,
+      "passes away value at outer edge": 0,
+      "passes side 0 inner origin": 0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0,
+      "accuracy away value at outer edge": 0,
+      "accuracy side 0 inner origin": 0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0,
+      "fouls away value at outer edge": 0,
+      "fouls side 0 inner origin": 0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0,
+      "yellow away value at outer edge": 0,
+      "yellow side 0 inner origin": 0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "scoreboard stays fixed on disclosure": 0,
+      "unexpected layout shift on disclosure": 0
+    },
+    "simple-single": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 77,
+        "16px": 10,
+        "20px": 2,
+        "32px": 3
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        327.75,
+        1112.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 189,
+      "empty slot and pitch top": 0,
+      "pitch and placeholder heights": [
+        729.375,
+        729.375
+      ],
+      "centered recommendation": 0.0,
+      "pitch 1 bottom / viewport": [
+        873.375,
+        900
+      ],
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "grid height after adding B": 0.0,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        327.75,
+        1112.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 249,
+      "pitch top edges": 0,
+      "pitch widths": 0.0,
+      "between pitches": 12.0,
+      "pitch 1 bottom / viewport": [
+        873.375,
+        900
+      ],
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 bottom / viewport": [
+        873.375,
+        900
+      ],
+      "pitch 2 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 12,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440
+    },
+    "compare-suggestions": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 116,
+        "16px": 12,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "invitation hidden beneath modal": "0",
+      "dialog width": 516,
+      "close focus ring on pointer open": false,
+      "dialog title and content": 0
+    },
+    "compare-browse": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 189,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "filters to result count": 12,
+      "styled filter Competition": true,
+      "styled filter Team": true,
+      "styled filter Phase type": true,
+      "incorrect singular": []
+    },
+    "pro-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        327.75,
+        1112.25
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 267,
+      "pitch top edges": 0,
+      "pitch widths": 0.0,
+      "between pitches": 12.0,
+      "pitch 1 bottom / viewport": [
+        873.375,
+        900
+      ],
+      "pitch 1 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 bottom / viewport": [
+        873.375,
+        900
+      ],
+      "pitch 2 backing / rendered": [
+        362,
+        543,
+        362.25,
+        543.375,
+        1
+      ],
+      "pitch 2 left rails": 0,
+      "pitch 2 inset": 12,
+      "pitch 2 balanced padding": 0,
+      "pitch 2 canvas / available": [
+        362.25,
+        362.25
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "pro-clip-boundaries": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 127,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "timeline with boundaries open": 0.0,
+      "timeline after editing boundaries": 0.0
+    },
+    "pro-timeline": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "axis reserves tick height": [
+        18,
+        18
+      ],
+      "playhead center A": 0.0,
+      "progression RGB A": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "playhead center B": 0.0,
+      "progression RGB B": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "event marker inset": [
+        "4px"
+      ]
+    },
+    "pro-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440
+    },
+    "pro-settings-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 209,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px",
+        "48px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        36,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "Clip selection surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Formation grouping surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Exposure surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Colors surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Layers surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Heatmap surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Trajectories surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "settings rail at 499.0": 0.0,
+      "settings rail at 885.3": 0.0,
+      "slider width spread": 0.0,
+      "maximum settings row width": 350.25,
+      "settings row heights": [
+        30
+      ]
+    },
+    "pro-settings-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 44,
+        "16px": 12,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "collapsed Timeline": 30,
+      "collapsed Shape metrics": 30,
+      "collapsed Display settings": 30
+    },
+    "player-card": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        18
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "24px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 14,
+        "20px": 2,
+        "24px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "24px/400/32px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1440,
+      "body and data-cell font families": [
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      ],
+      "Inter font responses": [
+        [
+          "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          200
+        ]
+      ],
+      "rendered data-cell fonts": [
+        "Inter"
+      ],
+      "console errors": []
+    }
+  },
+  "1512": {
+    "home-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 71,
+        "16px": 13,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "directory heading text tops": 0,
+      "intro and directory": 0,
+      "intro to directory": 18,
+      "nested directory card": 0,
+      "chevron vertical center": 0.0,
+      "chevron trailing inset": 18,
+      "dismiss extent": [
+        24,
+        24
+      ],
+      "space between disclosure target and dismiss": 0,
+      "header and disclosure leading edge": 0,
+      "directory overflow": 0
+    },
+    "home-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 57,
+        "16px": 9,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/500/20px",
+        "15px/400/20px",
+        "16px/600/24px"
+      ],
+      "measuredGaps": [
+        18,
+        6,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "intro height": 36
+    },
+    "home-team": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        18,
+        11.25,
+        12,
+        24,
+        15
+      ],
+      "sizes": [
+        "24px",
+        "15px",
+        "16px",
+        "32px",
+        "20px"
+      ],
+      "typeCounts": {
+        "24px": 1,
+        "15px": 61,
+        "16px": 6,
+        "32px": 1,
+        "20px": 3
+      },
+      "weights": [
+        "600",
+        "500",
+        "400"
+      ],
+      "radii": [
+        "10px",
+        "6px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "24px/600/32px",
+        "15px/600/20px",
+        "16px/500/24px",
+        "32px/600/36px",
+        "15px/400/20px",
+        "16px/600/24px",
+        "20px/600/24px",
+        "15px/500/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "directory heading text tops": 0
+    },
+    "guide-1": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 19,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "minimum viewport inset": 236.5,
+      "intercepted buttons": []
+    },
+    "guide-2": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "minimum viewport inset": 188.5,
+      "intercepted buttons": []
+    },
+    "guide-3": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "minimum viewport inset": 38,
+      "intercepted buttons": []
+    },
+    "guide-4": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "minimum viewport inset": 125.5,
+      "intercepted buttons": []
+    },
+    "guide-5": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 47,
+        "16px": 10,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "minimum viewport inset": 221.5,
+      "intercepted buttons": []
+    },
+    "simple-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 42,
+        "16px": 9,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "stats left": 0.0,
+      "stats right": 0.0,
+      "stat row gap": 6.0
+    },
+    "simple-stats-pitch-open": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 10,
+        "20px": 2
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0.0,
+      "possession away value at outer edge": 0.0,
+      "possession side 0 inner origin": 0.0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0.0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0.0,
+      "xg away value at outer edge": 0.0,
+      "xg side 0 inner origin": 0.0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0.0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0.0,
+      "shots away value at outer edge": 0.0,
+      "shots side 0 inner origin": 0.0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0.0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0.0,
+      "onTarget away value at outer edge": 0.0,
+      "onTarget side 0 inner origin": 0.0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0.0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0.0,
+      "corners away value at outer edge": 0.0,
+      "corners side 0 inner origin": 0.0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0.0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0.0,
+      "passes away value at outer edge": 0.0,
+      "passes side 0 inner origin": 0.0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0.0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0.0,
+      "accuracy away value at outer edge": 0.0,
+      "accuracy side 0 inner origin": 0.0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0.0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0.0,
+      "fouls away value at outer edge": 0.0,
+      "fouls side 0 inner origin": 0.0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0.0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0.0,
+      "yellow away value at outer edge": 0.0,
+      "yellow side 0 inner origin": 0.0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0.0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "stats tooltip scale": 0.75,
+      "stats tooltip horizontal overlap": [
+        {
+          "x": 642.5,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 725.828125,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip near label": [
+        {
+          "x": 642.5,
+          "y": 107,
+          "width": 227.109375,
+          "height": 42
+        },
+        {
+          "x": 725.828125,
+          "y": 153,
+          "width": 60.3125,
+          "height": 15
+        }
+      ],
+      "stats tooltip inside viewport": {
+        "x": 642.5,
+        "y": 107,
+        "width": 227.109375,
+        "height": 42
+      }
+    },
+    "pro-stats-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 100,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "collapsed disclosure height": 0
+    },
+    "pro-stats-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 130,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "possession equal tracks": 0,
+      "possession track baseline": 0,
+      "possession mirrored tracks": 0.0,
+      "possession label center": 0.0,
+      "possession home value at outer edge": 0.0,
+      "possession away value at outer edge": 0.0,
+      "possession side 0 inner origin": 0.0,
+      "possession side 0 length": 0.013,
+      "possession side 0 pitch color": "rgb(174, 21, 32)",
+      "possession side 0 track color": "rgb(232, 237, 234)",
+      "possession side 1 inner origin": 0.0,
+      "possession side 1 length": 0.002,
+      "possession side 1 pitch color": "rgb(0, 102, 178)",
+      "possession side 1 track color": "rgb(232, 237, 234)",
+      "xg equal tracks": 0,
+      "xg track baseline": 0.0,
+      "xg mirrored tracks": 0.0,
+      "xg label center": 0.0,
+      "xg home value at outer edge": 0.0,
+      "xg away value at outer edge": 0.0,
+      "xg side 0 inner origin": 0.0,
+      "xg side 0 length": 0,
+      "xg side 0 pitch color": "rgb(174, 21, 32)",
+      "xg side 0 track color": "rgb(232, 237, 234)",
+      "xg side 1 inner origin": 0.0,
+      "xg side 1 length": 0.001,
+      "xg side 1 pitch color": "rgb(0, 102, 178)",
+      "xg side 1 track color": "rgb(232, 237, 234)",
+      "shots equal tracks": 0,
+      "shots track baseline": 0,
+      "shots mirrored tracks": 0.0,
+      "shots label center": 0.0,
+      "shots home value at outer edge": 0.0,
+      "shots away value at outer edge": 0.0,
+      "shots side 0 inner origin": 0.0,
+      "shots side 0 length": 0.0,
+      "shots side 0 pitch color": "rgb(174, 21, 32)",
+      "shots side 0 track color": "rgb(232, 237, 234)",
+      "shots side 1 inner origin": 0.0,
+      "shots side 1 length": 0,
+      "shots side 1 pitch color": "rgb(0, 102, 178)",
+      "shots side 1 track color": "rgb(232, 237, 234)",
+      "onTarget equal tracks": 0,
+      "onTarget track baseline": 0.0,
+      "onTarget mirrored tracks": 0.0,
+      "onTarget label center": 0.0,
+      "onTarget home value at outer edge": 0.0,
+      "onTarget away value at outer edge": 0.0,
+      "onTarget side 0 inner origin": 0.0,
+      "onTarget side 0 length": 0.0,
+      "onTarget side 0 pitch color": "rgb(174, 21, 32)",
+      "onTarget side 0 track color": "rgb(232, 237, 234)",
+      "onTarget side 1 inner origin": 0.0,
+      "onTarget side 1 length": 0,
+      "onTarget side 1 pitch color": "rgb(0, 102, 178)",
+      "onTarget side 1 track color": "rgb(232, 237, 234)",
+      "corners equal tracks": 0,
+      "corners track baseline": 0,
+      "corners mirrored tracks": 0.0,
+      "corners label center": 0.008,
+      "corners home value at outer edge": 0.0,
+      "corners away value at outer edge": 0.0,
+      "corners side 0 inner origin": 0.0,
+      "corners side 0 length": 0,
+      "corners side 0 pitch color": "rgb(174, 21, 32)",
+      "corners side 0 track color": "rgb(232, 237, 234)",
+      "corners side 1 inner origin": 0.0,
+      "corners side 1 length": 0.013,
+      "corners side 1 pitch color": "rgb(0, 102, 178)",
+      "corners side 1 track color": "rgb(232, 237, 234)",
+      "passes equal tracks": 0,
+      "passes track baseline": 0.0,
+      "passes mirrored tracks": 0.0,
+      "passes label center": 0.008,
+      "passes home value at outer edge": 0.0,
+      "passes away value at outer edge": 0.0,
+      "passes side 0 inner origin": 0.0,
+      "passes side 0 length": 0.012,
+      "passes side 0 pitch color": "rgb(174, 21, 32)",
+      "passes side 0 track color": "rgb(232, 237, 234)",
+      "passes side 1 inner origin": 0.0,
+      "passes side 1 length": 0,
+      "passes side 1 pitch color": "rgb(0, 102, 178)",
+      "passes side 1 track color": "rgb(232, 237, 234)",
+      "accuracy equal tracks": 0,
+      "accuracy track baseline": 0,
+      "accuracy mirrored tracks": 0.0,
+      "accuracy label center": 0.0,
+      "accuracy home value at outer edge": 0.0,
+      "accuracy away value at outer edge": 0.0,
+      "accuracy side 0 inner origin": 0.0,
+      "accuracy side 0 length": 0.004,
+      "accuracy side 0 pitch color": "rgb(174, 21, 32)",
+      "accuracy side 0 track color": "rgb(232, 237, 234)",
+      "accuracy side 1 inner origin": 0.0,
+      "accuracy side 1 length": 0.005,
+      "accuracy side 1 pitch color": "rgb(0, 102, 178)",
+      "accuracy side 1 track color": "rgb(232, 237, 234)",
+      "fouls equal tracks": 0,
+      "fouls track baseline": 0.0,
+      "fouls mirrored tracks": 0.0,
+      "fouls label center": 0.008,
+      "fouls home value at outer edge": 0.0,
+      "fouls away value at outer edge": 0.0,
+      "fouls side 0 inner origin": 0.0,
+      "fouls side 0 length": 0,
+      "fouls side 0 pitch color": "rgb(174, 21, 32)",
+      "fouls side 0 track color": "rgb(232, 237, 234)",
+      "fouls side 1 inner origin": 0.0,
+      "fouls side 1 length": 0.006,
+      "fouls side 1 pitch color": "rgb(0, 102, 178)",
+      "fouls side 1 track color": "rgb(232, 237, 234)",
+      "yellow equal tracks": 0,
+      "yellow track baseline": 0,
+      "yellow mirrored tracks": 0.0,
+      "yellow label center": 0.0,
+      "yellow home value at outer edge": 0.0,
+      "yellow away value at outer edge": 0.0,
+      "yellow side 0 inner origin": 0.0,
+      "yellow side 0 length": 0,
+      "yellow side 0 pitch color": "rgb(174, 21, 32)",
+      "yellow side 0 track color": "rgb(232, 237, 234)",
+      "yellow side 1 inner origin": 0.0,
+      "yellow side 1 length": 0,
+      "yellow side 1 pitch color": "rgb(0, 102, 178)",
+      "yellow side 1 track color": "rgb(232, 237, 234)",
+      "scoreboard stays fixed on disclosure": 0,
+      "unexpected layout shift on disclosure": 0
+    },
+    "simple-single": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 77,
+        "16px": 10,
+        "20px": 2,
+        "32px": 3
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        390.40625,
+        1121.578125
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 189,
+      "empty slot and pitch top": 0,
+      "pitch and placeholder heights": [
+        689.359375,
+        689.359375
+      ],
+      "centered recommendation": 0.008,
+      "pitch 1 bottom / viewport": [
+        833.359375,
+        860
+      ],
+      "pitch 1 backing / rendered": [
+        671,
+        1007,
+        335.578125,
+        503.359375,
+        2
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        335.578125,
+        335.578125
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "grid height after adding B": 0.031,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        390.40625,
+        1121.578125
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 249,
+      "pitch top edges": 0,
+      "pitch widths": 0.016,
+      "between pitches": 12.0,
+      "pitch 1 bottom / viewport": [
+        833.359375,
+        860
+      ],
+      "pitch 1 backing / rendered": [
+        671,
+        1007,
+        335.578125,
+        503.359375,
+        2
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        335.578125,
+        335.578125
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 bottom / viewport": [
+        833.390625,
+        860
+      ],
+      "pitch 2 backing / rendered": [
+        671,
+        1007,
+        335.59375,
+        503.390625,
+        2
+      ],
+      "pitch 2 left rails": 0.0,
+      "pitch 2 inset": 12.0,
+      "pitch 2 balanced padding": 0.0,
+      "pitch 2 canvas / available": [
+        335.59375,
+        335.59375
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "simple-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 98,
+        "16px": 12,
+        "20px": 1,
+        "32px": 6
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512
+    },
+    "compare-suggestions": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 116,
+        "16px": 12,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "invitation hidden beneath modal": "0",
+      "dialog width": 516,
+      "close focus ring on pointer open": false,
+      "dialog title and content": 0
+    },
+    "compare-browse": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 189,
+        "16px": 10,
+        "20px": 4,
+        "32px": 4
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "filters to result count": 12,
+      "styled filter Competition": true,
+      "styled filter Team": true,
+      "styled filter Phase type": true,
+      "incorrect singular": []
+    },
+    "pro-pair": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "back row height": 36,
+      "\u2190 Matches height": 24,
+      "\u2190 Matches vertical center": 0.0,
+      "Phase Line home height": 24,
+      "Phase Line home vertical center": 0.0,
+      "Workspace mode height": 24,
+      "Workspace mode vertical center": 0.0,
+      "Simple height": 24,
+      "Simple vertical center": 0.0,
+      "Pro height": 24,
+      "Pro vertical center": 0.0,
+      "Open tutorial height": 24,
+      "Open tutorial vertical center": 0.0,
+      "back link type": [
+        "15px",
+        "500"
+      ],
+      "help width": 24,
+      "help radius": "50%",
+      "crest boxes": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "club names": [
+        [
+          "16px",
+          "500"
+        ],
+        [
+          "16px",
+          "500"
+        ]
+      ],
+      "score type": [
+        "20px",
+        "tabular-nums",
+        "600",
+        -0.6
+      ],
+      "match bar has one divider": "rgb(209, 217, 213) 0px -1px 0px 0px inset",
+      "match bar height": 42,
+      "stats top": 96,
+      "stats to pitches": 18,
+      "grid left and right": [
+        390.40625,
+        1121.578125
+      ],
+      "page left rails": 0.0,
+      "page right rails": 0.0,
+      "scoreboard to stats": 18,
+      "timeline to metrics": 18.0,
+      "timeline height": 267,
+      "pitch top edges": 0,
+      "pitch widths": 0.016,
+      "between pitches": 12.0,
+      "pitch 1 bottom / viewport": [
+        833.359375,
+        860
+      ],
+      "pitch 1 backing / rendered": [
+        671,
+        1007,
+        335.578125,
+        503.359375,
+        2
+      ],
+      "pitch 1 left rails": 0.0,
+      "pitch 1 inset": 12.0,
+      "pitch 1 balanced padding": 0.0,
+      "pitch 1 canvas / available": [
+        335.578125,
+        335.578125
+      ],
+      "pitch 1 field to legend": 6.0,
+      "pitch 1 collapsible": 1,
+      "pitch 2 bottom / viewport": [
+        833.390625,
+        860
+      ],
+      "pitch 2 backing / rendered": [
+        671,
+        1007,
+        335.59375,
+        503.390625,
+        2
+      ],
+      "pitch 2 left rails": 0.0,
+      "pitch 2 inset": 12.0,
+      "pitch 2 balanced padding": 0.0,
+      "pitch 2 canvas / available": [
+        335.59375,
+        335.59375
+      ],
+      "pitch 2 field to legend": 6.0,
+      "pitch 2 collapsible": 1,
+      "timeline title and lane": 0.0
+    },
+    "pro-clip-boundaries": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 127,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "timeline with boundaries open": 0.0,
+      "timeline after editing boundaries": 0.0
+    },
+    "pro-timeline": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "axis reserves tick height": [
+        18,
+        18
+      ],
+      "playhead center A": 0.008,
+      "progression RGB A": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "playhead center B": 0.008,
+      "progression RGB B": [
+        [
+          45,
+          128,
+          185
+        ],
+        [
+          5,
+          67,
+          105
+        ]
+      ],
+      "event marker inset": [
+        "4px"
+      ]
+    },
+    "pro-metrics": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 123,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512
+    },
+    "pro-settings-expanded": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        24
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "32px"
+      ],
+      "typeCounts": {
+        "15px": 209,
+        "16px": 12,
+        "20px": 3,
+        "32px": 8
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px",
+        "48px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "20px/500/24px",
+        "32px/600/36px"
+      ],
+      "measuredGaps": [
+        18,
+        12,
+        36,
+        6
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "Clip selection surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Formation grouping surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Exposure surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Colors surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Layers surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Heatmap surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "Trajectories surface": [
+        "10px",
+        "16px",
+        "rgb(243, 246, 244)"
+      ],
+      "settings rail at 551.0": 0.0,
+      "settings rail at 910.6": 0.0,
+      "slider width spread": 0.0,
+      "maximum settings row width": 323.59375,
+      "settings row heights": [
+        30
+      ]
+    },
+    "pro-settings-collapsed": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px"
+      ],
+      "typeCounts": {
+        "15px": 44,
+        "16px": 12,
+        "20px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "collapsed Timeline": 30,
+      "collapsed Shape metrics": 30,
+      "collapsed Display settings": 30
+    },
+    "player-card": {
+      "scale": 0.75,
+      "effectiveSizes": [
+        11.25,
+        12,
+        15,
+        18
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "20px",
+        "24px"
+      ],
+      "typeCounts": {
+        "15px": 66,
+        "16px": 14,
+        "20px": 2,
+        "24px": 1
+      },
+      "weights": [
+        "500",
+        "600",
+        "400"
+      ],
+      "radii": [
+        "6px",
+        "full",
+        "10px",
+        "12px"
+      ],
+      "gaps": [
+        "24px",
+        "8px",
+        "16px",
+        "4px"
+      ],
+      "styles": [
+        "15px/500/20px",
+        "16px/600/24px",
+        "16px/500/24px",
+        "20px/600/24px",
+        "15px/400/20px",
+        "15px/600/20px",
+        "24px/400/32px"
+      ],
+      "measuredGaps": [
+        18,
+        12
+      ],
+      "issues": [],
+      "desktop scale": 0.75,
+      "page width": 1512,
+      "body and data-cell font families": [
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      ],
+      "Inter font responses": [
+        [
+          "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          200
+        ]
+      ],
+      "rendered data-cell fonts": [
+        "Inter"
+      ],
+      "console errors": []
+    }
+  }
+}

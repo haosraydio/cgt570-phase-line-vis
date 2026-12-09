@@ -33,11 +33,18 @@ def cold_guide(browser, url, width):
     page.add_init_script(OBSERVE)
     held_fonts = []
     page.route("**/*.woff2", lambda route: held_fonts.append(route))
-    page.goto(analysis_url(url), wait_until="domcontentloaded")
+    page.goto(analysis_url(url) + "&panels=-stats,pitchA,pitchB", wait_until="domcontentloaded")
     page.get_by_role("dialog", name="Read the pitch").wait_for()
-    # Give Chrome a first paint before releasing any of the three preloaded faces.
+    # Give Chrome a first paint before releasing the preloaded faces.
     page.wait_for_timeout(350)
     assert held_fonts
+    def header_sizes():
+        return page.locator(".panel-head, .change-clip").evaluate_all(
+            "xs => xs.map(e => e.getBoundingClientRect().width)"
+        )
+
+    cold_sizes = header_sizes()
+    assert cold_sizes
     for route in held_fonts:
         route.continue_()
     page.unroute("**/*.woff2")
@@ -47,6 +54,9 @@ def cold_guide(browser, url, width):
     page.get_by_role("button", name="Skip", exact=True).click()
     page.evaluate("scrollTo(0, 1600)")
     page.reload(wait_until="networkidle")
+    warm_sizes = header_sizes()
+    assert len(cold_sizes) == len(warm_sizes)
+    assert all(abs(a - b) <= 0.5 for a, b in zip(cold_sizes, warm_sizes)), (cold_sizes, warm_sizes)
     pitch = page.locator(".pitch-disclosure .surface-head").first.bounding_box()
     guide = page.locator(".tutorial-panel").bounding_box()
     assert pitch["y"] < 900 and pitch["y"] + pitch["height"] > 0

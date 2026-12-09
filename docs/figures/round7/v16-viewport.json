@@ -1,0 +1,158 @@
+{
+  "v16-70pc-1440x900": {
+    "pitch": {
+      "x": 277.55,
+      "y": 134.4,
+      "width": 436.8,
+      "height": 789.6,
+      "bottom": 924
+    },
+    "canvas": {
+      "x": 288.75,
+      "y": 201.6,
+      "width": 414.4,
+      "height": 621.6,
+      "bottom": 823.2
+    },
+    "footer": {
+      "x": 288.75,
+      "y": 879.2,
+      "width": 414.4,
+      "height": 33.6,
+      "bottom": 912.8
+    },
+    "backing": [
+      414,
+      621
+    ],
+    "cssViewport": [
+      2057,
+      1286
+    ],
+    "devicePixelRatio": 0.699999988079071,
+    "bundle": "/assets/index-DNi44RCW.js",
+    "viewport": [
+      1440,
+      900
+    ],
+    "zoom": 0.7,
+    "errors": []
+  },
+  "v16-100pc-1440x900": {
+    "pitch": {
+      "x": 88,
+      "y": 192,
+      "width": 624,
+      "height": 1128,
+      "bottom": 1320
+    },
+    "canvas": {
+      "x": 104,
+      "y": 288,
+      "width": 592,
+      "height": 888,
+      "bottom": 1176
+    },
+    "footer": {
+      "x": 104,
+      "y": 1256,
+      "width": 592,
+      "height": 48,
+      "bottom": 1304
+    },
+    "backing": [
+      592,
+      888
+    ],
+    "cssViewport": [
+      1440,
+      900
+    ],
+    "devicePixelRatio": 1,
+    "bundle": "/assets/index-DNi44RCW.js",
+    "viewport": [
+      1440,
+      900
+    ],
+    "zoom": 1.0,
+    "errors": []
+  },
+  "v16-70pc-1512x860": {
+    "pitch": {
+      "x": 313.6,
+      "y": 134.4,
+      "width": 436.8,
+      "height": 789.6,
+      "bottom": 924
+    },
+    "canvas": {
+      "x": 324.8,
+      "y": 201.6,
+      "width": 414.4,
+      "height": 621.6,
+      "bottom": 823.2
+    },
+    "footer": {
+      "x": 324.8,
+      "y": 879.2,
+      "width": 414.4,
+      "height": 33.6,
+      "bottom": 912.8
+    },
+    "backing": [
+      414,
+      621
+    ],
+    "cssViewport": [
+      2160,
+      1229
+    ],
+    "devicePixelRatio": 0.699999988079071,
+    "bundle": "/assets/index-DNi44RCW.js",
+    "viewport": [
+      1512,
+      860
+    ],
+    "zoom": 0.7,
+    "errors": []
+  },
+  "v16-100pc-1512x860": {
+    "pitch": {
+      "x": 124,
+      "y": 192,
+      "width": 624,
+      "height": 1128,
+      "bottom": 1320
+    },
+    "canvas": {
+      "x": 140,
+      "y": 288,
+      "width": 592,
+      "height": 888,
+      "bottom": 1176
+    },
+    "footer": {
+      "x": 140,
+      "y": 1256,
+      "width": 592,
+      "height": 48,
+      "bottom": 1304
+    },
+    "backing": [
+      592,
+      888
+    ],
+    "cssViewport": [
+      1512,
+      860
+    ],
+    "devicePixelRatio": 1,
+    "bundle": "/assets/index-DNi44RCW.js",
+    "viewport": [
+      1512,
+      860
+    ],
+    "zoom": 1.0,
+    "errors": []
+  }
+}
