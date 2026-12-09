@@ -21,7 +21,7 @@ HALF_PIXEL = 0.5
 # and closed disclosures have no painted UI. SVG paths encode data in user units.
 INVENTORY = r"""() => {
   const sizes = new Set(), weights = new Set(), radii = new Set(), gaps = new Set();
-  const issues = new Map(), styles = new Set();
+  const issues = new Map(), styles = new Set(), typeCounts = {};
   const describe = e => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '');
   function flag(e, prop, value) {
     const key = prop + '=' + value + ' on ' + describe(e);
@@ -37,10 +37,12 @@ INVENTORY = r"""() => {
     const text = [...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
     if (text || e.matches('input,select,textarea')) {
       sizes.add(cs.fontSize); weights.add(cs.fontWeight);
+      typeCounts[cs.fontSize] = (typeCounts[cs.fontSize] || 0) + 1;
       styles.add([cs.fontSize,cs.fontWeight,cs.lineHeight].join('/'));
       if (![12,13,14,16,20,24,32].includes(parseFloat(cs.fontSize))) flag(e,'font-size',cs.fontSize);
       if (!['400','500','600'].includes(cs.fontWeight)) flag(e,'font-weight',cs.fontWeight);
-      if (![16,20,24,32,36].includes(parseFloat(cs.lineHeight))) flag(e,'line-height', cs.lineHeight);
+      const leading = {12:16,13:20,14:20,16:24,20:24,24:32,32:36};
+      if (parseFloat(cs.lineHeight) !== leading[parseFloat(cs.fontSize)]) flag(e,'line-height', cs.lineHeight);
       if (!/Inter|Geist|JetBrains Mono/i.test(cs.fontFamily)) flag(e,'font-family',cs.fontFamily);
       if (/\d/.test([...e.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n=>n.textContent).join('')) &&
           !cs.fontVariantNumeric.includes('tabular-nums')) flag(e,'font-variant-numeric',cs.fontVariantNumeric);
@@ -81,7 +83,21 @@ INVENTORY = r"""() => {
       if (![4,8,16,24,32,48].some(n => Math.abs(n-px)<=.5)) flag(group,'sibling-gap',px);
     }
   }
-  return {sizes:[...sizes],weights:[...weights],radii:[...radii],gaps:[...gaps],
+  // Catch off-scale spaces in nested content as well as the main layout rails.
+  for (const parent of document.querySelectorAll('.studio, .studio *')) {
+    const children = [...parent.children].filter(e => e instanceof HTMLElement &&
+      e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) &&
+      !['absolute','fixed'].includes(getComputedStyle(e).position))
+      .map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+    for (let i = 1; i < children.length; i++) {
+      const prev = children[i-1], next = children[i];
+      const sameRow = Math.min(prev.bottom,next.bottom) > Math.max(prev.top,next.top);
+      const sameColumn = Math.min(prev.right,next.right) > Math.max(prev.left,next.left);
+      if ((sameRow && Math.round(next.left-prev.right) === 3) ||
+          (sameColumn && Math.round(next.top-prev.bottom) === 3)) flag(parent,'sibling-gap',3);
+    }
+  }
+  return {sizes:[...sizes],typeCounts,weights:[...weights],radii:[...radii],gaps:[...gaps],
           styles:[...styles],measuredGaps:[...measuredGaps],issues:[...issues].map(([k,s]) => k + ' ('+s+')')};
 }"""
 
@@ -153,7 +169,23 @@ def check_workspace(a, count):
         box(p.locator(s))
         for s in (".workspace-nav", ".scoreboard", ".pitch-grid", ".studio-time", "#metrics")
     ]
-    a.record("back row height", nav["height"], nav["height"] <= 40)
+    a.record("back row height", nav["height"], abs(nav["height"] - 48) <= 1)
+    nav_element = p.get_by_role("navigation", name="Analysis navigation")
+    expect(nav_element.get_by_role("link", name="Phase Line home")).to_be_visible()
+    expect(nav_element.locator("a, button")).to_have_count(5)
+    for control in nav_element.locator("a, button, .mode-switch").all():
+        bounds = box(control)
+        label = control.get_attribute("aria-label") or control.inner_text()
+        a.record(label + " height", bounds["height"], abs(bounds["height"] - 32) <= HALF_PIXEL)
+        a.aligned(label + " vertical center", bounds["y"] + bounds["height"]/2, nav["y"] + nav["height"]/2)
+    back = nav_element.locator(".back").evaluate("e=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]")
+    a.record("back link type", back, back == ["14px", "500"])
+    help_width = box(nav_element.locator(".guide-button"))["width"]
+    a.record("help width", help_width, abs(help_width - 32) <= HALF_PIXEL)
+    radius = nav_element.locator(".guide-button").evaluate("e=>getComputedStyle(e).borderRadius")
+    a.record("help radius", radius, radius == "50%")
+    crests = p.locator(".scoreboard .crest-well").evaluate_all("xs=>xs.map(e=>[e.offsetWidth,e.offsetHeight])")
+    a.record("crest boxes", crests, crests == [[24,24], [24,24]])
     names = p.locator(".scoreboard .club-name").evaluate_all(
         "xs => xs.map(e => [getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight])"
     )
@@ -162,13 +194,22 @@ def check_workspace(a, count):
         "e => [getComputedStyle(e).fontSize, getComputedStyle(e).fontVariantNumeric]"
     )
     a.record("score type", score, score[0] == "20px" and "tabular-nums" in score[1])
-    a.record("match bar height", bar["height"], 56 <= bar["height"] <= 72)
-    a.record("pitches top", grid["y"], grid["y"] <= 140)
+    a.record("match bar height", bar["height"], 56 <= bar["height"] <= 64)
+    a.record("pitches top", grid["y"], abs(grid["y"] - 128) <= HALF_PIXEL)
+    rails = [grid["x"], grid["x"] + grid["width"]]
+    expected_rails = [88, 1352] if a.width == 1440 else [32, 1248]
+    a.record("grid left and right", rails, all(abs(x - y) <= HALF_PIXEL for x, y in zip(rails, expected_rails)))
     a.aligned("page left rails", grid["x"], timeline["x"], metrics["x"], nav["x"], bar["x"])
     a.aligned("page right rails", *(b["x"] + b["width"] for b in (nav, bar, grid, timeline, metrics)))
     a.token_gap("scoreboard to pitches", grid["y"] - bar["y"] - bar["height"])
     a.token_gap("timeline to metrics", metrics["y"] - timeline["y"] - timeline["height"])
     a.record("timeline height", timeline["height"], timeline["height"] < 372)
+    if count == 1:
+        slot, pitch = box(p.locator(".compare-empty")), box(cards.first)
+        a.aligned("empty slot and pitch top", slot["y"], pitch["y"])
+        a.record("pitch and placeholder heights", [pitch["height"], slot["height"]], abs(slot["height"] - pitch["height"]) <= HALF_PIXEL)
+        invite = box(p.locator(".comparison-invite"))
+        a.aligned("centered recommendation", slot["y"] + slot["height"]/2, invite["y"] + invite["height"]/2)
     if count == 2:
         first, second = [box(c) for c in cards.all()]
         a.aligned("pitch top edges", first["y"], second["y"])
@@ -302,10 +343,12 @@ def audit_width(browser, width, url, folder):
     page.evaluate("scrollTo(0,0)")
     a.snapshot("simple-single")
     check_workspace(a, 1)
+    initial_grid = box(page.locator(".pitch-grid"))
     page.get_by_role("button", name="+ Add comparison").click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
     page.evaluate("scrollTo(0,0)")
     a.snapshot("simple-pair")
+    a.aligned("grid height after adding B", initial_grid["height"], box(page.locator(".pitch-grid"))["height"])
     check_workspace(a, 2)
     a.snapshot("simple-metrics", page.locator("#metrics"))
     mode(page, "Pro")
@@ -324,6 +367,8 @@ def audit_width(browser, width, url, folder):
     a.aligned("dialog title and content", box(title)["x"], box(group)["x"])
     dialog.get_by_role("button", name="Browse all matches").click()
     a.snapshot("compare-browse")
+    filter_box = box(dialog.locator(".catalog-tools"))
+    a.token_gap("filters to result count", box(dialog.get_by_role("status"))["y"] - filter_box["y"] - filter_box["height"], (16,))
     filters = dialog.locator(".catalog-filters [role=combobox], .catalog-filters select:visible")
     expect(filters).to_have_count(3)
     for control in filters.all():
@@ -342,7 +387,27 @@ def audit_width(browser, width, url, folder):
     page.evaluate("scrollTo(0,0)")
     a.snapshot("pro-pair")
     check_workspace(a, 2)
+    pitch = page.locator(".pitch-card").first
+    timeline_y = box(page.locator(".studio-time"))["y"]
+    trim = pitch.get_by_role("button", name="Clip boundaries")
+    trim.click()
+    expect(trim).to_have_attribute("aria-expanded", "true")
+    legend = box(pitch.locator(".pitch-legend"))
+    a.snapshot("pro-clip-boundaries", pitch.locator(".pitch-inspection"))
+    handles = pitch.locator(".trim-control input[type=range]")
+    expect(handles).to_have_count(2)
+    a.aligned("timeline with boundaries open", box(page.locator(".studio-time"))["y"] + page.evaluate("scrollY"), timeline_y)
+    for handle in handles.all():
+        bounds = box(handle)
+        assert bounds["y"] >= legend["y"] + legend["height"]
+        expect(handle).to_be_in_viewport()
+        handle.click(trial=True)
+    trim.click()
+    a.aligned("timeline after editing boundaries", box(page.locator(".studio-time"))["y"] + page.evaluate("scrollY"), timeline_y)
     a.snapshot("pro-timeline", page.locator(".studio-time"))
+    event_marks = page.locator(".lane .lane-mark:not(.event-turn)")
+    mark_insets = event_marks.evaluate_all("xs=>[...new Set(xs.map(e=>getComputedStyle(e).bottom))]")
+    a.record("event marker inset", mark_insets, mark_insets == ["4px"])
     a.snapshot("pro-metrics", page.locator("#metrics"))
     settings = page.locator(".display-card")
     if (
@@ -357,6 +422,8 @@ def audit_width(browser, width, url, folder):
             trigger.click()
     a.snapshot("pro-settings-expanded", settings.get_by_role("button", name="Exposure", exact=True))
     rows = settings.locator(".setting-row:visible")
+    widths = rows.evaluate_all("xs=>xs.map(e=>e.getBoundingClientRect().width)")
+    a.record("maximum settings row width", max(widths), max(widths) <= 560 + HALF_PIXEL)
     heights = rows.evaluate_all("xs => xs.map(e=>e.getBoundingClientRect().height)")
     a.record(
         "settings row heights",

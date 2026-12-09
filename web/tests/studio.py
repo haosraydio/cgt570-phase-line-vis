@@ -69,7 +69,9 @@ def check(browser, url, width):
     expect(page.locator(".mode-switch button").last).to_have_attribute("aria-pressed","true")
     page.get_by_role("button",name="Remove pitch B").click()
     expect(page.locator("canvas.pitch")).to_have_count(1)
-    page.get_by_role("button",name="← Matches").click()
+    page.get_by_role("link", name="Phase Line home").click()
+    expect(page.get_by_role("heading", name="Latest matches")).to_be_visible()
+    assert not urlsplit(page.url).query
     page.get_by_role("button",name="Close stories for this visit").click()
     page.reload()
     expect(page.locator(".stories-card")).to_have_count(0)

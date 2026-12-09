@@ -9,7 +9,7 @@ Use the repo `.venv` for Python. All twelve browser suites use installed Chrome 
 
 ## Playback and clip layers
 
-Choose a team and fixture, then **Deep dive**. Open a story to start with its measured pair. **← Matches** returns to the directory. The reading guide opens on each new analysis visit and **?** reopens it.
+Choose a team and fixture, then **Deep dive**. Open a story to start with its measured pair. Both **← Matches** and the **Phase Line** wordmark return to the directory. The reading guide opens on each new analysis visit and **?** reopens it.
 
 **Simple** shows a pitch, a recommended comparison, playback, a live reading and three shape measurements with a trend beside each reading. **+ Add comparison** accepts the recommendation. **Pro** adds recommendations grouped by same match, same team and other matches, frame stepping, playback speeds from 0.25× to 4×, event marks, paired metric curves and display controls. Use **Browse all matches** in either mode to search fixtures and filter clips by competition, focal team or phase type. Each pitch keeps its own match and source when you share the URL. Click **×** on a pitch to keep the other clip. The mode switch preserves the selection and cursor. Shared links carry the mode, and the browser remembers the last choice.
 

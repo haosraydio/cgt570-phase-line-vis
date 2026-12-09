@@ -1,8 +1,30 @@
 # Desktop pixel audit
 
-The audit follows a classroom visit in a fresh Chrome context at 1280 × 900 and 1440 × 900 CSS pixels. It opens and closes About Phase Line by keyboard, chooses Bayern, tests every tutorial step, adds a second pitch in Simple, browses and chooses a clip in Pro, opens and closes the analysis panels, and inspects a player's measures. Each width covers 19 states, including separate views of the timeline and metric plots.
+The audit follows a classroom visit in a fresh Chrome context at 1280 × 900 and 1440 × 900 CSS pixels. It opens and closes About Phase Line by keyboard, chooses Bayern, tests every tutorial step, adds a second pitch in Simple, browses and chooses a clip in Pro, opens and closes the analysis panels, and inspects a player's measures. Each width covers 20 states, including the open inline boundary editor and separate views of the timeline and metric plots.
 
 The test inventories computed font sizes, weights, line heights and families for painted text and form controls, tabular settings on numeric text, nonzero corner radii, and nonzero flex/grid gaps. Bounding boxes independently measure section and pitch alignment, true inter-card gutters, title-to-lane and canvas-to-legend alignment, field width, dialog width, and disclosure hit areas. For each guide step, the center of every guide button must hit that button through `document.elementFromPoint`. The test also clicks Back and Next at the mode switch, where the previous scoreboard intercepted input.
+
+## Round 4 classroom release
+
+Version 14 uses two header rows. Both rows share the outside edges of the pitch grid. All five interactive targets are 32 px tall and vertically centered. The tutorial button measures 32 × 32 px with a 50% radius. [1280 px match view](figures/round4/simple-single-1280.png) · [1440 px match view](figures/round4/simple-single-1440.png)
+
+| Measurement (CSS px) | 1280 wide | 1440 wide |
+| --- | ---: | ---: |
+| Navigation / match bar | 48 / 56 | 48 / 56 |
+| Header and grid left / right | 32 / 1248 | 88 / 1352 |
+| Top of pitch cards | 128 | 128 |
+| Canvas width / content width | 568 / 568 | 592 / 592 |
+| Pitch A / empty comparison height | 1084 / 1084 | 1120 / 1120 |
+| Grid movement when adding the comparison | 0 | 0 |
+| Expanded settings row, maximum width × height | 560 × 40 | 560 × 40 |
+| Filter panel to result count | 16 | 16 |
+| Timeline movement with the boundary editor open | 0 | 0 |
+
+The two-clip Pro view uses 13 px for 69 visible labels and controls. Its 33 remaining 12 px items are chart ticks, clocks and metadata. Every audited size has one line height, including text inside the player drawer and clip browser. The 12, 13, 14, 16, 20, 24 and 32 px sizes use 16, 20, 20, 24, 24, 32 and 36 px leading respectively.
+
+The 3 px entry in the earlier sibling-gap histogram came from the bounding boxes of two data curves in the Simple line-height chart. Their separation in the Bayern example measured 2.695 px. The curves retain their measured positions. The audit checks adjacent interface elements separately, and checks the 4 px inset of timeline event markers.
+
+All 40 live state-and-viewport checks passed in signed-out Chrome, including tutorial hit testing. The report includes the full computed inventory for each state. [Measurements](figures/round4/measurements.json) · [All live screenshots](figures/round4/) · [Inline boundary editor](figures/round4/pro-clip-boundaries-1440.png) · [Pro settings](figures/round4/pro-settings-expanded-1440.png)
 
 ## Reproduce
 
@@ -13,7 +35,7 @@ PHASE_LINE_SCREENSHOTS=/tmp/phase-line-pixel-audit \
   .venv/bin/python web/tests/pixel_audit.py http://127.0.0.1:4173/
 ```
 
-## Baseline
+## Round 2 baseline
 
 Measured on the preceding classroom release in fresh desktop Chrome. Both clips used the shared Bayern analysis link, Pro mode and the default pitch layers.
 
@@ -27,7 +49,7 @@ Measured on the preceding classroom release in fresh desktop Chrome. Both clips 
 | Timeline height with two clips | 505.44 | 505.44 |
 | Timeline title-to-lane horizontal drift | 17 | 17 |
 
-## Redesigned production build
+## Round 3 production build
 
 A fresh local production build passed all 38 state-and-viewport checks. The browser reported zero console and page errors. The following numbers come from the rendered controls and canvases.
 
@@ -48,7 +70,7 @@ The back row, match bar, pitch grid, timeline and metrics share both outside rai
 
 Across all states, Chrome reported seven text sizes (12, 13, 14, 16, 20, 24 and 32 px), three weights (400, 500 and 600), and 18 size/weight/line-height combinations. The supplied Round 2 audit recorded 25 combinations. Rounded UI used 6, 10, 12 px or a full pill. Positive computed flex/grid gaps were 4, 8, 16 or 24 px, and painted gutters between the measured major blocks were 8, 16 or 24 px.
 
-## Classroom release
+## Round 3 classroom release
 
 ChatGPT Sites version 13 passed all 38 checks in fresh, signed-out browser contexts. The live inventory and geometry matched the local production build at both widths, including every guide button hit test and all four metric charts. The console and page error logs were empty. [Classroom site](https://cgt570-phase-line.raydiohaus.chatgpt.site/) · [Per-state measurements](figures/round3/measurements.json) · [All 38 screenshots](figures/round3/)
 
