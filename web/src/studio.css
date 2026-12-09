@@ -1,0 +1,579 @@
+/* Shared surfaces use the same inset and heading rhythm on the directory and the bench. */
+:root {
+  --edge: #cad7d0;
+  --quiet: #f5f8f5;
+  --forest: #163e30;
+  --page-inset: clamp(16px, 4vw, 48px);
+}
+.surface {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+  margin: 0;
+}
+.surface-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+}
+.surface-head h2 {
+  margin: 0;
+  font-size: 18px;
+  min-width: 0;
+}
+.surface-head h2 button {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 24px;
+}
+.surface-head h2 button span {
+  font: 16px var(--mono);
+  color: #627369;
+}
+.surface-body {
+  padding: 0 var(--space-6) var(--space-6);
+}
+.surface-body[hidden] {
+  display: none;
+}
+.entry,
+.studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+.entry header {
+  min-height: 64px;
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1.2px;
+}
+.stories-card {
+  background: #f0f5ef;
+  border-color: #cedacf;
+}
+.stories-card .surface-head {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-2);
+}
+.stories-card .surface-head h2 {
+  font-size: clamp(24px, 3vw, 40px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  max-width: 27ch;
+}
+.stories-card .surface-body > p {
+  margin: var(--space-2) 0 var(--space-6);
+}
+.story-grid {
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+}
+.story-grid article {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid #8da991;
+  border-radius: 0;
+  padding: var(--space-4) 0 0;
+}
+.story-grid a {
+  padding-top: var(--space-2);
+}
+.studio-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 88px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.studio-header .back {
+  border: 0;
+  border-right: 1px solid var(--edge);
+  border-radius: 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+}
+.fixture-id,
+.fixture-crests,
+.mode-switch,
+.alignment,
+.readings {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.fixture-id {
+  flex: 1;
+  min-width: 0;
+}
+.fixture-crests img {
+  object-fit: contain;
+}
+.fixture-id h1 {
+  font-size: clamp(16px, 2vw, 24px);
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.fixture-id small {
+  color: var(--muted);
+}
+.mode-switch,
+.alignment button[aria-pressed="true"] {
+  background: var(--quiet);
+}
+.mode-switch {
+  gap: 0;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  padding: var(--space-1);
+}
+.mode-switch button,
+.alignment button {
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  padding: var(--space-1) var(--space-4);
+}
+.mode-switch button[aria-pressed="true"] {
+  background: var(--forest);
+  color: white;
+}
+.studio .guide-button {
+  border-radius: 50%;
+  height: 32px;
+  width: 32px;
+}
+.alignment {
+  justify-content: flex-end;
+}
+.alignment > span {
+  margin-right: var(--space-2);
+  color: var(--muted);
+}
+.alignment button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.pitch-grid {
+  display: grid;
+  grid-template-columns: var(--pair-grid);
+  gap: var(--space-4);
+  align-items: start;
+}
+.pitch-card > .surface-head {
+  padding: var(--space-2) var(--space-4);
+  background: var(--quiet);
+  border-radius: 12px 12px 0 0;
+}
+.pitch-card > .surface-head h2 {
+  font:
+    600 14px "IBM Plex Sans",
+    sans-serif;
+}
+.pitch-card > .surface-body {
+  padding: 0;
+}
+.studio .match-panel {
+  border: 0;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.studio .panel-head {
+  height: 48px;
+}
+.studio .team-key,
+.studio .states {
+  min-height: 24px;
+}
+.studio .direction {
+  text-align: center;
+}
+.studio .formation-estimate,
+.studio .pitch-slot {
+  align-self: center;
+}
+.studio .marker-key {
+  min-height: 32px;
+}
+.studio .match-panel footer {
+  min-height: 24px;
+}
+.studio .playerselect,
+.studio .selected-roster,
+.studio .bounds {
+  display: none;
+}
+.studio.pro .bounds,
+.studio.pro .playerselect {
+  display: flex;
+}
+.studio.pro .bounds {
+  align-self: flex-start;
+}
+.compare-empty {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  text-align: center;
+  border: 1px dashed #9aafa2;
+  border-radius: 12px;
+  background: var(--quiet);
+  padding: var(--space-6);
+}
+.compare-empty h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.compare-empty small {
+  display: block;
+}
+.compare-empty > div > button,
+.transport button:first-child {
+  margin-top: var(--space-4);
+  background: var(--forest);
+  color: white;
+  border: 0;
+  padding: var(--space-2) var(--space-4);
+}
+.clip-picker {
+  position: fixed;
+  inset: 0;
+  width: min(520px, 94vw);
+  max-height: 75dvh;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: var(--space-2) var(--space-4);
+}
+.clip-picker::backdrop {
+  background: #13291b55;
+}
+.pick-row {
+  display: grid;
+  gap: var(--space-1);
+  text-align: left;
+  width: 100%;
+  padding: var(--space-4) var(--space-2);
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--edge);
+}
+.studio .legend {
+  margin: 0;
+  height: auto;
+  min-height: 32px;
+}
+.studio .legend-reading {
+  margin-top: -16px;
+}
+.studio.simple .settings-link {
+  visibility: hidden;
+}
+.studio-time.time {
+  height: auto;
+  padding: 0;
+}
+.studio-time .transport {
+  min-height: 48px;
+  gap: var(--space-2);
+}
+.transport label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.transport label input {
+  width: 80px;
+}
+.studio-time .transport button:first-child {
+  margin: 0;
+}
+.transport output {
+  margin-left: auto;
+}
+.studio-time input[aria-label="Shared time"] {
+  width: 100%;
+  accent-color: var(--forest);
+}
+.lane {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-2) 0;
+}
+.lane-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.lane-rail {
+  background: #f3f5f3;
+}
+.lane-active {
+  position: relative;
+  height: 32px;
+  background: #e3ece4;
+  cursor: crosshair;
+}
+.lane-active svg {
+  width: 100%;
+  height: 100%;
+}
+.lane-mark,
+.cursor-mark {
+  position: absolute;
+  bottom: 0;
+  height: 8px;
+  border-left: 2px solid currentColor;
+}
+.cursor-mark,
+.anchor-mark {
+  height: 100%;
+  color: #163e30;
+}
+.anchor-mark {
+  position: absolute;
+  left: 25%;
+  border-left: 1px dashed;
+  font: 12px var(--mono);
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.metric-cell {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--space-2);
+  min-width: 0;
+  min-height: 128px;
+}
+.metric-cell h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.metric-cell strong {
+  font:
+    600 clamp(18px, 2vw, 28px) "IBM Plex Sans",
+    sans-serif;
+}
+.readings {
+  flex-wrap: wrap;
+}
+.metric-cell small {
+  font: 12px var(--mono);
+}
+.metric-cell svg {
+  height: 48px;
+  width: 100%;
+  cursor: crosshair;
+}
+.difference {
+  margin: 0 0 var(--space-4);
+}
+.studio .settings {
+  border: 0;
+  padding: 0;
+}
+.settinggrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+.settinggrid .surface-head {
+  padding: var(--space-2) var(--space-4);
+}
+.settinggrid .surface-body {
+  display: grid;
+  gap: var(--space-2);
+}
+.settinggrid .surface-body[hidden] {
+  display: none;
+}
+select,
+input:not([type="range"]):not([type="checkbox"]):not([type="color"]) {
+  padding: var(--space-1) var(--space-2);
+}
+.drawer[open] {
+  position: fixed;
+  inset: 8px 8px auto auto;
+  z-index: 12;
+  max-height: 96dvh;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .studio-header {
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+  }
+  .fixture-id {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .mode-switch {
+    margin-left: auto;
+  }
+  .surface-head {
+    padding: var(--space-4);
+  }
+  .surface-body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+  .pitch-grid {
+    gap: var(--space-2);
+  }
+  .studio .match-panel {
+    padding: var(--space-2);
+  }
+  .compare-empty {
+    padding: var(--space-2);
+  }
+  .compare-empty h2 {
+    font-size: 18px;
+  }
+  .studio .states {
+    min-height: 52px;
+  }
+  .studio .team-key {
+    min-height: 40px;
+  }
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settinggrid {
+    grid-template-columns: 1fr;
+  }
+  .transport {
+    flex-wrap: wrap;
+  }
+  .studio .marker-key {
+    min-height: 48px;
+  }
+  .studio .pitch-slot {
+    width: 100%;
+  }
+  .studio .panel-head {
+    height: 64px;
+  }
+  .alignment {
+    justify-content: flex-start;
+  }
+  .alignment button {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+.alignment button[aria-pressed="true"] {
+  color: var(--forest);
+  font-weight: 600;
+}
+.studio .match-panel .playerselect {
+  display: flex;
+  height: 32px;
+  margin: 0;
+}
+.studio.simple .playerselect,
+.studio.simple .bounds {
+  visibility: hidden;
+}
+.studio .match-panel .bounds {
+  display: block;
+  height: 24px;
+  margin: 0;
+  align-self: stretch;
+}
+.studio .selected-roster {
+  display: flex;
+  height: 24px;
+}
+.studio.simple .selected-roster {
+  visibility: hidden;
+}
+.studio .match-panel .states {
+  height: 24px;
+  overflow: hidden;
+}
+.studio .match-panel .team-key {
+  height: 24px;
+  overflow: hidden;
+}
+.studio .match-panel .marker-key {
+  height: 32px;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  .studio .match-panel .states {
+    height: 52px;
+  }
+  .studio .match-panel .team-key {
+    height: 40px;
+  }
+  .studio .match-panel .marker-key {
+    height: 48px;
+  }
+  .fixture-id h1 {
+    overflow-wrap: anywhere;
+  }
+  .studio .transport label input {
+    width: 48px;
+  }
+}
+
+.lane-skeleton {
+  height: 50px;
+  margin: var(--space-2) 0;
+  background: var(--quiet);
+}
+
+.match-browser {
+  column-gap: var(--space-4);
+}
+.studio-time input[aria-label="Shared time"] {
+  margin: var(--space-2) 0 0;
+}
+.studio .fixture-crests {
+  flex-shrink: 0;
+}
+.axis-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 12px var(--mono);
+  padding-left: var(--space-6);
+}
+
+.phase-span {
+  position: absolute;
+  top: 0;
+  height: 2px;
+}
+.lane-mark.shot-mark {
+  height: 16px;
+}
+.lane-mark.turning-point {
+  height: 16px;
+  border-color: #733d26;
+}
+.metric-grid svg {
+  touch-action: pan-y;
+}
+
+/* Keep changing fixture names and empty filters on a single reserved header line. */
+.fixture-id > div:last-child { min-width: 0; }
+.fixture-id h1, .fixture-id small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fixture-id small { display: block; min-height: 16px; }

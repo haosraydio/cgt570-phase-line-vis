@@ -214,8 +214,9 @@ export default function Pitch({
           const p = clip.players[i],
             chosen = selected.includes(i),
             hot = lastHover.current === i;
+          if (options.isolate && selected.length && !chosen) return;
           const muted = selected.length
-            ? !chosen
+            ? false
             : activeLine != null && memberships[i] !== activeLine;
           g.globalAlpha = hot || chosen ? 1 : muted ? 0.46 : 1;
           marker(g, ...positions[i], {

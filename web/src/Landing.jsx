@@ -1,3 +1,4 @@
+import Card from "./Card";
 import React, { useLayoutEffect, useState } from "react";
 import { matches, catalog } from "./data";
 
@@ -126,16 +127,18 @@ export function Brand({ onHome }) {
         onHome();
       }}
     >
-      <span className="mark" aria-hidden="true">
-        ≋
-      </span>{" "}
       Phase Line
     </a>
   );
 }
 
 export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
-  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  const [hidden, setHidden] = useState(
+    () => sessionStorage.getItem("phase.hideStories") === "1",
+  );
   const team = teamsByKey.get(teamKey);
   const fixtures = (team?.fixtures || [])
     .slice()
@@ -149,144 +152,172 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
       <header>
         <Brand onHome={onHome} />
       </header>
-      <section className="entry-intro">
-        <h1>How does a team’s shape change from one moment to the next?</h1>
-        <p>Each pitch follows a team attacking up. Read the colored lines from its own goal toward the other end: defense, midfield and attack.</p>
-        <p>Compare how high each line sits, the space between lines and the faded traces of earlier positions.</p>
-      </section>
-      <section aria-label="Stories">
-        <h2>Stories</h2>
-        <div className="story-grid">{stories.map(story => (
-          <article key={story.key}>
-            <h3>{story.title}</h3>
-            <p>{story.takeaway}</p>
-            <a href={"?" + new URLSearchParams({ view: JSON.stringify(storyView(story)) })} aria-label={"Open story: " + story.title}>Open story →</a>
-          </article>
-        ))}</div>
-      </section>
-      <h2>Matches</h2>
-      <div className="match-browser">
-        <section className="team-directory" aria-label="Teams">
-          <h2>Teams</h2>
-          <select
-            aria-label="Team"
-            value={teamKey}
-            onChange={(e) => setTeamKey(e.target.value)}
-          >
-            <option value="">Choose a team</option>
-            {directory.map(([group, teams]) => (
-              <optgroup key={group} label={group}>
-                {teams.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <div className="team-list">
-            {directory.map(([group, teams]) => (
-              <section key={group}>
-                <h3>
-                  <DirectoryMark
-                    file={leagueMarks.get(group)}
-                    name={group.split(" · ")[0]}
-                  />
-                  {group}
-                </h3>
-                {teams.map((t) => (
-                  <button
-                    key={t.key}
-                    aria-pressed={t.key === teamKey}
-                    onClick={() => setTeamKey(t.key)}
-                  >
-                    <TeamMark team={t} />
-                    {t.label}
-                  </button>
-                ))}
-              </section>
+      {!hidden && (
+        <Card
+          className="stories-card"
+          title="See how a team’s shape shifts from one moment to the next."
+          actions={
+            <button
+              aria-label="Close stories for this visit"
+              onClick={() => {
+                sessionStorage.setItem("phase.hideStories", "1");
+                setHidden(true);
+              }}
+            >
+              ×
+            </button>
+          }
+        >
+          <p>
+            Follow the team attacking up. Choose a story to compare its lines
+            across two moments.
+          </p>
+          <h3>Stories</h3>
+          <div className="story-grid">
+            {stories.map((story) => (
+              <article key={story.key}>
+                <h3>{story.title}</h3>
+                <p>{story.takeaway}</p>
+                <a
+                  href={
+                    "?" +
+                    new URLSearchParams({
+                      view: JSON.stringify(storyView(story)),
+                    })
+                  }
+                  aria-label={"Open story: " + story.title}
+                >
+                  Open story →
+                </a>
+              </article>
             ))}
           </div>
-        </section>
-        <section className="fixtures" aria-label="Available matches">
-          {team ? (
-            <>
-              <div className="fixture-heading">
-                <h2>
-                  <TeamMark team={team} />
-                  {team.label}
-                </h2>
-                <span>
-                  {fixtures.length}{" "}
-                  {fixtures.length === 1 ? "match" : "matches"}
-                </span>
-              </div>
-              <ul>
-                {fixtures.map((m) => {
-                  const home = team.name === m.home;
-                  const venue = home
-                    ? "Home"
-                    : team.name === m.away
-                      ? "Away"
-                      : "";
-                  const opponent = m.teams.find((n) => n !== team.name);
-                  const pair = comparison(m, team.name);
-                  const goals =
-                    m.score && (home ? m.score : [...m.score].reverse());
-                  return (
-                    <li key={m.key}>
-                      <div>
-                        <h3>
-                          <TeamMark
-                            team={teamsByKey.get(keyForTeam(m, opponent))}
-                          />
-                          {opponent}
-                        </h3>
-                        <div className="fixture-details">
-                          {venue && <span>{venue}</span>}
-                          {m.date && <time dateTime={m.date}>{m.date}</time>}
-                          {m.competition && <span>{m.competition}</span>}
+        </Card>
+      )}
+      <Card title="Matches">
+        <div className="match-browser">
+          <section className="team-directory" aria-label="Teams">
+            <h2>Teams</h2>
+            <select
+              aria-label="Team"
+              value={teamKey}
+              onChange={(e) => setTeamKey(e.target.value)}
+            >
+              <option value="">Choose a team</option>
+              {directory.map(([group, teams]) => (
+                <optgroup key={group} label={group}>
+                  {teams.map((t) => (
+                    <option key={t.key} value={t.key}>
+                      {t.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <div className="team-list">
+              {directory.map(([group, teams]) => (
+                <section key={group}>
+                  <h3>
+                    <DirectoryMark
+                      file={leagueMarks.get(group)}
+                      name={group.split(" · ")[0]}
+                    />
+                    {group}
+                  </h3>
+                  {teams.map((t) => (
+                    <button
+                      key={t.key}
+                      aria-pressed={t.key === teamKey}
+                      onClick={() => setTeamKey(t.key)}
+                    >
+                      <TeamMark team={t} />
+                      {t.label}
+                    </button>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </section>
+          <section className="fixtures" aria-label="Available matches">
+            {team ? (
+              <>
+                <div className="fixture-heading">
+                  <h2>
+                    <TeamMark team={team} />
+                    {team.label}
+                  </h2>
+                  <span>
+                    {fixtures.length}{" "}
+                    {fixtures.length === 1 ? "match" : "matches"}
+                  </span>
+                </div>
+                <ul>
+                  {fixtures.map((m) => {
+                    const home = team.name === m.home;
+                    const venue = home
+                      ? "Home"
+                      : team.name === m.away
+                        ? "Away"
+                        : "";
+                    const opponent = m.teams.find((n) => n !== team.name);
+                    const pair = comparison(m, team.name);
+                    const goals =
+                      m.score && (home ? m.score : [...m.score].reverse());
+                    return (
+                      <li key={m.key}>
+                        <div>
+                          <h3>
+                            <TeamMark
+                              team={teamsByKey.get(keyForTeam(m, opponent))}
+                            />
+                            {opponent}
+                          </h3>
+                          <div className="fixture-details">
+                            {venue && <span>{venue}</span>}
+                            {m.date && <time dateTime={m.date}>{m.date}</time>}
+                            {m.competition && <span>{m.competition}</span>}
+                          </div>
                         </div>
-                      </div>
-                      {goals && (
-                        <span
-                          className="fixture-score"
-                          title={team.name + " vs " + opponent}
+                        {goals && (
+                          <span
+                            className="fixture-score"
+                            title={team.name + " vs " + opponent}
+                          >
+                            {goals[0] > goals[1]
+                              ? "W"
+                              : goals[0] < goals[1]
+                                ? "L"
+                                : "D"}{" "}
+                            {goals.join("–")}
+                          </span>
+                        )}
+                        <button
+                          disabled={pair.length < 2}
+                          onClick={() => onDive(m.source, pair)}
                         >
-                          {goals[0] > goals[1]
-                            ? "W"
-                            : goals[0] < goals[1]
-                              ? "L"
-                              : "D"}{" "}
-                          {goals.join("–")}
-                        </span>
-                      )}
-                      <button
-                        disabled={pair.length < 2}
-                        onClick={() => onDive(m.source, pair)}
-                      >
-                        Deep dive
-                      </button>
-                      {pair.length < 2 && (
-                        <span className="no-pair">
-                          Too few tracked segments to compare.
-                        </span>
-                      )}
-                      {pair.length === 2 && pair[0].team !== team.name && (
-                        <span className="no-pair">
-                          Both clips follow {pair[0].team}.
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          ) : (
-            <p className="choose-team">Select a team to see its matches.</p>
-          )}
-        </section>
-      </div>
+                          Deep dive
+                        </button>
+                        {pair.length < 2 && (
+                          <span className="no-pair">
+                            Too few tracked segments to compare.
+                          </span>
+                        )}
+                        {pair.length === 2 && pair[0].team !== team.name && (
+                          <span className="no-pair">
+                            Both clips follow {pair[0].team}.
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : (
+              <p className="choose-team">Select a team to see its matches.</p>
+            )}
+          </section>
+        </div>
+      </Card>
     </main>
   );
 }

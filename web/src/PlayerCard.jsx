@@ -30,6 +30,9 @@ export default function PlayerCard({
   cursor,
   onClose,
   onMatches,
+  pro,
+  isolate,
+  toggleIsolate,
   focusLayer,
 }) {
   const p = clip.players[playerIndex],
@@ -39,7 +42,7 @@ export default function PlayerCard({
     [error, setError] = useState("");
   useEffect(() => {
     const node = dialog.current;
-    node.showModal();
+    node.show();
     return () => node.close();
   }, []);
   useEffect(() => {
@@ -66,6 +69,13 @@ export default function PlayerCard({
     });
     return () => controller.abort();
   }, [clip.statsKey, clip.anchor, p.id]);
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
   const frame = clip.frames[Math.round(cursor * (clip.frames.length - 1))];
   const stats =
     data && (full ? data.full : data.frames[frame.sourceFrame ?? frame.id]);
@@ -111,14 +121,24 @@ export default function PlayerCard({
         {position ? " · " + position : ""}
       </p>
       <div className="card-layers">
-        <span>Selected clip</span>
-        <button onClick={() => focusLayer("heat")}>Map this player</button>
-        <button onClick={() => focusLayer("trail")}>Trace this player</button>
+        <button aria-pressed={isolate} onClick={toggleIsolate}>
+          Isolate
+        </button>
+        {pro && (
+          <>
+            <button onClick={() => focusLayer("heat")}>Map this player</button>
+            <button onClick={() => focusLayer("trail")}>
+              Trace this player
+            </button>
+          </>
+        )}
       </div>
       <div className="scope">
         {["To cursor", "Full match"].map((s, i) => (
           <button
-            key={s} title={help[s]} aria-description={help[s]}
+            key={s}
+            title={help[s]}
+            aria-description={help[s]}
             aria-pressed={full === Boolean(i)}
             onClick={() => setFull(Boolean(i))}
           >
@@ -139,12 +159,20 @@ export default function PlayerCard({
                 ["Pass attempts", stats[5] ?? "Unavailable"],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt tabIndex={0} title={help[k]} aria-description={help[k]}>{k}</dt>
+                  <dt tabIndex={0} title={help[k]} aria-description={help[k]}>
+                    {k}
+                  </dt>
                   <dd>{v}</dd>
                 </div>
               ))}
             </dl>
-            <h3 tabIndex={0} title={help["Position density"]} aria-description={help["Position density"]}>Position density</h3>
+            <h3
+              tabIndex={0}
+              title={help["Position density"]}
+              aria-description={help["Position density"]}
+            >
+              Position density
+            </h3>
             <div
               className="heat"
               role="img"

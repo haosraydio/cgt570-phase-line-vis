@@ -209,7 +209,7 @@ export function readView(library, input = urlView()) {
     slots,
     options,
     dual: input.dual !== false,
-    speed: [0.5, 1, 2].includes(input.speed) ? input.speed : 1,
+    speed: [0.25, 0.5, 1, 1.5, 2, 3, 4].includes(input.speed) ? input.speed : 1,
     cursor: Number.isFinite(input.cursor)
       ? Math.max(0, Math.min(1, input.cursor))
       : recovery
@@ -251,6 +251,7 @@ export function storeView(view, library) {
     return stored;
   });
   const saved = recovery ? { align: "recovery" } : {};
+  if (!recovery && view.align === "start") saved.align = "start";
   if (view.story) saved.story = view.story;
   if (view.source !== "IDSSE") saved.source = view.source;
   if (slots.some((s) => Object.keys(s).length)) saved.slots = slots;
@@ -267,6 +268,7 @@ export function storeView(view, library) {
       if (line >= 0) saved.activeLine = line;
     }
   }
+  url.searchParams.set("mode", view.mode);
   url.searchParams.set("view", JSON.stringify(saved));
   if (url.href !== location.href) history.replaceState(history.state, "", url);
 }

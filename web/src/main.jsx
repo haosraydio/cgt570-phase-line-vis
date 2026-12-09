@@ -14,14 +14,13 @@ import { fixtureColors } from "./teamColors";
 import Selector from "./Selector";
 import { matches, catalog, readClip } from "./data";
 import { usePlayback } from "./usePlayback";
-import { Timeline } from "./Timeline";
+
 import Controls from "./Controls";
 import PlayerCard from "./PlayerCard";
 import {
   defaults,
   examples,
   filtersFor,
-  otherHalf,
   readView,
   storeView,
   urlView,
@@ -31,12 +30,21 @@ import { stories } from "./stories";
 import LineLegend from "./LineLegend";
 import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
-import Landing, { Brand } from "./Landing";
+import Landing from "./Landing";
 import Tutorial from "./Tutorial";
+import Card from "./Card";
+import {
+  CompareSlot,
+  Measures,
+  Transport,
+  recommendations,
+  speeds,
+} from "./Studio";
 import "./tokens.css";
 import "./style.css";
 import "./layout.css";
 import "./entry.css";
+import "./studio.css";
 
 const disclosures = {
   IDSSE: "Official optical tracking · 25 Hz · DFL / CC BY 4.0",
@@ -111,7 +119,7 @@ function Analysis({
   const lastSample = recovery ? 200 : 50;
   const helpButton = useRef(null);
   const [initial] = useState(() => readView(library, input));
-  const [source, setSource] = useState(initial.source);
+  const source = initial.source;
   const rows = useMemo(
     () => catalog.filter((c) => c.source === source),
     [source],
@@ -122,16 +130,45 @@ function Analysis({
   );
   const [slots, setSlots] = useState(initial.slots);
   const ids = slots.map((s) => s.id);
-  const matchKeys = ids.map((id) => rows.find((r) => r.id === id)?.matchKey);
+  const matchKeys = ids.map((id, i) => rows.find((r) => r.id === id)?.matchKey || slots[i].filters.match);
   const [dual, setDual] = useState(initial.dual);
   const [activeDepth, setLine] = useState(initial.activeDepth);
   const [editing, setEditing] = useState(null);
   const [selection, setSelection] = useState(null);
-  const [options, setOptions] = useState(initial.options);
-  const story = stories.find(s => s.key === input.story && s.source === source &&
-    Boolean(s.recovery) === Boolean(recovery) && dual && options.count === 3 &&
-    slots.every((slot, i) => slot.id === s.ids[i] && !slot.formation &&
-      slot.bounds[0] === 0 && slot.bounds[1] === lastSample));
+  const [settings, setOptions] = useState(initial.options);
+  const [pro, setPro] = useState(
+    () =>
+      (new URLSearchParams(location.search).get("mode") ||
+        localStorage.getItem("phase.mode")) === "pro",
+  );
+  const [normalized, setNormalized] = useState(
+    !recovery && input.align !== "start",
+  );
+  const percent = pro && normalized && !recovery;
+  const [isolated, setIsolated] = useState(false);
+  const options = pro ? settings : defaults;
+  function switchMode(next) {
+    setPro(next);
+    localStorage.setItem("phase.mode", next ? "pro" : "simple");
+    const url = new URL(location.href);
+    url.searchParams.set("mode", next ? "pro" : "simple");
+    history.replaceState(null, "", url);
+  }
+  const story = stories.find(
+    (s) =>
+      s.key === input.story &&
+      s.source === source &&
+      Boolean(s.recovery) === Boolean(recovery) &&
+      dual &&
+      options.count === 3 &&
+      slots.every(
+        (slot, i) =>
+          slot.id === s.ids[i] &&
+          !slot.formation &&
+          slot.bounds[0] === 0 &&
+          slot.bounds[1] === lastSample,
+      ),
+  );
   const fixtures = useMemo(
     () =>
       [matchKeys[0], dual && matchKeys[1]].map((key) =>
@@ -153,11 +190,11 @@ function Analysis({
     () =>
       [first, second].map((clip, i) =>
         trim(
-          groupClip(clip, slots[i].formation, options.count),
+          groupClip(clip, pro ? slots[i].formation : undefined, options.count),
           slots[i].bounds,
         ),
       ),
-    [first, second, slots, options.count],
+    [first, second, slots, options.count, pro],
   );
   const visible = dual ? 2 : 1,
     maxDuration = recovery
@@ -176,6 +213,44 @@ function Analysis({
     seek,
     toggle,
   } = usePlayback(maxDuration, initial);
+  const spans = clips.map((c) =>
+    percent || !c ? 1 : c.duration / maxDuration,
+  );
+  const clocks = useMemo(
+    () =>
+      spans.map((span) => {
+        const handlers = new Map();
+        return {
+          get value() {
+            return Math.min(1, playback.value / span);
+          },
+          listeners: {
+            add(draw) {
+              const fn = (t) => draw(Math.min(1, t / span));
+              handlers.set(draw, fn);
+              playback.listeners.add(fn);
+            },
+            delete(draw) {
+              playback.listeners.delete(handlers.get(draw));
+              handlers.delete(draw);
+            },
+          },
+        };
+      }),
+    [playback, spans[0], spans[1]],
+  );
+  const anchor = rows.find((r) => r.id === ids[0]);
+  const suggestions = useMemo(
+    () => recommendations(anchor, rows, fixtures[0]?.unavailable),
+    [anchor, rows, fixtures[0]],
+  );
+  const shown = clips.slice(0, visible);
+  const colors = shown.map(
+    (c, i) => inks[fixtures[i]?.teamKeys?.[c?.team]] || "#275949",
+  );
+  const focus = counts.map((n) =>
+    Math.max(0, depths[n]?.indexOf(activeDepth) ?? 0),
+  );
   // Check restored trims against actual sample timestamps once geometry is available.
   useEffect(() => {
     setSlots((old) => {
@@ -196,20 +271,32 @@ function Analysis({
     });
   }, [first, second]);
   const reset = useCallback(() => {
-    seek(recovery ? 0.25 : 1);
+    seek(recovery ? 0.25 : 0);
     setSelection(null);
   }, [seek, recovery]);
   function openPlayer(side, index) {
     seek(playback.value);
     setSlots((old) =>
       old.map((s, i) =>
-        i === side && !s.selected.includes(index)
-          ? { ...s, selected: [...s.selected, index] }
-          : s,
+        i === side
+          ? { ...s, selected: [index] }
+          : s.selected.length
+            ? { ...s, selected: [] }
+            : s,
       ),
     );
     setLine(playerDepth(clips[side], index));
+    if (selection?.[0] === side && selection[1] === index) {
+      closePlayer();
+      return;
+    }
+    setIsolated(false);
     setSelection([side, index]);
+  }
+  function closePlayer() {
+    if (selection) removePlayer(...selection);
+    setIsolated(false);
+    setSelection(null);
   }
   function focusLayer(kind) {
     const [side, index] = selection;
@@ -239,20 +326,6 @@ function Analysis({
     setSlots(next);
     const focusSide = next[side].selected.length ? side : 1 - side;
     setLine(playerDepth(clips[focusSide], next[focusSide].selected.at(-1)));
-  }
-  function selectSource(value) {
-    reset();
-    setLine(null);
-    setSource(value);
-    setSlots(
-      examples[value].map((id, i) => ({
-        id,
-        filters: filtersFor(id, catalog),
-        formation: forNewClip(slots[i].formation),
-        selected: [],
-        bounds: [0, lastSample],
-      })),
-    );
   }
   const setSlot = useCallback(
     (index, id, filters) => {
@@ -336,35 +409,36 @@ function Analysis({
       old.map((s, k) => (k === i ? { ...s, bounds: next } : s)),
     );
   }
-  const counterpart = useMemo(
-    () =>
-      otherHalf(
-        rows.find((r) => r.id === ids[0]),
-        rows,
-      ),
-    [rows, ids[0]],
-  );
-  function changeLayout(n) {
-    setDual(n === 2);
-    setSelection(null);
-  }
-  function swap() {
-    seek(playback.value);
-    setSelection(null);
-    setSlots(([a, b]) => [b, a]);
-  }
-  function compareHalf() {
-    if (!counterpart) return;
-    setSlot(1, counterpart.id, filtersFor(counterpart.id, catalog));
-    changeLayout(2);
-  }
   useEffect(() => {
     if (!playing && !loading)
       storeView(
-        { source, slots, options, dual, cursor, speed, activeDepth, story: story?.key },
+        {
+          source,
+          slots,
+          options: settings,
+          dual,
+          cursor,
+          speed,
+          activeDepth,
+          story: story?.key,
+          mode: pro ? "pro" : "simple",
+          align: normalized ? "phase" : "start",
+        },
         library,
       );
-  }, [source, slots, options, dual, cursor, speed, activeDepth, playing]);
+  }, [
+    source,
+    slots,
+    settings,
+    dual,
+    cursor,
+    speed,
+    activeDepth,
+    playing,
+    normalized,
+    loading,
+    pro,
+  ]);
   useEffect(() => {
     function shortcut(e) {
       if (
@@ -388,7 +462,9 @@ function Analysis({
           const clip = clips.slice(0, visible).find(Boolean);
           if (!clip) return;
           const times = clip.frames.map(
-            (f) => (f.id - clip.startFrame) / (clip.endFrame - clip.startFrame),
+            (f) =>
+              (spans[0] * (f.id - clip.startFrame)) /
+              (clip.endFrame - clip.startFrame),
           );
           seek(
             e.key === "ArrowLeft"
@@ -401,20 +477,16 @@ function Analysis({
         case "]":
           setSpeed(
             (v) =>
-              [0.5, 1, 2][
+              speeds[
                 Math.max(
                   0,
                   Math.min(
-                    2,
-                    [0.5, 1, 2].indexOf(v) + (e.key === "]" ? 1 : -1),
+                    speeds.length - 1,
+                    speeds.indexOf(v) + (e.key === "]" ? 1 : -1),
                   ),
                 )
               ],
           );
-          break;
-        case "1":
-        case "2":
-          changeLayout(+e.key);
           break;
         default:
           return;
@@ -434,188 +506,264 @@ function Analysis({
     toggle,
     setSpeed,
   ]);
-  return (
-    <main>
-      <header>
-        <Brand onHome={onMatches} />
-        <div className="analysis-nav">
-          <button onClick={onMatches}>Matches</button>
+  const alignment = (
+    <div className="alignment" id="alignment">
+      <span>Align</span>
+      {["Start", "Recovery", ...(pro ? ["Normalized %"] : [])].map(
+        (label, i) => (
           <button
-            ref={helpButton}
-            className="guide-button"
-            aria-label="Open tutorial"
-            title="Open tutorial"
+            key={label}
+            disabled={i === 1 && source === "Metrica"}
+            aria-pressed={i === (recovery ? 1 : percent ? 2 : 0)}
             onClick={() => {
-              seek(playback.value);
-              setGuide(true);
+              if (recovery !== (i === 1))
+                changeAlign(
+                  i === 1 ? "recovery" : i === 2 ? "phase" : "start",
+                  source,
+                  slots,
+                  settings,
+                  dual,
+                );
+              else setNormalized(i === 2);
             }}
           >
-            ?
+            {label}
           </button>
-          <div className="layout" aria-label="Pitch layout">
-            {[1, 2].map((n) => (
-              <button
-                key={n}
-                aria-pressed={n === visible}
-                onClick={() => {
-                  setDual(n === 2);
-                  setSelection(null);
-                }}
-              >
-                {n} {n === 1 ? "pitch" : "pitches"}
-              </button>
-            ))}
+        ),
+      )}
+    </div>
+  );
+  return (
+    <main className={"studio " + (pro ? "pro" : "simple")}>
+      <header className="studio-header">
+        <button className="back" onClick={onMatches}>
+          ← Matches
+        </button>
+        <div className="fixture-id">
+          <div className="fixture-crests">
+            {[fixtures[0]?.home, fixtures[0]?.away]
+              .filter(Boolean)
+              .map(
+                (team) =>
+                  fixtures[0].source !== "Metrica" && (
+                    <img
+                      key={team}
+                      width="28"
+                      height="28"
+                      alt=""
+                      src={
+                        import.meta.env.BASE_URL +
+                        "logos/" +
+                        fixtures[0].teamKeys[team] +
+                        ".png"
+                      }
+                      onError={(e) => (e.currentTarget.hidden = true)}
+                    />
+                  ),
+              )}
+          </div>
+          <div>
+            <small>
+              {[fixtures[0]?.competition, fixtures[0]?.date]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+            <h1>{fixtures[0]?.match || "Match analysis"}</h1>
           </div>
         </div>
+        <div className="mode-switch">
+          {["Simple", "Pro"].map((m, i) => (
+            <button
+              key={m}
+              aria-pressed={pro === Boolean(i)}
+              onClick={() => switchMode(Boolean(i))}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <button
+          ref={helpButton}
+          className="guide-button"
+          aria-label="Open tutorial"
+          onClick={() => {
+            seek(playback.value);
+            setGuide(true);
+          }}
+        >
+          ?
+        </button>
       </header>
-      <section className="title">
-        <h1>Phase comparison</h1>
-        <label>
-          Source{" "}
-          <select
-            aria-label="Source"
-            value={source}
-            onChange={(e) => selectSource(e.target.value)}
-          >
-            {[...new Set(catalog.map((c) => c.source))].map((s) => (
-              <option key={s} value={s}>
-                {s} · {matches.filter((m) => m.source === s).length} matches ·{" "}
-                {catalog.filter((c) => c.source === s).length}{" "}
-                {recovery ? "windows" : "segments"}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
-      <div className="compare-actions">
-        <label className="align-control" title="Compare the same fraction of two clips or the same seconds before and after winning the ball.">
-          Align
-          <select
-            aria-label="Align"
-            value={recovery ? "recovery" : "phase"}
-            onChange={(e) =>
-              changeAlign(e.target.value, source, slots, options)
+      {alignment}
+      <div className="pitch-grid">
+        {clips.slice(0, visible).map((clip, i) => (
+          <Card
+            key={i}
+            className="pitch-card"
+            title={"Pitch " + (i ? "B" : "A")}
+            actions={
+              dual && (
+                <button
+                  aria-label={"Remove pitch " + (i ? "B" : "A")}
+                  onClick={() => {
+                    closePlayer();
+                    if (i === 0) setSlots(([a, b]) => [b, a]);
+                    setDual(false);
+                  }}
+                >
+                  ×
+                </button>
+              )
             }
           >
-            <option value="phase">Phase (% of duration)</option>
-            <option value="recovery" disabled={source === "Metrica"}>
-              {source === "Metrica"
-                ? "Recovery unavailable for Metrica"
-                : "Recovery (seconds from event)"}
-            </option>
-          </select>
-        </label>
-        <button
-          type="button"
-          onClick={swap}
-          disabled={!dual}
-          title="Exchange both selections, filters and trims"
-        >
-          Swap A/B
-        </button>
-        <button
-          type="button"
-          onClick={compareHalf}
-          disabled={!counterpart}
-          title={
-            counterpart
-              ? "Compare A with a segment from the opposite half"
-              : "No opposite-half segment for A"
-          }
-        >
-          Same match, other half
-        </button>
-      </div>
-      <div className={"selectors grid " + (!dual ? "single" : "")}>
-        {ids.slice(0, visible).map((id, i) => (
-          <Selector
-            key={source + i}
-            matches={sourceMatches}
-            side={i ? "B" : "A"}
-            {...{ rows, id, recovery }}
-            filters={slots[i].filters}
-            select={setSlot}
-            index={i}
-          />
+            <Panel
+              side={i ? "B" : "A"}
+              clip={clip}
+              cursor={Math.min(1, cursor / spans[i])}
+              options={options}
+              isolate={isolated && selection?.[0] === i}
+              seek={(t) => seek(t * spans[i])}
+              activeLine={
+                depths[counts[i]].includes(activeDepth)
+                  ? depths[counts[i]].indexOf(activeDepth)
+                  : null
+              }
+              clockRef={clocks[i]}
+              selected={slots[i].selected}
+              bounds={slots[i].bounds}
+              recovery={recovery}
+              fixture={fixtures[i]}
+              inks={inks}
+              disclosure={disclosures[source]}
+              status={
+                loading
+                  ? loadError || "Loading recovery index…"
+                  : !ids[i]
+                    ? "No segments match these filters."
+                    : states[i].error || "Loading clip…"
+              }
+              onPlayer={(j) => openPlayer(i, j)}
+              onLine={(line) => chooseLine(depthIndex(counts[i], line) ?? null)}
+              onBoundary={(j, n) => setBoundary(i, j, n)}
+              remove={(j) => removePlayer(i, j)}
+            />
+          </Card>
         ))}
+        {!dual && (
+          <CompareSlot
+            items={suggestions}
+            pro={pro}
+            pick={(row) => {
+              setSlot(1, row.id, filtersFor(row.id, catalog));
+              setDual(true);
+              seek(0);
+            }}
+          />
+        )}
       </div>
-      <Timeline
-        recovery={recovery}
-        clips={clips.slice(0, visible)}
-        cursor={cursor}
-        setCursor={seek}
-        phases={options.phases}
-        playing={playing}
-        play={toggle}
-        speed={speed}
-        setSpeed={setSpeed}
-      />
       <LineLegend
         counts={counts.slice(0, visible)}
         activeDepth={activeDepth}
         choose={chooseLine}
       />
-      <div className={"grid " + (!dual ? "single" : "")}>
-        {clips.slice(0, visible).map((clip, i) => (
-          <Panel
-            key={i}
-            side={i ? "B" : "A"}
-            {...{ clip, cursor, options, seek }}
-            activeLine={
-              depths[counts[i]].includes(activeDepth)
-                ? depths[counts[i]].indexOf(activeDepth)
-                : null
-            }
-            clockRef={playback}
-            selected={slots[i].selected}
-            bounds={slots[i].bounds}
-            recovery={recovery}
-            fixture={fixtures[i]}
-            inks={inks}
-            disclosure={disclosures[source]}
-            status={
-              loading
-                ? loadError || "Loading recovery index…"
-                : !ids[i]
-                  ? "No segments match these filters."
-                  : states[i].error || "Loading clip…"
-            }
-            onPlayer={(j) => openPlayer(i, j)}
-            onLine={(line) => chooseLine(depthIndex(counts[i], line) ?? null)}
-            onBoundary={(j, n) => setBoundary(i, j, n)}
-            remove={(j) => removePlayer(i, j)}
-          />
-        ))}
-      </div>
-      {story && <p className="story-caption" style={{ visibility: clips.every(Boolean) ? "visible" : "hidden" }}>{story.takeaway}</p>}
-      <Controls
-        {...{ options, patch, recovery, fixtures, inks }}
-        groupControls={slots.map((slot, i) => (
-          <button
-            type="button"
-            key={i}
-            title="Auto groups by depth. Templates and custom sizes group by starting position and keep membership fixed."
-            disabled={i >= visible || !clips[i]}
-            aria-label={"Edit lines " + (i ? "B" : "A")}
-            onClick={() => {
-              seek(playback.value);
-              setEditing(i);
-            }}
-          >
-            {(i ? "B" : "A") +
-              " · " +
-              (slot.formation?.mode === "custom"
-                ? slot.formation.pattern
-                : slot.formation?.mode.replace("auto", "Auto ") || "Auto")}
-          </button>
-        ))}
-        reset={() => {
-          setOptions(defaults);
-          const next = slots.map((s) => ({ ...s, formation: undefined }));
-          setSlots(next);
-          restoreFocusedLine(defaults.count, next);
+      {story && (
+        <p
+          className="story-caption"
+          style={{ visibility: clips.every(Boolean) ? "visible" : "hidden" }}
+        >
+          {story.takeaway}
+        </p>
+      )}
+      <Transport
+        phases={options.phases}
+        clips={shown}
+        {...{
+          spans,
+          cursor,
+          seek,
+          pro,
+          colors,
+          playing,
+          toggle,
+          speed,
+          setSpeed,
+          recovery,
+          percent,
+        }}
+        duration={maxDuration}
+      />
+      <Measures
+        clips={shown}
+        {...{ spans, cursor, seek, pro, colors, focus }}
+        delta={recovery && options.changeSinceEvent}
+        more={() => {
+          switchMode(true);
+          requestAnimationFrame(() =>
+            document
+              .getElementById("metrics")
+              .scrollIntoView({ block: "center" }),
+          );
         }}
       />
+      {!pro &&
+        (JSON.stringify(settings) !== JSON.stringify(defaults) ||
+          slots.some((s) => s.formation)) && (
+          <p>Simple uses the default display. Your Pro settings are saved.</p>
+        )}
+      {pro && (
+        <Card title="Display settings" className="display-card">
+          <Card title="Alignment" initialOpen={false}>
+            <p>
+              Start compares elapsed seconds. Recovery puts both possession wins
+              at zero. Normalized compares the same fraction of each clip.
+            </p>
+            <a href="#alignment">Change alignment</a>
+          </Card>
+          <Card title="Clip selection" initialOpen={false}>
+            <div className="selectors grid">
+              {ids.slice(0, visible).map((id, i) => (
+                <Selector
+                  key={i}
+                  matches={sourceMatches}
+                  side={i ? "B" : "A"}
+                  {...{ rows, id, recovery }}
+                  filters={slots[i].filters}
+                  select={setSlot}
+                  index={i}
+                />
+              ))}
+            </div>
+          </Card>
+          <Controls
+            {...{ options, patch, recovery, fixtures, inks }}
+            groupControls={slots.map((slot, i) => (
+              <button
+                type="button"
+                key={i}
+                title="Auto groups by depth. Templates and custom sizes group by starting position and keep membership fixed."
+                disabled={i >= visible || !clips[i]}
+                aria-label={"Edit lines " + (i ? "B" : "A")}
+                onClick={() => {
+                  seek(playback.value);
+                  setEditing(i);
+                }}
+              >
+                {(i ? "B" : "A") +
+                  " · " +
+                  (slot.formation?.mode === "custom"
+                    ? slot.formation.pattern
+                    : slot.formation?.mode.replace("auto", "Auto ") || "Auto")}
+              </button>
+            ))}
+            reset={() => {
+              setOptions(defaults);
+              const next = slots.map((s) => ({ ...s, formation: undefined }));
+              setSlots(next);
+              restoreFocusedLine(defaults.count, next);
+            }}
+          />
+        </Card>
+      )}
       {editing != null && clips[editing] && (
         <FormationEditor
           onMatches={onMatches}
@@ -637,6 +785,7 @@ function Analysis({
       )}
       {selection && clips[selection[0]] && (
         <PlayerCard
+          pro={pro}
           onMatches={onMatches}
           clip={clips[selection[0]]}
           playerIndex={selection[1]}
@@ -647,9 +796,11 @@ function Analysis({
               ]
             ]
           }
-          cursor={cursor}
+          isolate={isolated}
+          toggleIsolate={() => setIsolated(!isolated)}
+          cursor={Math.min(1, cursor / spans[selection[0]])}
           focusLayer={focusLayer}
-          onClose={() => setSelection(null)}
+          onClose={closePlayer}
         />
       )}
     </main>
@@ -678,7 +829,7 @@ function Workspace(props) {
     };
   }, [recovery, library]);
 
-  function changeAlign(mode, source, slots, options) {
+  function changeAlign(mode, source, slots, options, dual) {
     if (!recovery || library)
       previous.current[recovery ? "recovery" : "phase"] = urlView();
     setError("");
@@ -688,6 +839,8 @@ function Workspace(props) {
     const next = saved
       ? {
           ...saved,
+          dual,
+          align: mode,
           options: {
             ...options,
             changeSinceEvent:
@@ -698,6 +851,7 @@ function Workspace(props) {
           source,
           options,
           align: mode,
+          dual,
         };
 
     setInput(next);
@@ -753,7 +907,10 @@ function App() {
     const url = new URL(location.href);
     url.hash = "";
     if (view) url.searchParams.set("view", JSON.stringify(view));
-    else url.searchParams.delete("view");
+    else {
+      url.searchParams.delete("view");
+      url.searchParams.delete("mode");
+    }
     history.pushState(null, "", url);
     if (view) setGuide(true);
     if (!view) {
@@ -773,7 +930,13 @@ function App() {
         window.scrollTo(0, 0);
       }}
       onDive={(source, pair) =>
-        navigate({ source, slots: pair.map(({ id }) => ({ id })) })
+        navigate({
+          source,
+          dual: false,
+          cursor: 0,
+          align: "start",
+          slots: pair.map(({ id }) => ({ id })),
+        })
       }
     />
   );

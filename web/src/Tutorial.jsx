@@ -3,26 +3,26 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 const steps = [
   [
     ".pitch-slot",
-    "Two pitches, attack up",
+    "Read the pitch",
     "Read each pitch from bottom to top: the team attacks up, and its colored lines connect the backs, midfielders and forwards as they move.",
   ],
   [
     ".time",
     "Shared timeline",
-    "Play or drag to compare the same fraction of each clip, even when the two moments come from different match times.",
+    "Press Play or scrub to follow each clip from its start.",
   ],
   [
-    'select[aria-label="Exposure mode"]',
-    "Earlier shapes",
-    "Follow a line from its lighter traces to its darker current position to see whether it steps up, drops or holds.",
+    ".mode-switch",
+    "Simple and Pro",
+    "Simple shows the essentials. Switch to Pro for clip choices, event marks and display settings.",
   ],
   [
-    ".match-panel .charts",
+    "#metrics",
     "The numbers",
     "Drag across a chart to read line height, width and gaps at one moment. Smaller compactness means the team is tighter.",
   ],
   [
-    ".playerselect select",
+    ".pitch-slot",
     "One player",
     "Choose a shirt to highlight its line and read distance and sprints from kickoff to the cursor or across the full match.",
   ],

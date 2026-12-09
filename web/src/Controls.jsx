@@ -1,3 +1,4 @@
+import Card from "./Card";
 import React, { useState } from "react";
 
 import { help } from "./help";
@@ -55,18 +56,20 @@ export default function Controls({
   return (
     <section className="settings" id="layers">
       <div className="settings-head">
-        <h2>Display settings</h2>
-        <button title={help.reset} onClick={reset}>Reset settings</button>
+        <button title={help.reset} onClick={reset}>
+          Reset settings
+        </button>
       </div>
       <div className="settinggrid">
-        <fieldset>
-          <legend>Lines</legend>
+        <Card title="Formation grouping" initialOpen={false}>
           {toggle("formation", "Formation lines")}
           {toggle("currentOrder", "Order by current position")}
           <label>
             Auto lines{" "}
             <select
-              aria-label="Lines" title={help.count} aria-description={help.count}
+              aria-label="Lines"
+              title={help.count}
+              aria-description={help.count}
               value={options.count}
               onChange={(e) => patch("count", +e.target.value)}
             >
@@ -76,13 +79,14 @@ export default function Controls({
           </label>
           <div className="group-controls">{groupControls}</div>
           {recovery && toggle("changeSinceEvent", "Change since event")}
-        </fieldset>
-        <fieldset>
-          <legend>Exposure</legend>
+        </Card>
+        <Card title="Exposure" initialOpen={false}>
           <label>
             Exposure mode
             <select
-              aria-label="Exposure mode" title={help.exposure} aria-description={help.exposure}
+              aria-label="Exposure mode"
+              title={help.exposure}
+              aria-description={help.exposure}
               value={options.exposure}
               onChange={(e) => patch("exposure", e.target.value)}
             >
@@ -131,9 +135,8 @@ export default function Controls({
             fadeDisabled,
             "Older traces stay at least this visible. Raise the minimum to keep earlier shapes easier to see.",
           )}
-        </fieldset>
-        <fieldset>
-          <legend>Players</legend>
+        </Card>
+        <Card title="Layers" initialOpen={false}>
           {toggle("players", "Players")}
           {toggle("ball", "Ball")}
           {toggle("phases", "Phase bands")}
@@ -141,7 +144,9 @@ export default function Controls({
           <label>
             Opponents{" "}
             <select
-              aria-label="Opponents" title={help.opponent} aria-description={help.opponent}
+              aria-label="Opponents"
+              title={help.opponent}
+              aria-description={help.opponent}
               value={options.opponent}
               onChange={(e) => patch("opponent", e.target.value)}
             >
@@ -150,10 +155,14 @@ export default function Controls({
               <option>Hide</option>
             </select>
           </label>
+        </Card>
+        <Card title="Colors" initialOpen={false}>
           <label>
             Team colors
             <select
-              aria-label="Color controls for pitch" title={help.teamColors} aria-description={help.teamColors}
+              aria-label="Color controls for pitch"
+              title={help.teamColors}
+              aria-description={help.teamColors}
               value={side}
               onChange={(e) => setColorSide(+e.target.value)}
             >
@@ -189,23 +198,21 @@ export default function Controls({
               );
             })}
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>Heatmap</legend>
+        </Card>
+        <Card title="Heatmap" initialOpen={false}>
           {toggle("teamHeat", "Team heatmaps")}
           {toggle("playerHeat", "Selected player heatmaps")}
           {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
           {slider("Opacity", "heatOpacity", 0.1, 1, 0.05, "")}
-        </fieldset>
-        <fieldset>
-          <legend>Trajectories</legend>
+        </Card>
+        <Card title="Trajectories" initialOpen={false}>
           {toggle("trails", "Player trajectories")}
           {toggle("selectedOnly", "Selected players only")}
           {toggle("ballTrail", "Ball trajectory")}
           {toggle("ballHighlight", "Highlight ball trail")}
           {toggle("fadeTrail", "Fade by time")}
           {slider("Stroke width", "trailWidth", 0.16, 0.96, 0.08, " m")}
-        </fieldset>
+        </Card>
       </div>
     </section>
   );

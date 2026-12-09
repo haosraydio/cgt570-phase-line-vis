@@ -1,16 +1,16 @@
 /* Shared rhythm for page sections, comparison columns, forms and overlays. */
 :root {
-  --space-hair: 1px;
-  --space-half: 2px;
+  --space-hair: 4px;
+  --space-half: 4px;
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 12px;
+  --space-3: 8px;
   --space-4: 16px;
-  --space-5: 20px;
+  --space-5: 16px;
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
-  --space-14: 56px;
+  --space-14: 48px;
   --page-width: 1328px;
   --page-inset: clamp(var(--space-4), 3.5vw, var(--space-12));
   --grid-gap: var(--space-6);

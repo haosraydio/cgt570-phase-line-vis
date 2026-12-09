@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import { clock } from "./data";
 import { StateReadout } from "./Timeline";
 import Pitch from "./Pitch";
-import Metrics from "./Metrics";
 
 export default function Panel({
   side,
@@ -10,6 +9,7 @@ export default function Panel({
   cursor,
   clockRef,
   options,
+  isolate,
   activeLine,
   selected,
   bounds,
@@ -29,8 +29,14 @@ export default function Panel({
   const focalInk = inks[fixture?.teamKeys[clip?.team]];
   const opponentInk = inks[fixture?.teamKeys[opponent]];
   const paint = useMemo(
-    () => ({ ...options, homeColor: focalInk, awayColor: opponentInk }),
-    [options, focalInk, opponentInk],
+    () => ({
+      ...options,
+      selectedOnly: isolate || options.selectedOnly,
+      isolate,
+      homeColor: focalInk,
+      awayColor: opponentInk,
+    }),
+    [options, isolate, focalInk, opponentInk],
   );
   const teamInk = (p) => (p.own ? paint.homeColor : paint.awayColor);
   const visible =
@@ -81,11 +87,19 @@ export default function Panel({
         )}
       </div>
       <StateReadout {...{ clip, cursor }} />
-      <div className="direction" title={direction + ". The focal team attacks toward the top on this pitch."}>
+      <div
+        className="direction"
+        title={
+          direction + ". The focal team attacks toward the top on this pitch."
+        }
+      >
         {direction}
       </div>
-      <div className="formation-estimate" aria-label={"Estimated clip shape " + side}
-        title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently.">
+      <div
+        className="formation-estimate"
+        aria-label={"Estimated clip shape " + side}
+        title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently."
+      >
         <span>Est. shape</span>
         <strong>{clip ? clip.detectedFormation || "Unresolved" : "—"}</strong>
       </div>
@@ -142,25 +156,13 @@ export default function Panel({
           </span>
         )}
       </div>
-      {clip ? (
-        <Metrics
-          changeSinceEvent={recovery && options.changeSinceEvent}
-          subdued={selected.length > 0 && activeLine == null}
-          {...{ clip, cursor, activeLine }}
-          setCursor={seek}
-        />
-      ) : (
-        <div className="charts placeholders" aria-hidden="true">
-          {["Height", "Width", "Compactness", "Spacing"].map((k) => (
-            <div key={k} />
-          ))}
-        </div>
-      )}
       <footer>
         <span className="attribution" title={disclosure}>
           {disclosure}
         </span>
-        <span title="Duration of the visible clip in seconds">{clip ? clip.duration.toFixed(1) + " s" : "—"}</span>
+        <span title="Duration of the visible clip in seconds">
+          {clip ? clip.duration.toFixed(1) + " s" : "—"}
+        </span>
       </footer>
       <label className="playerselect">
         Player{" "}
@@ -207,13 +209,19 @@ export default function Panel({
         )}
       </div>
       {recovery ? (
-        <small aria-description="Event type, half and time when this team won the ball." className="bounds recovery-note" title={clip?.anchor.source}>
+        <small
+          aria-description="Event type, half and time when this team won the ball."
+          className="bounds recovery-note"
+          title={clip?.anchor.source}
+        >
           {clip &&
             `Recovery · ${clip.anchor.kind.replaceAll("_", " ")} · H${clip.half} ${clock(clip.start + clip.anchor.t)}`}
         </small>
       ) : (
         <details className="bounds">
-          <summary title="Trim the phase clip at either end. Line membership stays fixed.">Clip boundaries</summary>
+          <summary title="Trim the phase clip at either end. Line membership stays fixed.">
+            Clip boundaries
+          </summary>
           <div>
             {["Start", "End"].map((s, j) => (
               <label key={s}>
