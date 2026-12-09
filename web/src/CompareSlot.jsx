@@ -1,4 +1,6 @@
-import {Button,IconButton,Dialog,Select,TabViews,SectionHeading} from "./ui";
+import {Button, Chip, IconButton, Dialog, Select, TabViews, SectionHeading} from "./ui";
+import DirectoryMark from "./DirectoryMark";
+import "./compare.css";
 import React, { useMemo, useRef, useState } from "react";
 import { clock } from "./data";
 
@@ -50,12 +52,12 @@ function recommend(anchor, index) {
               : 3;
       const reason =
         rank === 0
-          ? "Same team and phase in the other half"
+          ? "Same team · other half"
           : rank === 1 && group === 0
-            ? "Opponent in the same phase"
+            ? "Opponent · same phase"
             : samePhase
-              ? "Same phase type"
-              : "Similar playing time";
+              ? "Same phase"
+              : "Similar duration";
       groups[group].push({
         row,
         rank,
@@ -77,19 +79,27 @@ function recommend(anchor, index) {
   );
 }
 
-function ClipChoice({ row, reason, match, pick }) {
+function ClipChoice({ row, fixture, reason, showFixture, pick }) {
+  const anonymous = fixture.source === "Metrica";
+  const file = anonymous ? null : fixture.teamKeys?.[row.team];
+  const tone = anonymous ? "neutral" : row.team === fixture.home ? "home" : "away";
   return (
-    <Button type="button" className="pick-row" onClick={() => pick(row)}>
-      <span>
+    <Button className="pick-row" onClick={() => pick(row)}>
+      <DirectoryMark key={file || row.team} file={file} name={row.team} tone={tone} />
+      <span className="pick-identity">
         <strong>{row.team}</strong>
-        <span className="pick-phase">{row.label}</span>
+        <span className="pick-context">
+          <span className="pick-phase">{row.label}</span>
+          <span className="clip-stamp">
+            H{row.half} · {clock(row.start)} · {row.duration.toFixed(1)} s
+          </span>
+        </span>
+        {showFixture && <small className="pick-fixture">{fixture.match}</small>}
       </span>
-      <span className="clip-stamp">
-        H{row.half} · {clock(row.start)} · {row.duration.toFixed(1)} s
-      </span>
-      {(reason || match) && (
-        <small>{[match, reason].filter(Boolean).join(" · ")}</small>
-      )}
+      {reason && <Chip className="clip-reason">{reason}</Chip>}
+      <svg className="pick-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </Button>
   );
 }
@@ -183,7 +193,7 @@ function Browser({ index, anchor, pick }) {
           </Button>
           <div id={"clips-" + m.key} hidden={expanded !== m.key}>
             {expanded === m.key &&
-              rows.map((row) => <ClipChoice key={row.id} {...{ row, pick }} />)}
+              rows.map((row) => <ClipChoice key={row.id} row={row} fixture={m} pick={pick} />)}
           </div>
         </div>
       ))}
@@ -246,14 +256,17 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
                         <h3>
                           {["Same match", "Same team", "Other matches"][i]}
                         </h3>
+                        <div className="suggestion-list">
                         {group.map(({ row, reason }) => (
                           <ClipChoice
                             key={row.id}
                             {...{ row, reason }}
-                            match={row.match}
+                            fixture={index.fixtures.get(row.matchKey)}
+                            showFixture={i !== 0}
                             pick={choose}
                           />
                         ))}
+                        </div>
                       </section>
                     ),
                 )}

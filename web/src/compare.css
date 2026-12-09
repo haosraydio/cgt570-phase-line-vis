@@ -1,0 +1,98 @@
+/* The invitation and the open chooser describe the same action. Keep its grid
+   space and focus target while the native dialog owns the interaction. */
+body:has(.clip-picker:modal) .comparison-invite {
+  opacity: 0;
+}
+.clip-picker {
+  overflow: hidden;
+}
+.suggested-group .suggestion-list {
+  display: grid;
+  gap: var(--s1);
+}
+.clip-picker .pick-row {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 24px minmax(0,1fr) auto 16px;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  padding: var(--s2);
+  border: 0;
+  border-radius: var(--radius-control);
+  text-align: start;
+  color: var(--ink);
+  background: var(--quiet);
+}
+.clip-picker .pick-row:hover,
+.clip-picker .pick-row:focus-visible {
+  background: #e5eee8;
+}
+.clip-picker .pick-row:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: -2px;
+}
+.pick-row .directory-mark,
+.pick-row .directory-mark img {
+  width: 24px;
+  height: 24px;
+}
+.pick-row .pick-identity {
+  display: grid;
+  min-width: 0;
+  gap: var(--s1);
+}
+.pick-identity strong {
+  font-size: var(--t14);
+  line-height: var(--leading-body);
+  font-weight: 600;
+}
+.pick-context {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+}
+.pick-context .pick-phase {
+  font-size: var(--t13);
+  line-height: var(--leading-body);
+}
+.clip-picker .pick-row .pick-fixture {
+  color: var(--muted);
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+}
+.pick-row .clip-reason {
+  justify-self: end;
+  background: #dee9e2;
+  color: #244a34;
+  padding: 0 var(--s2);
+  border-radius: var(--radius-control);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
+  font-weight: 500;
+}
+.pick-row .pick-arrow {
+  grid-column: -2;
+  color: var(--muted);
+}
+.clip-picker .fixture-choice .pick-row {
+  background: white;
+}
+.clip-picker .fixture-choice .pick-row:hover,
+.clip-picker .fixture-choice .pick-row:focus-visible {
+  background: #e5eee8;
+}
+
+@media (max-width: 620px) {
+  .clip-picker .pick-row {
+    grid-template-columns: 24px minmax(0,1fr) 16px;
+  }
+  .pick-row .clip-reason {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .pick-row .pick-arrow {
+    grid-row: 1;
+  }
+}

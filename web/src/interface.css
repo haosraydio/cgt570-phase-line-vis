@@ -8,11 +8,11 @@
 :where(h2) { font-size: var(--t20); line-height: var(--leading-title); }
 :where(h3) { font-size: var(--t16); line-height: var(--leading-title); }
 :where(strong,b) { font-weight: 600; }
-:where(small,.fixture-details,.story-competition,.result-count,.clip-stamp,.match-meta) {
+:where(.fixture-choice small,.fixture-details,.story-competition,.result-count,.clip-stamp,.match-meta) {
   font-size: var(--t12); line-height: var(--leading-label); color: var(--muted);
 }
 /* Keep instructions and clip recommendations at reading size. */
-:where(.drawer .note,.recommend-preview small,.pick-row small) {
+:where(small,.drawer .note,.recommend-preview small,.pick-row small) {
   font-size: var(--t13); line-height: var(--leading-body); color: var(--muted);
 }
 :where(button,select,input) { font: inherit; letter-spacing: normal; font-variant-numeric: tabular-nums; }
@@ -116,7 +116,7 @@
 .browse-link,.back { border: 0; background: none; color: var(--forest); }
 .compare-empty { border-radius: var(--radius-card); }
 .ui-dialog.drawer { z-index: 15; padding: 24px; position: fixed; inset: 8px 8px auto auto; max-height: calc(100dvh - 16px); height: auto; }
-.ui-dialog.drawer .sectionhead { gap: 8px; }
+.ui-dialog.drawer .sectionhead { gap: 8px; justify-content: space-between; }
 .drawer .scope { width: 100%; }
 .drawer .scope button { flex: 1; }
 .drawer .shirt { margin: 16px 0 4px; font-size: var(--t24); line-height: 32px; }

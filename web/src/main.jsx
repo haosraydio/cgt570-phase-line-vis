@@ -267,6 +267,10 @@ function Analysis({
   }, [seek, recovery]);
   function openPlayer(side, index) {
     seek(playback.value);
+    if (selection?.[0] === side && selection[1] === index) {
+      closePlayer();
+      return;
+    }
     setSlots((old) =>
       old.map((s, i) =>
         i === side
@@ -277,17 +281,11 @@ function Analysis({
       ),
     );
     setLine(playerDepth(clips[side], index));
-    if (selection?.[0] === side && selection[1] === index) {
-      closePlayer();
-      return;
-    }
     setIsolated(false);
     setSelection([side, index]);
   }
   function closePlayer() {
     if (selection) removePlayer(...selection);
-    setIsolated(false);
-    setSelection(null);
   }
   function focusLayer(kind) {
     const [side, index] = selection;
@@ -309,9 +307,13 @@ function Analysis({
     );
   }
   function removePlayer(side, index) {
+    if (selection?.[0] === side && (index === undefined || selection[1] === index)) {
+      setSelection(null);
+      setIsolated(false);
+    }
     const next = slots.map((s, i) =>
       i === side
-        ? { ...s, selected: s.selected.filter((n) => n !== index) }
+        ? { ...s, selected: index === undefined ? [] : s.selected.filter((n) => n !== index) }
         : s,
     );
     setSlots(next);
@@ -554,6 +556,7 @@ function Analysis({
               cursor={Math.min(1, cursor / spans[i])}
               options={options}
               isolate={isolated && selection?.[0] === i}
+              cardOpen={selection?.[0] === i}
               seek={(t) => seek(t * spans[i])}
               activeLine={
                 depths[counts[i]].includes(activeDepth)
@@ -603,6 +606,7 @@ function Analysis({
       )}
       <Transport
         alignment={alignment}
+        fixtures={fixtures}
         phases={options.phases}
         clips={shown}
         {...{
@@ -643,7 +647,7 @@ function Analysis({
         )}
       {pro && (
         <Card title="Display settings" className="display-card">
-          <Disclosure title="Clip selection" initialOpen={false}>
+          <Disclosure className="settings-section" title="Clip selection" initialOpen={false}>
             <div className="settings-selectors">
               {ids.slice(0, visible).map((id, i) => (
                 <Selector
@@ -711,7 +715,6 @@ function Analysis({
       {selection && clips[selection[0]] && (
         <PlayerCard
           pro={pro}
-          onMatches={onMatches}
           clip={clips[selection[0]]}
           playerIndex={selection[1]}
           teamColor={

@@ -67,7 +67,7 @@
   padding: var(--s1) var(--s3);
   border: 0;
   border-radius: 0;
-  box-shadow: inset 0 1px var(--border), inset 0 -1px var(--border);
+  box-shadow: inset 0 -1px var(--border);
   background: white;
 }
 .scoreboard h1 {
@@ -97,7 +97,7 @@
 }
 .scoreboard .score-club .club-name {
   font-family: inherit;
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--t16);
   line-height: var(--leading-title);
   letter-spacing: -0.016em;
@@ -119,7 +119,8 @@
   background: transparent;
   color: #17372c;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -.03em;
   font-size: var(--t20);
   line-height: var(--leading-title);
   border-radius: var(--radius-control, 6px);
@@ -378,6 +379,8 @@
   color: var(--muted);
 }
 .opponent-key {
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   display: inline-flex;
   font-size: var(--t13);
   line-height: var(--leading-body);
@@ -435,6 +438,13 @@
 .studio .pitch-inspection .playerselect {
   flex: 1;
   height: 32px;
+}
+.playerselect .ui-select {
+  min-width: 0;
+  height: 32px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .studio .pitch-slot .selected-roster {
   position: absolute;

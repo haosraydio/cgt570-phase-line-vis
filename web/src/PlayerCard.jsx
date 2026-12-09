@@ -30,7 +30,6 @@ export default function PlayerCard({
   teamColor,
   cursor,
   onClose,
-  onMatches,
   pro,
   isolate,
   toggleIsolate,
@@ -87,7 +86,6 @@ export default function PlayerCard({
     <Dialog kind="drawer" className="drawer" aria-label="Player card" onDismiss={onClose}>
       <div className="sectionhead">
         <small>Player card</small>
-        <Button onClick={onMatches}>Matches</Button>
         <IconButton className="icon-close" onClick={onClose} autoFocus aria-label="Close player card">
           ×
         </IconButton>

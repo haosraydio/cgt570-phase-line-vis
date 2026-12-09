@@ -22,6 +22,7 @@ export default function Panel({
   clockRef,
   options,
   isolate,
+  cardOpen,
   activeLine,
   lineCount,
   activeDepth,
@@ -59,6 +60,7 @@ export default function Panel({
     (p, i) => !p && (clip.players[i].own || options.opponent !== "Hide"),
   ).length;
   const valid = selected.filter((i) => clip?.players[i]);
+  const inspected = valid.at(-1);
   const trackingUnavailable = frame && !frame.p.some(Boolean);
   const formationHint = [
     "Closest standard shape across the clip, estimated from ten outfield positions.",
@@ -198,19 +200,21 @@ export default function Panel({
             <span>Player</span>
             <Select
               aria-label={"Inspect player " + side}
-              value=""
+              value={inspected ?? ""}
               disabled={!clip?.players.length}
               onChange={(e) => {
-                if (e.target.value !== "") onPlayer(+e.target.value);
+                if (e.target.value === "") remove();
+                else onPlayer(e.target.value === "inspect" ? inspected : Number(e.target.value));
               }}
             >
-              <option value="">Inspect player…</option>
+              <option value="">{inspected === undefined ? "Inspect player…" : "Clear selection"}</option>
               {clip?.players.map((p, j) => (
                 <option key={p.id} value={j}>
-                  {p.team} · #{p.no} {p.name}
+                  #{p.no} {p.name} · {p.team}
                   {frame.p[j] ? "" : " · No position"}
                 </option>
               ))}
+              {inspected !== undefined && !cardOpen && <option value="inspect">Open player card</option>}
             </Select>
           </label>
           {recovery ? (

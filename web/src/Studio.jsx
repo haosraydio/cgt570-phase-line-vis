@@ -13,6 +13,7 @@ import {
 } from "./ui";
 import { geometry } from "./Metrics";
 import Card from "./Card";
+import DirectoryMark from "./DirectoryMark";
 
 export const speeds = [0.25, 0.5, 1, 1.5, 2, 3, 4];
 
@@ -23,7 +24,7 @@ function eventSymbol(text) {
   return "event";
 }
 const symbolLabels = {
-  event: "Event",
+  event: "Other event",
   pass: "Pass",
   shot: "Shot / goal",
   turn: "Back-line step",
@@ -105,10 +106,10 @@ const BallProfile = React.memo(function BallProfile({ runs, dashed }) {
     >
       {runs.map((points, i) => (
         <g key={i}>
-          <path d={fillFor(points, 40)} fill="currentColor" opacity=".36" />
+          <path d={fillFor(points, 40)} className="profile-fill" />
           <path
             d={pathFor(points)}
-            stroke="currentColor"
+            className="profile-stroke"
             strokeWidth="2.5"
             strokeDasharray={dashed ? "5 3" : undefined}
             vectorEffect="non-scaling-stroke"
@@ -128,12 +129,15 @@ function stamp(fraction, duration, percent, recovery) {
     " s"
   );
 }
-function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
+function Lane({ clip, fixture, data, span, cursor, seek, pro, color, side, phases, playheadLabel }) {
   const local = Math.min(1, cursor / span);
   return (
-    <div className="lane" data-side={side} style={{ "--clip-color": color }}>
+    <div className="lane" data-side={side}
+      style={{ "--clip-color": color, "--playhead": 100 * cursor + "%" }}>
       <div className="lane-meta">
         <Chip className="clip-letter">{side}</Chip>
+        <DirectoryMark key={fixture?.key + clip.team} name={clip.team}
+          file={fixture?.source !== "Metrica" && fixture?.teamKeys?.[clip.team]} />
         <strong title={clip.team}>{clip.team}</strong>
         <span className="lane-phase">{clip.label}</span>
         {pro && data.marks.length > 0 && (
@@ -200,14 +204,17 @@ function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
               />
             ))}
           {pro &&
-            data.marks.map(({ t, text }, i) => (
-              <i
-                key={i}
-                className={"lane-mark event-" + eventSymbol(text)}
-                style={{ left: (100 * t) / clip.duration + "%" }}
-                title={clock(clip.start + t) + " · " + text}
-              />
-            ))}
+            data.marks.map(({ t, text }, i) => {
+              const position = (100 * t) / clip.duration + "%";
+              return (
+                <i
+                  key={i}
+                  className={"lane-mark event-" + eventSymbol(text)}
+                  style={{ left: position, "--mark-at": position }}
+                  title={clock(clip.start + t) + " · " + text}
+                />
+              );
+            })}
           {clip.anchor && (
             <b
               className="anchor-mark"
@@ -218,7 +225,12 @@ function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
             </b>
           )}
         </div>
-        <i className="cursor-mark" style={{ left: 100 * cursor + "%" }} />
+        <i className="cursor-mark" aria-hidden="true" />
+        {playheadLabel != null && (
+          <output className="playhead-label" aria-label="Playback position" aria-live="off">
+            {playheadLabel}
+          </output>
+        )}
       </div>
     </div>
   );
@@ -226,6 +238,7 @@ function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
 
 export function Transport({
   clips,
+  fixtures,
   spans,
   cursor,
   seek,
@@ -254,6 +267,10 @@ export function Transport({
       ),
     [lanes],
   );
+  const firstLane = clips.findIndex(Boolean);
+  const playheadLabel = percent
+    ? Math.round(cursor * 100) + "%"
+    : (cursor * duration - (recovery ? 5 : 0)).toFixed(1) + " s";
   function step(direction) {
     if (!clips.some(Boolean)) return;
     const times = clips
@@ -277,24 +294,19 @@ export function Transport({
     <Card title="Timeline" className="time studio-time">
       <div className="time-tools">
         <div className="transport">
-          <div className="transport-group">
-            <Button
-              className="transport-play"
-              disabled={playing || !clips.some(Boolean)}
-              onClick={toggle}
-            >
-              <i aria-hidden="true" />
-              Play
-            </Button>
-            <Button
-              className="transport-pause"
-              disabled={!playing}
-              onClick={toggle}
-            >
-              <i aria-hidden="true" />
-              Pause
-            </Button>
-          </div>
+          <Button
+            className="transport-toggle"
+            aria-label={playing ? "Pause" : "Play"}
+            disabled={firstLane < 0}
+            onClick={toggle}
+          >
+            <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16">
+              {playing
+                ? <path fill="currentColor" d="M3 2h4v12H3zm6 0h4v12H9z" />
+                : <path fill="currentColor" d="M4 2.2v11.6L13 8z" />}
+            </svg>
+            {playing ? "Pause" : "Play"}
+          </Button>
           {pro && (
             <>
               <div className="transport-group step-group">
@@ -326,11 +338,6 @@ export function Transport({
               </label>
             </>
           )}
-          <output aria-label="Playback position">
-            {percent
-              ? Math.round(cursor * 100) + "%"
-              : (cursor * duration - (recovery ? 5 : 0)).toFixed(1) + " s"}
-          </output>
         </div>
         {alignment}
       </div>
@@ -340,6 +347,8 @@ export function Transport({
             <Lane
               key={i}
               clip={c}
+              fixture={fixtures[i]}
+              playheadLabel={i === firstLane ? playheadLabel : null}
               data={lanes[i]}
               span={spans[i]}
               side={i ? "B" : "A"}
@@ -352,7 +361,7 @@ export function Transport({
         )}
         <div className="axis-labels" aria-hidden="true">
           {[0, 0.25, 0.5, 0.75, 1].map((p) => (
-            <span key={p}>{stamp(p, duration, percent, recovery)}</span>
+            <span key={p} style={{ left: p * 100 + "%" }}>{stamp(p, duration, percent, recovery)}</span>
           ))}
         </div>
         <Slider
@@ -365,7 +374,7 @@ export function Transport({
           onChange={(e) => seek(+e.target.value)}
         />
       </div>
-      <Legend className="timeline-key" aria-label="Timeline legend">
+      <Legend className="timeline-key" aria-label="Timeline legend" style={{ "--clip-color": colors[firstLane] || "#426a54" }}>
         <Tooltip text="Each filled strip tracks the ball along the pitch. A higher line is closer to the attacking goal.">
           <span tabIndex={0}>
             <i className="progression-mark" aria-hidden="true" />
@@ -621,7 +630,7 @@ export function Measures({
                 </svg>
                 <div className="metric-times" aria-hidden="true">
                   {[0, 0.5, 1].map((p) => (
-                    <span key={p}>{stamp(p, duration, percent, recovery)}</span>
+                    <span key={p} style={{ left: p * 100 + "%" }}>{stamp(p, duration, percent, recovery)}</span>
                   ))}
                 </div>
               </div>

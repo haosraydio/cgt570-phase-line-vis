@@ -1,84 +1,104 @@
-/* Each setting exposes its name and value on one shared baseline. */
+/* Match the two field columns. Each section has one uninterrupted control rail. */
+.display-card {
+  container-type: inline-size;
+}
 .display-card .settings {
+  margin-top: var(--s2);
   padding: 0;
   border: 0;
   background: none;
 }
-.display-card .setting-sections {
+.setting-sections,
+.setting-column,
+.settings-selectors {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s2);
 }
-.display-card .surface-body .surface,
-.display-card .disclosure {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+@container (min-width: 920px) {
+  .setting-sections,
+  .settings-selectors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s3);
+  }
+  /* The full-width clip section spans the adjoining surfaces and their padding. */
+  .settings-selectors {
+    column-gap: var(--s6);
+  }
 }
-.display-card .surface-body .surface-head {
-  box-shadow: inset 0 -1px var(--border);
+.settings-section {
+  min-width: 0;
+  padding: var(--s3);
+  background: var(--quiet);
+  border-radius: var(--radius-card);
 }
-.display-card .surface-body .surface-head button {
-  min-height: 40px;
-  padding-inline: 0;
+/* Extend the button into the section padding to make the entire heading clickable. */
+.settings-section .surface-head {
+  margin: calc(0px - var(--s3));
+}
+.settings-section .surface-head h2 button {
+  min-height: 56px;
+  padding: var(--s3);
   font-size: var(--t14);
   line-height: var(--leading-body);
   font-weight: 600;
 }
-.display-card .surface-body .surface-body {
-  padding: 0 0 var(--s2);
-}
-.display-card {
-  container-type: inline-size;
-}
-.setting-sections .surface-body {
-  display: grid;
-  grid-template-columns: minmax(0, 560px);
-  column-gap: var(--s5);
+.settings-section .surface-body {
+  padding: var(--s3) 0 0;
 }
 .setting-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: center;
-  height: 40px;
   width: min(100%, 560px);
+  height: 40px;
   gap: var(--s3);
-  box-shadow: inset 0 -1px #ebefed;
 }
 .setting-name {
   justify-self: start;
+  min-width: 0;
   font-size: var(--t14);
   line-height: var(--leading-body);
   font-weight: 400;
 }
 .setting-control {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: var(--s2);
   min-width: 0;
+  gap: var(--s2);
+  font-variant-numeric: tabular-nums;
 }
 .setting-control > * {
   min-width: 0;
-}
-.setting-control button,
-.setting-control select {
   max-width: 100%;
 }
-.setting-control [role="combobox"],
-.setting-control select {
-  min-width: min(208px, 100%);
+.setting-control select,
+.setting-control [role="combobox"] {
+  width: 100%;
+  height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setting-control:has(input[type="range"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8ch;
 }
 .setting-control input[type="range"] {
-  min-width: 0;
-  width: min(240px, 100%);
+  display: block;
+  width: 100%;
+  margin: 0;
 }
 .setting-control output {
-  min-width: 7ch;
-  text-align: right;
   font-size: var(--t13);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
 }
 .setting-control input[type="color"] {
+  flex: none;
   width: 32px;
   height: 24px;
   padding: 0;
@@ -89,17 +109,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--t13);
-}
-.settings-selectors {
-  display: grid;
-  grid-template-columns: minmax(0, 560px);
-  gap: var(--s3) var(--s5);
-}
-@container (min-width: 920px) {
-  .setting-sections .surface-body,
-  .settings-selectors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  line-height: var(--leading-body);
 }
 .settings-selector {
   min-width: 0;
@@ -109,12 +119,6 @@
   font-size: var(--t14);
   line-height: var(--leading-body);
   font-weight: 600;
-}
-.settings-selector .setting-row {
-  grid-template-columns: minmax(96px, 1fr) minmax(0, 2fr);
-}
-.settings-selector .setting-control > * {
-  width: 100%;
 }
 .display-card .settings-head {
   display: flex;

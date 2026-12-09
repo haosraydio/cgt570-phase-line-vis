@@ -41,22 +41,14 @@
   padding: 0;
   font-size: var(--t20);
 }
-.studio-time .transport-play:not(:disabled) {
-  color: #fff;
+.studio-time .transport .transport-toggle {
+  width: 80px;
   background: #193e31;
   border-color: #193e31;
+  color: white;
 }
-.transport-play i {
-  width: 0;
-  height: 0;
-  border-block: 5px solid transparent;
-  border-left: 8px solid currentColor;
-}
-.transport-pause i {
-  width: 8px;
-  height: 10px;
-  border-inline: 2px solid currentColor;
-}
+.studio-time .transport-toggle:hover:enabled { background: #28513f; }
+.studio-time .transport-toggle svg { flex: none; }
 .studio-time .transport .speed-control {
   gap: var(--s2);
   font-size: var(--t13);
@@ -67,21 +59,6 @@
 }
 .studio-time .transport .speed-control input {
   width: 64px;
-}
-.studio-time .transport output {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  min-width: 7ch;
-  padding-inline: var(--s2);
-  margin: 0;
-  border-radius: var(--radius-control);
-  color: #214638;
-  background: #e8f0e9;
-  font-family: var(--mono);
-  font-size: var(--t13);
-  font-weight: 500;
 }
 .studio-time .timeline-board {
   min-width: 0;
@@ -169,66 +146,84 @@
 .readings strong:nth-child(2) .reading-side {
   border-bottom-style: dashed;
 }
+.lane-meta .clip-letter {
+  background: color-mix(in srgb, var(--clip-color) 15%, white);
+  border-bottom: 0;
+  box-shadow: inset 4px 0 var(--clip-color);
+  padding-left: var(--s1);
+}
 .timeline-board .lane-rail {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: #edf1ef;
+  background: #e9edea;
 }
 .timeline-board .lane-active {
   position: relative;
-  height: 40px;
-  background: color-mix(in srgb, var(--clip-color) 7%, #fff);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clip-color) 24%, #e9eee9);
+  height: 44px;
+  background: color-mix(in srgb, var(--clip-color) 9%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clip-color) 28%, #e9eee9);
 }
+.pro .timeline-board .lane-active { height: 56px; }
 .timeline-board .lane-rail::after {
   position: absolute;
   inset: 0 25%;
   content: "";
   pointer-events: none;
-  border-inline: 1px dotted #5a6e6280;
+  border-inline: 1px dotted #455a4d55;
 }
 .timeline-board .lane-active svg {
   display: block;
   width: 100%;
   height: 100%;
 }
+.pro .timeline-board .lane-active svg { height: calc(100% - 16px); }
+.lane, .timeline-key {
+  --profile-fill: color-mix(in srgb, var(--clip-color) 78%, #cedad3);
+  --profile-stroke: color-mix(in srgb, var(--clip-color) 54%, #0a1913);
+}
+.profile-fill { fill: var(--profile-fill); }
+.profile-stroke { stroke: var(--profile-stroke); }
 .timeline-board .phase-span {
   height: 3px;
-  opacity: 0.8;
+  opacity: .8;
 }
 .studio-time .lane-mark {
   position: absolute;
   z-index: 1;
   bottom: var(--s1);
-  width: 2px;
-  height: 8px;
+  display: inline-block;
+  --mark-width: 4px;
+  width: var(--mark-width);
+  height: 10px;
+  /* Keep the complete symbol visible when its event falls on a clip boundary. */
+  margin-left: clamp(calc(0% - var(--mark-at)), calc(0px - var(--mark-width) / 2),
+    calc(100% - var(--mark-at) - var(--mark-width)));
+  box-sizing: border-box;
   border: 0;
-  background: #3d5145;
-  margin-left: -1px;
+  background: #364945;
 }
 .studio-time .event-pass {
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid #394d7b;
-  border-radius: var(--radius-full);
-  background: #fff;
+  z-index: 2;
+  --mark-width: 9px;
+  height: 9px;
+  border: 2px solid #25485e;
+  border-radius: 50%;
+  background: white;
 }
 .studio-time .event-turn {
-  width: 7px;
-  height: 7px;
-  background: #9b4c04;
-  transform: rotate(45deg);
-  outline: 1px solid #fff;
+  z-index: 2;
+  --mark-width: 10px;
+  height: 10px;
+  background: #a85412;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .studio-time .event-shot {
-  width: 0;
-  height: 0;
-  background: transparent;
-  border-style: solid;
-  border-width: 0 4px 8px;
-  border-color: transparent transparent #823e50;
-  margin-left: -8px;
+  z-index: 2;
+  --mark-width: 14px;
+  height: 12px;
+  background: #883553;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .timeline-board .anchor-mark {
   z-index: 2;
@@ -242,14 +237,34 @@
   font-weight: 500;
 }
 .timeline-board .cursor-mark {
-  top: 0;
-  bottom: 0;
+  position: absolute;
   z-index: 3;
+  inset-block: 0;
+  left: clamp(0px, calc(var(--playhead) - 1px), calc(100% - 2px));
+  width: 2px;
   height: auto;
-  margin-left: -1px;
-  border-left: 2px solid #112c20;
-  box-shadow: 0 0 0 1px #ffffffbf;
+  border: 0;
+  background: #172a21;
+  box-shadow: 0 0 0 1px #ffffffd9;
   pointer-events: none;
+}
+.timeline-board .playhead-label {
+  --label-width: 7ch;
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: clamp(0px, calc(var(--playhead) - var(--label-width) / 2), calc(100% - var(--label-width)));
+  width: var(--label-width);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 500 var(--t12)/var(--leading-label) var(--mono);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-control);
+  color: white;
+  background: #172a21;
 }
 .timeline-board .axis-labels,
 .metric-times {
@@ -262,6 +277,29 @@
   line-height: var(--leading-label);
   font-weight: 400;
 }
+.timeline-board .axis-labels {
+  position: relative;
+  height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.axis-labels > span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  padding-top: var(--s1);
+}
+.axis-labels > span:first-child { transform: none; }
+.axis-labels > span:last-child { transform: translateX(-100%); }
+.axis-labels > span::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--s1);
+  border-left: 1px solid #83958a;
+}
+.axis-labels > span:first-child::before { left: 0; }
+.axis-labels > span:last-child::before { left: auto; right: 0; }
 .studio-time .timeline-board input[aria-label="Shared time"] {
   display: block;
   margin: var(--s1) 0 0;
@@ -283,10 +321,11 @@
   margin: 0;
 }
 .studio-time .lane-skeleton {
-  height: 68px;
+  height: 72px;
   margin: 0;
   border-radius: var(--radius-control);
 }
+.studio.pro .lane-skeleton { height: 84px; }
 .studio .difference {
   margin: 0 0 var(--s3);
   padding: 0;
@@ -431,8 +470,8 @@
   width: 16px;
   height: 8px;
   flex: none;
-  border-top: 2px solid #426a54;
-  background: #c5d9cb;
+  border-top: 2px solid var(--profile-stroke);
+  background: var(--profile-fill);
 }
 .studio .studio-time .event-jump {
   height: 24px;
@@ -448,5 +487,4 @@
   .studio-time .transport .speed-control { flex: 1; justify-content: flex-end; gap: var(--s1); }
   .studio-time .transport .speed-control input { width: clamp(32px, 10vw, 48px); }
   .speed-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .studio-time .transport output { min-width: 5ch; padding-inline: var(--s1); }
 }
