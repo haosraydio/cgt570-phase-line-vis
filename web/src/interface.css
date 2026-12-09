@@ -80,6 +80,7 @@
 .directory-section { display: grid; gap: 8px; }
 .match-browser { gap: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
 .team-directory { padding-right: 16px; }
+.fixture-heading { min-height: var(--leading-title); }
 .team-list { max-height: none; min-height: 0; overflow: visible; margin-top: 8px; }
 .team-list h3 { margin: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; min-height: 32px; padding: 4px 8px; }
 .team-list button { min-height: 32px; border: 0; border-radius: var(--radius-control); box-shadow: none; background-color: white; font-weight: 400; }

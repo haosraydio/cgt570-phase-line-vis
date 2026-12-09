@@ -95,7 +95,7 @@ def main(url):
         page.get_by_label("Match A", exact=True).select_option("sc-2006363")
         clips.select_option("sc-2006363-28949")
         expect(
-            page.get_by_text("Attack ↑ · Tracking unavailable at this time")
+            page.get_by_text("Tracking unavailable at this time")
         ).to_be_visible()
         expect(page.locator(".metric-cell strong").first).to_contain_text("—")
         assert not errors, errors

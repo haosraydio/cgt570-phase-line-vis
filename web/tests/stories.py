@@ -46,7 +46,10 @@ def check(browser, url):
     page.get_by_label("Inspect player A").select_option(index=1)
     card = page.get_by_role("dialog", name="Player card")
     expect(card.locator("dt")).to_have_count(6)
-    assert all(label.get_attribute("title") for label in card.locator("dt").all())
+    for label in card.locator("dt span[tabindex]").all():
+        label.focus()
+        expect(page.get_by_role("tooltip")).to_be_visible()
+    page.keyboard.press("Tab")
     missing_clip = "**/segments/sc-2006229-26719.json"
     page.route(missing_clip, lambda route: route.fulfill(status=404))
     page.goto(url)

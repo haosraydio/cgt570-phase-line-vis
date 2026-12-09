@@ -3,6 +3,7 @@
 import gzip
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -134,7 +135,7 @@ def check(browser, url, width):
         label("Edit lines A").click()
         label("Lines A").select_option("4-2-3-1")
         page.get_by_role("button", name="Done").click()
-        expect(page.locator(".direction").first).to_contain_text("Grouped at recovery")
+        expect(page.locator(".formation-estimate").first).to_have_attribute("aria-description", re.compile("Grouped at recovery"))
         label("Match B").select_option(
             label("Match B").locator("option").nth(2).get_attribute("value")
         )

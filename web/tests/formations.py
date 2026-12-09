@@ -1,6 +1,7 @@
 """Check independent pitch groupings, focus, sharing, and fixed layout."""
 
 import json
+import re
 import sys
 from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -23,7 +24,7 @@ def verify_short_roster(browser, url):
     open_pro_settings(page)
     panel = page.locator("article").first
     expect(panel.locator(".formation-estimate strong")).to_have_text("Unresolved")
-    expect(panel.locator(".direction")).to_contain_text("Auto lines")
+    expect(panel.locator(".formation-estimate")).to_have_attribute("aria-description", re.compile("Auto lines"))
     page.get_by_role("button", name="Edit lines A").click()
     dialog = page.get_by_role("dialog")
     dialog.get_by_label("Lines A", exact=True).select_option("custom")
@@ -31,7 +32,7 @@ def verify_short_roster(browser, url):
     dialog.get_by_role("button", name="Apply").click()
     expect(dialog.get_by_role("status")).to_have_text("Grouped by start position")
     dialog.get_by_role("button", name="Done").click()
-    expect(page.locator(".legend button")).to_have_count(3)
+    expect(panel.locator(".legend button")).to_have_count(2)
     page.close()
 
 
@@ -72,7 +73,8 @@ def verify(browser, url, width):
         expect(page.locator(".metric-cell")).to_have_count(4)
 
     def verify_depth_colors(names):
-        inks = [page.get_by_role("button", name=n, exact=True).locator("line").get_attribute("stroke") for n in names]
+        inks = [panel_a.get_by_role("button", name=n, exact=True).locator("line").get_attribute("stroke") for n in names]
+        assert inks == [panel_b.get_by_role("button", name=n, exact=True).locator("line").get_attribute("stroke") for n in names]
         assert len(set(inks)) == len(names)
         for panel in (panel_a, panel_b):
             recorded = panel.locator("canvas.pitch").evaluate("(c, n) => c.depthStrokes.slice(-n)", len(names))
@@ -89,7 +91,7 @@ def verify(browser, url, width):
     expect(panel_b.locator(".formation-estimate strong")).to_have_text("3-4-3")
     four = verify_depth_colors(["Defense", "Deep midfield", "High midfield", "Attack"])
     assert three == [four[0], four[1], four[3]]
-    expect(panel_a.locator(".direction")).to_contain_text("Grouped by start position")
+    expect(panel_a.locator(".formation-estimate")).to_have_attribute("aria-description", re.compile("Grouped by start position"))
 
     dialog = edit("A", "custom")
     sizes = dialog.get_by_role("textbox", name="Line sizes")
@@ -113,7 +115,7 @@ def verify(browser, url, width):
     page.get_by_label("Inspect player A").select_option("0")
     expect(page.get_by_role("dialog")).to_contain_text("Attack")
     page.keyboard.press("Escape")
-    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
+    expect(panel_a.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
     page.get_by_label("Order by current position").check()
     exposures = set()
     for mode in ("current", "fade", "persist"):
@@ -129,14 +131,14 @@ def verify(browser, url, width):
     assert saved(page) == view
     charts(panel_a, 5)
     charts(panel_b, 4)
-    expect(page.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
+    expect(panel_a.get_by_role("button", name="Attack", exact=True)).to_have_attribute("aria-pressed", "false")
     assert page.evaluate(MEASURE) == baseline
     if width == 1280:
         panel_a.get_by_text("Clip boundaries").click()
         page.get_by_label("A Start", exact=True).press("ArrowRight")
         panel_a.get_by_text("Clip boundaries").click()
         assert saved(page)["slots"][0]["formation"]["order"] == order
-        expect(panel_a.locator(".direction")).to_contain_text("Custom player assignments")
+        expect(panel_a.locator(".formation-estimate")).to_have_attribute("aria-description", re.compile("Custom player assignments"))
     dialog = edit("B", "custom")
     dialog.get_by_role("textbox", name="Line sizes").fill("6-4")
     dialog.get_by_role("button", name="Apply").click()

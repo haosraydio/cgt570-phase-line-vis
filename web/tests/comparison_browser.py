@@ -44,7 +44,8 @@ def check(browser, base, width):
     expect(dialog.get_by_role("heading", name="Same match", exact=True)).to_be_visible()
     expect(dialog.get_by_role("heading", name="Other matches", exact=True)).to_be_visible()
     dialog.get_by_role("button", name="Browse all matches").click()
-    expect(dialog.get_by_role("status")).to_contain_text("30 matches")
+    expect(dialog.get_by_role("status")).to_contain_text("29 matches")
+    assert dialog.locator(".fixture-choice button:disabled").count() == 0
     dialog.get_by_label("Search matches or clips").fill("no such fixture")
     expect(dialog.get_by_role("status")).to_have_text("0 matches · 0 clips")
     dialog.get_by_label("Search matches or clips").fill("")
@@ -85,9 +86,33 @@ def check(browser, base, width):
     print(f"{width}px: disclosure, catalog filters, cross-source sharing, promotion and recovery passed.", flush=True)
 
 
+def check_listbox_fallback(browser, base):
+    page = browser.new_page()
+    # Exercise the picker used by browsers without customizable HTML selects.
+    page.add_init_script("""{
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = (...args) => args.join(' ').includes('base-select')
+        ? false : supports(...args);
+    }""")
+    page.goto(base + '?mode=pro&view={"dual":false,"align":"start"}')
+    page.get_by_role("button", name="Skip", exact=True).click()
+    page.get_by_role("button", name="+ Add comparison").click()
+    dialog = page.get_by_role("dialog", name="Compare clips")
+    dialog.get_by_role("button", name="Browse all matches").click()
+    field = dialog.get_by_role("combobox", name="Competition", exact=True)
+    field.press("Enter")
+    dialog.get_by_role("option", name="A-League", exact=True).click()
+    expect(dialog.get_by_role("status")).to_contain_text("20 matches")
+    expect(field).to_be_focused()
+    page.close()
+    print("Keyboard-accessible comparison picker fallback passed.", flush=True)
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = launch_browser(p)
+        url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
         for width in (1440, 390):
-            check(browser, sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/", width)
+            check(browser, url, width)
+        check_listbox_fallback(browser, url)
         browser.close()

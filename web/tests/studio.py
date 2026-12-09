@@ -21,6 +21,16 @@ def check(browser, url, width):
     page.get_by_role("button", name="Skip", exact=True).click()
     expect(page.locator("canvas.pitch")).to_have_count(1)
     expect(page.get_by_role("button", name="Simple", exact=True)).to_have_attribute("aria-pressed","true")
+    # Each Simple value carries a full-clip trend and the shared current instant.
+    trends = page.locator(".metric-cell .mini-plot")
+    expect(trends).to_have_count(3)
+    for trend in trends.all():
+        assert trend.locator("svg path[fill]:not([fill=none])").count() > 0
+    page.get_by_label("Shared time").fill("0.25")
+    for trend in trends.all():
+        expect(trend.locator("svg > line").last).to_have_attribute("x1", "25")
+    page.get_by_label("Shared time").press("Home")
+    page.evaluate("scrollTo(0,0)")
     simple_bounds = page.locator(".pitch-slot").first.bounding_box()
     page.get_by_role("button", name="Pro", exact=True).click()
     pro_bounds = page.locator(".pitch-slot").first.bounding_box()
@@ -34,7 +44,7 @@ def check(browser, url, width):
     page.get_by_label("Shared time").fill("0.1")
     for stamp in page.locator(".lane-meta span:last-child").all_text_contents():
         assert "H" in stamp and " s" in stamp
-    page.get_by_role("button",name="Clip progress",exact=True).click()
+    page.get_by_role("button",name="% of clip",exact=True).click()
     assert page.locator(".lane-active").evaluate_all("(nodes)=>nodes.every(n=>n.style.width==='100%')")
     expect(page.locator(".metric-cell svg")).to_have_count(4)
     assert page.locator(".metric-cell polygon").count()>0

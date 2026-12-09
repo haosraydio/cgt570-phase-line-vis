@@ -26,9 +26,11 @@ def main(url):
             team_colors = {}
             for i, side in enumerate("AB"):
                 panel = page.locator("article").nth(i)
-                names = panel.locator(".team-key>span").evaluate_all(
-                    "(xs)=>xs.map(x=>[x.textContent,getComputedStyle(x.querySelector('i')).borderTopColor])"
-                )
+                names = panel.evaluate("""panel => {
+                    const focal = panel.querySelector(".focal-side"), opponent = panel.querySelector(".opponent-key span");
+                    const ink = selector => getComputedStyle(panel.querySelector(selector)).getPropertyValue("--team-ink").trim();
+                    return [[focal.textContent, ink(".clip-letter")], [opponent.textContent.slice(3), ink(".opponent-key i")]];
+                }""")
                 assert len(names) == 2 and names[0][1] != names[1][1]
                 for name, color in names:
                     assert team_colors.setdefault(name, color) == color
@@ -60,11 +62,11 @@ def main(url):
                 expect(panel.locator(".selected-roster button")).to_have_count(0)
             picker = page.get_by_label("Opponents", exact=True)
             picker.select_option("Emphasize")
-            assert not page.locator(".team-key .outlined").count()
+            assert not page.locator(".opponent-key .outlined").count()
             picker.select_option("Fade")
-            assert page.locator(".team-key .outlined").count() == 2
+            assert page.locator(".opponent-key .outlined").count() == 2
             if folder := os.getenv("PHASE_LINE_SCREENSHOTS"):
-                page.locator("div.grid").filter(has=page.locator("article")).screenshot(
+                page.locator(".pitch-grid").screenshot(
                     path=str(Path(folder) / (source + "-pitches.png"))
                 )
             print(
