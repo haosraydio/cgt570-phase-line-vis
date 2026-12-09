@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import {Dialog, Button, Select, SectionHeading} from "./ui";
+import {Disclosure} from "./Card";
+import React, { useState } from "react";
 import { formationCounts, templates } from "./formations";
 import { lineNames } from "./data";
 
@@ -10,18 +12,12 @@ export default function FormationEditor({
   close,
   onMatches,
 }) {
-  const dialog = useRef(null);
   const mode = config?.mode || "auto";
   const members = clip.groups.flat();
   const total = clip.lines[3].flat().length;
   const sizes = clip.groups.map((group) => group.length).join("-");
   const [draft, setDraft] = useState(config?.pattern || sizes);
   const [error, setError] = useState("");
-  useEffect(() => {
-    const el = dialog.current;
-    el.showModal();
-    return () => el.close();
-  }, []);
   function selectMode(value) {
     setError("");
     if (value === "custom") {
@@ -49,20 +45,19 @@ export default function FormationEditor({
   const identity = (i) =>
     "#" + clip.players[i].no + " " + (clip.players[i].name || "");
   return (
-    <dialog
-      ref={dialog}
+    <Dialog
       className="formation-editor"
       aria-labelledby="group-title"
-      onCancel={close}
+      onDismiss={close}
     >
       <div className="settings-head">
-        <h2 id="group-title">Pitch {side} lines</h2>
-        <button onClick={onMatches}>Matches</button>
-        <button onClick={close}>Done</button>
+        <SectionHeading id="group-title">Pitch {side} lines</SectionHeading>
+        <Button onClick={onMatches}>Matches</Button>
+        <Button onClick={close}>Done</Button>
       </div>
       <label>
         Line structure
-        <select
+        <Select
           aria-label={"Lines " + side}
           value={mode}
           onChange={(e) => selectMode(e.target.value)}
@@ -74,7 +69,7 @@ export default function FormationEditor({
             <option key={t}>{t}</option>
           ))}
           <option value="custom">Custom</option>
-        </select>
+        </Select>
       </label>
       <p role="status">
         {clip.groupNote ||
@@ -97,7 +92,7 @@ export default function FormationEditor({
                 aria-describedby="size-hint"
               />
             </label>
-            <button>Apply</button>
+            <Button type="submit">Apply</Button>
           </form>
           <p id="size-hint" role={error ? "alert" : undefined}>
             {error || `${total} outfield players · deepest line first`}
@@ -105,8 +100,7 @@ export default function FormationEditor({
         </>
       )}
       {clip.grouped && (
-        <details>
-          <summary>Player assignments</summary>
+        <Disclosure title="Player assignments" initialOpen={false}>
           {clip.groups.map((group, k) => (
             <section key={k}>
               <h3>{lineNames(clip.groups.length)[k]}</h3>
@@ -114,7 +108,7 @@ export default function FormationEditor({
                 <div className="assignment" key={i}>
                   <span>{identity(i)}</span>
                   {mode === "custom" && (
-                    <select
+                    <Select
                       aria-label={"Swap " + identity(i).trim()}
                       value=""
                       onChange={(e) => exchange(i, Number(e.target.value))}
@@ -137,14 +131,14 @@ export default function FormationEditor({
                             </optgroup>
                           ),
                       )}
-                    </select>
+                    </Select>
                   )}
                 </div>
               ))}
             </section>
           ))}
-        </details>
+        </Disclosure>
       )}
-    </dialog>
+    </Dialog>
   );
 }

@@ -1,57 +1,32 @@
-import React, { useId, useState } from "react";
+import React from "react";
+import * as Accordion from "@radix-ui/react-accordion";
+import {Button, SectionHeading} from "./ui";
 
-export default function Card({
-  title,
-  children,
-  actions,
-  initialOpen = true,
-  className = "",
-  id,
-}) {
-  const [open, setOpen] = useState(initialOpen);
-  const body = useId();
-  return (
-    <section id={id} className={"surface " + className} aria-label={title}>
-      <div className="surface-head">
-        <h2>
-          <button
-            type="button"
-            aria-controls={body}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
+export function Disclosure({title, children, actions, initialOpen = true, className = "", ...props}) {
+  return <Accordion.Root type="single" collapsible defaultValue={initialOpen ? "body" : ""} asChild>
+    <section className={className} aria-label={title} {...props}>
+      <Accordion.Item value="body">
+        <div className="surface-head">
+          <Accordion.Header asChild><SectionHeading><Accordion.Trigger asChild><Button>
             <span className="card-title">{title}</span>
-            <svg
-              className="disclosure-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path
-                d="m5 3.5 4.5 4.5L5 12.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <svg className="disclosure-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m5.5 3.5 4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-          </button>
-        </h2>
-        {actions}
-      </div>
-      <div
-        id={body}
-        className="card-reveal"
-        data-open={open}
-        aria-hidden={!open}
-        inert={!open}
-      >
-        <div className="card-clip">
-          <div className="surface-body">{children}</div>
+          </Button></Accordion.Trigger></SectionHeading></Accordion.Header>
+          {actions}
         </div>
-      </div>
+        <Accordion.Content className="ui-reveal"><div className="surface-body">{children}</div></Accordion.Content>
+      </Accordion.Item>
     </section>
-  );
+  </Accordion.Root>;
+}
+
+export default function Card({collapsible = true, title, className = "", children, actions, initialOpen, ...props}) {
+  const classes = "surface " + className;
+  return collapsible
+    ? <Disclosure {...{title,actions,initialOpen}} className={classes} {...props}>{children}</Disclosure>
+    : <section className={classes} aria-label={title} {...props}>
+        {title && <div className="surface-head"><SectionHeading>{title}</SectionHeading>{actions}</div>}
+        <div className="surface-body">{children}</div>
+      </section>;
 }

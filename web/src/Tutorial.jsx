@@ -1,3 +1,4 @@
+import {Button,Dialog,SectionHeading} from "./ui";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
 const steps = [
@@ -30,7 +31,6 @@ const steps = [
 
 export default function Tutorial({ onClose, recovery }) {
   const [step, setStep] = useState(0);
-  const dialog = useRef(null);
   const panel = useRef(null);
   const next = useRef(null);
   const [selector, title, instruction] = steps[step];
@@ -40,12 +40,9 @@ export default function Tutorial({ onClose, recovery }) {
     // A later native history restoration would pull that target off screen.
     const restoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    const el = dialog.current;
     const y = window.scrollY;
-    el.show();
     next.current.focus({ preventScroll: true });
     return () => {
-      el.close();
       history.scrollRestoration = restoration;
       window.scrollTo({ top: y, behavior: "instant" });
     };
@@ -59,12 +56,12 @@ export default function Tutorial({ onClose, recovery }) {
     function position() {
       const r = target.getBoundingClientRect();
       const { width, height } = box.getBoundingClientRect();
-      const viewport = dialog.current.getBoundingClientRect();
+      const viewport = {width:document.documentElement.clientWidth, height:window.innerHeight};
       const below = r.bottom + 8;
       const top =
-        below + height <= viewport.height - 8 ? below : r.top - height - 8;
-      const x = Math.max(8, Math.min(r.left, viewport.width - width - 8));
-      const y = Math.max(8, Math.min(top, viewport.height - height - 8));
+        below + height <= viewport.height - 16 ? below : r.top - height - 8;
+      const x = Math.max(16, Math.min(r.left, viewport.width - width - 16));
+      const y = Math.max(16, Math.min(top, viewport.height - height - 16));
       box.style.transform = `translate(${x}px, ${y}px)`;
     }
     target.scrollIntoView({
@@ -87,7 +84,6 @@ export default function Tutorial({ onClose, recovery }) {
   }, [selector]);
 
   function finish() {
-    dialog.current.close();
     onClose();
   }
   useLayoutEffect(() => {
@@ -106,15 +102,11 @@ export default function Tutorial({ onClose, recovery }) {
     else setStep(step + 1);
   }
   return (
-    <dialog
-      ref={dialog}
+    <Dialog kind="guide"
       className="tutorial"
       aria-labelledby="tutorial-title"
       aria-describedby="tutorial-text"
-      onCancel={(e) => {
-        e.preventDefault();
-        finish();
-      }}
+
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
@@ -125,7 +117,7 @@ export default function Tutorial({ onClose, recovery }) {
     >
       <div className="tutorial-panel" ref={panel}>
         <div className="tutorial-heading" aria-live="polite" aria-atomic="true">
-          <h2 id="tutorial-title">{title}</h2>
+          <SectionHeading id="tutorial-title">{title}</SectionHeading>
           <span>
             {step + 1} / {steps.length}
           </span>
@@ -136,15 +128,15 @@ export default function Tutorial({ onClose, recovery }) {
             : instruction}
         </p>
         <div className="tutorial-actions">
-          <button onClick={finish}>Skip</button>
-          <button onClick={() => setStep(step - 1)} disabled={!step}>
+          <Button onClick={finish}>Skip</Button>
+          <Button onClick={() => setStep(step - 1)} disabled={!step}>
             Back
-          </button>
-          <button ref={next} onClick={advance}>
+          </Button>
+          <Button ref={next} onClick={advance}>
             {step === steps.length - 1 ? "Done" : "Next"}
-          </button>
+          </Button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

@@ -1,4 +1,7 @@
-import Card from "./Card";
+import { Disclosure } from "./Card";
+import { Button, Checkbox, Select, Slider } from "./ui";
+import SettingRow from "./SettingRow";
+import "./settings.css";
 import React, { useState } from "react";
 
 import { help } from "./help";
@@ -20,15 +23,20 @@ export default function Controls({
     options.exposure !== "fade" &&
     !(options.fadeTrail && (options.trails || options.ballTrail));
   const toggle = (key, label) => (
-    <label key={key} className="check" title={help[key]}>
-      <input
-        type="checkbox"
+    <SettingRow
+      key={key}
+      htmlFor={"display-" + key}
+      title={label}
+      hint={help[key]}
+    >
+      <Checkbox
+        id={"display-" + key}
+        aria-label={label}
         aria-description={help[key]}
         checked={options[key]}
         onChange={(e) => patch(key, e.target.checked)}
       />
-      {label}
-    </label>
+    </SettingRow>
   );
   function slider(label, key, min, max, step, suffix, disabled = false, hint) {
     hint ??= help[key];
@@ -37,10 +45,9 @@ export default function Controls({
       display = Math.round(options[key] * 100) + "%";
     if (key === "history" && options[key] === allHistory) display = "All";
     return (
-      <label className="setting-slider" title={hint}>
-        <span>{label}</span>
-        <input
-          type="range"
+      <SettingRow title={label} hint={hint} htmlFor={"display-" + key}>
+        <Slider
+          id={"display-" + key}
           aria-label={label}
           aria-description={hint}
           aria-valuetext={display}
@@ -50,18 +57,22 @@ export default function Controls({
           onChange={(e) => patch(key, +e.target.value)}
         />
         <output>{display}</output>
-      </label>
+      </SettingRow>
     );
   }
   return (
     <section className="settings" id="layers">
-      <div className="settinggrid">
-        <Card title="Formation grouping" initialOpen={false}>
+      <div className="setting-sections">
+        <Disclosure title="Formation grouping" initialOpen={false}>
           {toggle("formation", "Formation lines")}
           {toggle("currentOrder", "Order by current position")}
-          <label>
-            Auto lines{" "}
-            <select
+          <SettingRow
+            title="Auto lines"
+            htmlFor="display-count"
+            hint={help.count}
+          >
+            <Select
+              id="display-count"
               aria-label="Lines"
               title={help.count}
               aria-description={help.count}
@@ -70,15 +81,19 @@ export default function Controls({
             >
               <option>3</option>
               <option>4</option>
-            </select>
-          </label>
-          <div className="group-controls">{groupControls}</div>
+            </Select>
+          </SettingRow>
+          <SettingRow title="Line assignments">{groupControls}</SettingRow>
           {recovery && toggle("changeSinceEvent", "Change since event")}
-        </Card>
-        <Card title="Exposure" initialOpen={false}>
-          <label>
-            Exposure mode
-            <select
+        </Disclosure>
+        <Disclosure title="Exposure" initialOpen={false}>
+          <SettingRow
+            title="Exposure mode"
+            htmlFor="display-exposure"
+            hint={help.exposure}
+          >
+            <Select
+              id="display-exposure"
               aria-label="Exposure mode"
               title={help.exposure}
               aria-description={help.exposure}
@@ -88,8 +103,8 @@ export default function Controls({
               <option value="current">Current only</option>
               <option value="fade">Fade over time</option>
               <option value="persist">Persist all exposures</option>
-            </select>
-          </label>
+            </Select>
+          </SettingRow>
           {slider(
             "Spacing",
             "spacingSeconds",
@@ -130,15 +145,19 @@ export default function Controls({
             fadeDisabled,
             "Older traces stay at least this visible. Raise the minimum to keep earlier shapes easier to see.",
           )}
-        </Card>
-        <Card title="Layers" initialOpen={false}>
+        </Disclosure>
+        <Disclosure title="Layers" initialOpen={false}>
           {toggle("players", "Players")}
           {toggle("ball", "Ball")}
           {toggle("phases", "Phase bands")}
           {toggle("pressure", "Pressure proxy")}
-          <label>
-            Opponents{" "}
-            <select
+          <SettingRow
+            title="Opponents"
+            htmlFor="display-opponent"
+            hint={help.opponent}
+          >
+            <Select
+              id="display-opponent"
               aria-label="Opponents"
               title={help.opponent}
               aria-description={help.opponent}
@@ -148,13 +167,17 @@ export default function Controls({
               <option value="Fade">Subtle</option>
               <option>Emphasize</option>
               <option>Hide</option>
-            </select>
-          </label>
-        </Card>
-        <Card title="Colors" initialOpen={false}>
-          <label>
-            Team colors
-            <select
+            </Select>
+          </SettingRow>
+        </Disclosure>
+        <Disclosure title="Colors" initialOpen={false}>
+          <SettingRow
+            title="Team colors"
+            htmlFor="display-teamColors"
+            hint={help.teamColors}
+          >
+            <Select
+              id="display-teamColors"
               aria-label="Color controls for pitch"
               title={help.teamColors}
               aria-description={help.teamColors}
@@ -166,18 +189,24 @@ export default function Controls({
                   Pitch {letter}
                 </option>
               ))}
-            </select>
-          </label>
-          <div className="swatches">
+            </Select>
+          </SettingRow>
+          <>
             {["home", "away"].map((role) => {
               const team = fixture?.[role];
               const id = fixture?.teamKeys[team];
               const label = role === "home" ? "Home" : "Away";
               return (
-                <label key={role} title={team + ". " + help.teamColors}>
-                  {label}
+                <SettingRow
+                  key={role}
+                  title={label}
+                  htmlFor={"color-" + role}
+                  hint={help.teamColors}
+                >
+                  <span className="team-swatch-name">{team}</span>
                   <input
                     type="color"
+                    id={"color-" + role}
                     aria-label={label + " color"}
                     aria-description={team + ". " + help.teamColors}
                     disabled={!id}
@@ -189,30 +218,30 @@ export default function Controls({
                       })
                     }
                   />
-                </label>
+                </SettingRow>
               );
             })}
-          </div>
-        </Card>
-        <Card title="Heatmap" initialOpen={false}>
+          </>
+        </Disclosure>
+        <Disclosure title="Heatmap" initialOpen={false}>
           {toggle("teamHeat", "Team heatmaps")}
           {toggle("playerHeat", "Selected player heatmaps")}
           {slider("Bandwidth", "bandwidth", 1, 8, 0.5, " m")}
           {slider("Opacity", "heatOpacity", 0.1, 1, 0.05, "")}
-        </Card>
-        <Card title="Trajectories" initialOpen={false}>
+        </Disclosure>
+        <Disclosure title="Trajectories" initialOpen={false}>
           {toggle("trails", "Player trajectories")}
           {toggle("selectedOnly", "Selected players only")}
           {toggle("ballTrail", "Ball trajectory")}
           {toggle("ballHighlight", "Highlight ball trail")}
           {toggle("fadeTrail", "Fade by time")}
           {slider("Stroke width", "trailWidth", 0.16, 0.96, 0.08, " m")}
-        </Card>
+        </Disclosure>
       </div>
       <div className="settings-head">
-        <button title={help.reset} onClick={reset}>
+        <Button title={help.reset} onClick={reset}>
           Reset settings
-        </button>
+        </Button>
       </div>
     </section>
   );

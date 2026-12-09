@@ -25,21 +25,19 @@ import {
 } from "./view";
 import { forNewClip, groupClip, requestedCount } from "./formations";
 import { stories } from "./stories";
-import LineLegend from "./LineLegend";
 import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
 import Landing from "./Landing";
 import Tutorial from "./Tutorial";
-import Card from "./Card";
+import Card, { Disclosure } from "./Card";
 import CompareSlot, { comparisonIndex } from "./CompareSlot";
 import Scoreboard from "./Scoreboard";
 import { Measures, Transport, speeds } from "./Studio";
+import { Button, IconButton, SegmentedControl, TooltipProvider } from "./ui";
 import "./tokens.css";
-import "./style.css";
-import "./layout.css";
-import "./entry.css";
-import "./studio.css";
-import "./surfaces.css";
+import "./base.css";
+import "./interface.css";
+import "./field-layout.css";
 
 const disclosures = {
   IDSSE: "Official optical tracking · 25 Hz · DFL / CC BY 4.0",
@@ -503,65 +501,26 @@ function Analysis({
   const alignment = (
     <div className="alignment" id="alignment">
       <strong>Line up by</strong>
-      <div role="group" aria-label="Time alignment">
-        {["Phase start", "Ball won", ...(pro ? ["Clip progress"] : [])].map(
-          (label, i) => (
-            <button
-              key={label}
-              disabled={
-                i === 1 && slotSources.slice(0, visible).includes("Metrica")
-              }
-              title={
-                i === 1 && slotSources.slice(0, visible).includes("Metrica")
-                  ? "The anonymous sample matches have no recovery windows."
-                  : undefined
-              }
-              aria-pressed={i === (recovery ? 1 : percent ? 2 : 0)}
-              onClick={() => {
-                if (Boolean(recovery) !== (i === 1))
-                  changeAlign(
-                    i === 1 ? "recovery" : i === 2 ? "phase" : "start",
-                    source,
-                    slots,
-                    settings,
-                    dual,
-                  );
-                else setNormalized(i === 2);
-              }}
-            >
-              {label}
-            </button>
-          ),
-        )}
-      </div>
-      <span className="alignment-hint">
-        {recovery
-          ? "Zero marks the moment possession was won."
-          : percent
-            ? "Both clips reach the same percentage of their length together."
-            : "Each clip starts at zero and runs in real seconds."}
-      </span>
+      <SegmentedControl label="Time alignment" value={recovery ? 1 : percent ? 2 : 0}
+        options={["Phase start", "Ball won", ...(pro ? ["% of clip"] : [])].map((label,i) => ({
+          label,value:i,disabled:i === 1 && slotSources.slice(0,visible).includes("Metrica"),
+          title:["Compare real seconds from the start of each clip.",slotSources.slice(0,visible).includes("Metrica") ? "No recovery windows in this sample match." : "Zero marks the moment possession was won.","Compare the same percentage of each clip’s duration."][i]
+        }))} onChange={i => {
+          if (Boolean(recovery) !== (i === 1)) changeAlign(i === 1 ? "recovery" : i === 2 ? "phase" : "start", source, slots, settings, dual);
+          else setNormalized(i === 2);
+        }}/>
     </div>
   );
   return (
     <main className={"studio " + (pro ? "pro" : "simple")}>
       <header className="studio-header">
         <div className="workspace-nav">
-          <button className="back" onClick={onMatches}>
+          <Button className="back" onClick={onMatches}>
             ← Matches
-          </button>
-          <div className="mode-switch">
-            {["Simple", "Pro"].map((m, i) => (
-              <button
-                key={m}
-                aria-pressed={pro === Boolean(i)}
-                onClick={() => switchMode(Boolean(i))}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-          <button
+          </Button>
+          <SegmentedControl className="mode-switch" label="Workspace mode" value={pro} onChange={switchMode}
+            options={[{value:false,label:"Simple"},{value:true,label:"Pro"}]} />
+          <IconButton
             ref={helpButton}
             className="guide-button"
             aria-label="Open tutorial"
@@ -571,33 +530,24 @@ function Analysis({
             }}
           >
             ?
-          </button>
+          </IconButton>
         </div>
         <Scoreboard fixture={fixtures[0]} />
       </header>
       <div className="pitch-grid">
         {clips.slice(0, visible).map((clip, i) => (
-          <Card
-            key={i}
-            className="pitch-card"
-            title={"Pitch " + (i ? "B" : "A")}
-            actions={
-              dual && (
-                <button
-                  aria-label={"Remove pitch " + (i ? "B" : "A")}
-                  onClick={() => {
-                    closePlayer();
-                    clearAlignmentHistory();
-                    if (i === 0) setSlots(([a, b]) => [b, a]);
-                    setDual(false);
-                  }}
-                >
-                  ×
-                </button>
-              )
-            }
-          >
-            <Panel
+          <Panel
+              key={i}
+              row={index.byId.get(ids[i])}
+              lineCount={counts[i]}
+              activeDepth={activeDepth}
+              chooseLine={chooseLine}
+              onRemove={dual ? () => {
+                closePlayer();
+                clearAlignmentHistory();
+                if (i === 0) setSlots(([a, b]) => [b, a]);
+                setDual(false);
+              } : undefined}
               side={i ? "B" : "A"}
               clip={clip}
               cursor={Math.min(1, cursor / spans[i])}
@@ -628,7 +578,6 @@ function Analysis({
               onBoundary={(j, n) => setBoundary(i, j, n)}
               remove={(j) => removePlayer(i, j)}
             />
-          </Card>
         ))}
         {!dual && (
           <CompareSlot
@@ -643,11 +592,6 @@ function Analysis({
           />
         )}
       </div>
-      <LineLegend
-        counts={counts.slice(0, visible)}
-        activeDepth={activeDepth}
-        choose={chooseLine}
-      />
       {story && (
         <p
           className="story-caption"
@@ -698,8 +642,8 @@ function Analysis({
         )}
       {pro && (
         <Card title="Display settings" className="display-card">
-          <Card title="Clip selection" initialOpen={false}>
-            <div className="selectors grid">
+          <Disclosure title="Clip selection" initialOpen={false}>
+            <div className="settings-selectors">
               {ids.slice(0, visible).map((id, i) => (
                 <Selector
                   key={i}
@@ -713,11 +657,11 @@ function Analysis({
                 />
               ))}
             </div>
-          </Card>
+          </Disclosure>
           <Controls
             {...{ options, patch, recovery, fixtures, inks }}
             groupControls={slots.map((slot, i) => (
-              <button
+              <Button
                 type="button"
                 key={i}
                 title="Auto groups by depth. Templates and custom sizes group by starting position and keep membership fixed."
@@ -733,7 +677,7 @@ function Analysis({
                   (slot.formation?.mode === "custom"
                     ? slot.formation.pattern
                     : slot.formation?.mode.replace("auto", "Auto ") || "Auto")}
-              </button>
+              </Button>
             ))}
             reset={() => {
               setOptions(defaults);
@@ -925,4 +869,4 @@ function App() {
     />
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(<TooltipProvider delayDuration={300}><App /></TooltipProvider>);

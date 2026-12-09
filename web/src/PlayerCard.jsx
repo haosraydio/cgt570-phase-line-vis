@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import {Dialog, Button, IconButton, SegmentedControl, SectionHeading, Tooltip} from "./ui";
+import React, { useEffect, useState } from "react";
 import { assetUrl, lineNames } from "./data";
 
 import { help } from "./help";
@@ -35,16 +36,10 @@ export default function PlayerCard({
   toggleIsolate,
   focusLayer,
 }) {
-  const p = clip.players[playerIndex],
-    dialog = useRef(null);
+  const p = clip.players[playerIndex];
   const [full, setFull] = useState(false),
     [data, setData] = useState(null),
     [error, setError] = useState("");
-  useEffect(() => {
-    const node = dialog.current;
-    node.show();
-    return () => node.close();
-  }, []);
   useEffect(() => {
     const controller = new AbortController();
     setData(null);
@@ -89,25 +84,13 @@ export default function PlayerCard({
     .filter(Boolean)
     .join(" · ");
   return (
-    <dialog
-      ref={dialog}
-      className="drawer"
-      aria-label="Player card"
-      onCancel={onClose}
-      onClick={(e) => {
-        if (
-          e.target === dialog.current &&
-          e.clientX < dialog.current.getBoundingClientRect().left
-        )
-          onClose();
-      }}
-    >
+    <Dialog kind="drawer" className="drawer" aria-label="Player card" onDismiss={onClose}>
       <div className="sectionhead">
         <small>Player card</small>
-        <button onClick={onMatches}>Matches</button>
-        <button className="icon-close" onClick={onClose} autoFocus aria-label="Close player card">
+        <Button onClick={onMatches}>Matches</Button>
+        <IconButton className="icon-close" onClick={onClose} autoFocus aria-label="Close player card">
           ×
-        </button>
+        </IconButton>
       </div>
       <p
         className="shirt"
@@ -115,37 +98,26 @@ export default function PlayerCard({
       >
         #{p.no ?? "—"}
       </p>
-      <h2>{p.name || "No. " + p.no}</h2>
+      <SectionHeading>{p.name || "No. " + p.no}</SectionHeading>
       <p>
         {p.team}
         {position ? " · " + position : ""}
       </p>
       <div className="card-layers">
-        <button aria-pressed={isolate} onClick={toggleIsolate}>
+        <Button aria-pressed={isolate} onClick={toggleIsolate}>
           Isolate
-        </button>
+        </Button>
         {pro && (
           <>
-            <button onClick={() => focusLayer("heat")}>Map this player</button>
-            <button onClick={() => focusLayer("trail")}>
+            <Button onClick={() => focusLayer("heat")}>Map this player</Button>
+            <Button onClick={() => focusLayer("trail")}>
               Trace this player
-            </button>
+            </Button>
           </>
         )}
       </div>
-      <div className="scope">
-        {["To cursor", "Full match"].map((s, i) => (
-          <button
-            key={s}
-            title={help[s]}
-            aria-description={help[s]}
-            aria-pressed={full === Boolean(i)}
-            onClick={() => setFull(Boolean(i))}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="Player measures" className="scope" value={full} onChange={setFull}
+        options={["To cursor","Full match"].map((label,i)=>({label,value:Boolean(i),title:help[label]}))}/>
       <div className="card-measures" aria-busy={!stats && !error}>
         {stats ? (
           <>
@@ -159,9 +131,9 @@ export default function PlayerCard({
                 ["Pass attempts", stats[5] ?? "Unavailable"],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt tabIndex={0} title={help[k]} aria-description={help[k]}>
+                  <dt><Tooltip text={help[k]}><span tabIndex={0}>
                     {k}
-                  </dt>
+                  </span></Tooltip></dt>
                   <dd>{v}</dd>
                 </div>
               ))}
@@ -212,6 +184,6 @@ export default function PlayerCard({
           Broadcast-derived distances and speeds include extrapolated positions.
         </p>
       )}
-    </dialog>
+    </Dialog>
   );
 }

@@ -1,3 +1,4 @@
+import {Button,IconButton,Select,Chip,SectionHeading} from "./ui";
 import Card from "./Card";
 import React, { useLayoutEffect, useState } from "react";
 import { matches, catalog } from "./data";
@@ -175,9 +176,9 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
       {!hidden && (
         <Card
           className="stories-card"
-          title="See how a team’s shape shifts from one moment to the next."
+          title="About Phase Line"
           actions={
-            <button
+            <IconButton
               aria-label="Close stories for this visit"
               onClick={() => {
                 sessionStorage.setItem("phase.hideStories", "1");
@@ -185,9 +186,10 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
               }}
             >
               ×
-            </button>
+            </IconButton>
           }
         >
+          <SectionHeading as="h1">See how a team’s shape shifts from one moment to the next.</SectionHeading>
           <p>
             Follow the team attacking up. Choose a story to compare its lines
             across two moments.
@@ -215,11 +217,12 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
           </div>
         </Card>
       )}
-      <Card title="Matches">
+      <section className="directory-section" aria-label="Matches">
+        <SectionHeading>Matches</SectionHeading>
         <div className="match-browser">
           <section className="team-directory" aria-label="Teams">
-            <h2>Teams</h2>
-            <select
+            <SectionHeading>Teams</SectionHeading>
+            <Select
               aria-label="Team"
               value={teamKey}
               onChange={(e) => setTeamKey(e.target.value)}
@@ -234,7 +237,7 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </Select>
             <div className="team-list">
               {directory.map(([group, teams]) => (
                 <section key={group}>
@@ -246,14 +249,14 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
                     {group}
                   </h3>
                   {teams.map((t) => (
-                    <button
+                    <Button
                       key={t.key}
                       aria-pressed={t.key === teamKey}
                       onClick={() => setTeamKey(t.key)}
                     >
                       <TeamMark team={t} />
                       {t.label}
-                    </button>
+                    </Button>
                   ))}
                 </section>
               ))}
@@ -261,10 +264,10 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
           </section>
           <section className="fixtures" aria-label="Available matches">
             <div className="fixture-heading">
-              <h2>
+              <SectionHeading>
                 {team && <TeamMark team={team} />}
                 {team?.label || "Latest matches"}
-              </h2>
+              </SectionHeading>
               <span>
                 {team && (fixtures.length + (fixtures.length === 1 ? " match" : " matches"))}
               </span>
@@ -302,20 +305,20 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
                       </div>
                     </div>
                     {goals && (
-                      <span
+                      <Chip
                         className="fixture-score"
                         title={focal + " vs " + opponent}
                       >
                         {team && (goals[0] > goals[1] ? "W " : goals[0] < goals[1] ? "L " : "D ")}
                         {goals.join("–")}
-                      </span>
+                      </Chip>
                     )}
-                    <button
+                    <Button
                       disabled={pair.length < 2}
                       onClick={() => onDive(m.source, pair)}
                     >
                       Deep dive
-                    </button>
+                    </Button>
                     {pair.length < 2 && (
                       <span className="no-pair">
                         Too few tracked segments to compare.
@@ -332,7 +335,7 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
             </ul>
           </section>
         </div>
-      </Card>
+      </section>
     </main>
   );
 }

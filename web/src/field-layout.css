@@ -1,0 +1,586 @@
+/* One rail from clip identity through the pitch and its key. */
+.studio .studio-header {
+  display: grid;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+.workspace-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 0;
+  height: 40px;
+  border-bottom: 0;
+}
+.workspace-nav .back {
+  margin-right: auto;
+}
+.scoreboard {
+  display: grid;
+  place-content: center stretch;
+  gap: var(--s1);
+  height: 64px;
+  min-width: 0;
+  padding: var(--s1) var(--s3);
+  border: 0;
+  border-radius: var(--radius-card, 10px);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  background: #f5f7f6;
+}
+.scoreboard h1 {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--s3);
+  width: 100%;
+  height: 32px;
+  max-width: none;
+  margin: 0;
+}
+.scoreboard .score-club,
+.scoreboard .score-club.away {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: end;
+  gap: var(--s2);
+  min-width: 0;
+}
+.scoreboard .score-club.away {
+  justify-content: start;
+}
+.scoreboard .score-club.away .crest-well {
+  order: 1;
+}
+.scoreboard .score-club .club-name {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: var(--t16);
+  line-height: var(--leading-title);
+  letter-spacing: -0.016em;
+  text-align: right;
+}
+.scoreboard .score-club.away .club-name {
+  text-align: left;
+}
+.scoreboard .crest-well {
+  width: 28px;
+  height: 28px;
+}
+.scoreboard .score-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: var(--s1) var(--s2);
+  background: #e3eae5;
+  color: #17372c;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: var(--t20);
+  line-height: var(--leading-title);
+  border-radius: var(--radius-control, 6px);
+  font-variant-numeric: tabular-nums;
+}
+.scoreboard .match-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s2);
+  height: 16px;
+  margin: 0;
+  font-size: var(--t12);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  color: var(--muted);
+}
+.match-meta time {
+  border: 0;
+  padding: 0;
+}
+.match-meta time::before {
+  content: "·";
+  margin-right: var(--s2);
+}
+
+.pitch-grid {
+  align-items: start;
+}
+.studio .pitch-card {
+  min-width: 0;
+}
+.studio .pitch-card > .surface-body,
+.studio .pitch-card > .card-reveal > .card-clip > .surface-body {
+  padding: 0;
+}
+.studio .pitch-card .match-panel {
+  --field-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  justify-items: stretch;
+  align-items: center;
+  align-content: start;
+  gap: var(--s2);
+  /* Card strokes are inset so each visible content rail is exactly one token in. */
+  margin: 0;
+  padding: var(--s3);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.studio .match-panel > * {
+  min-width: 0;
+  width: 100%;
+}
+.studio .match-panel .panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 32px;
+  min-height: 0;
+  gap: var(--s2);
+  overflow: visible;
+}
+.studio .match-panel .team-key {
+  display: flex;
+  flex: 1;
+  gap: var(--s2);
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+.studio .team-key .focal-side {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--t16);
+  line-height: var(--leading-title);
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  white-space: normal;
+  overflow: visible;
+}
+.team-key .clip-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-control, 6px);
+  background: #edf1ef;
+  color: #263b33;
+  font-size: var(--t13);
+  font-weight: 600;
+  box-shadow: inset 0 -3px var(--team-ink, #536259);
+}
+.pitch-actions {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+.studio .panel-head output {
+  width: 9ch;
+  margin: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: var(--t12);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  background: transparent;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.studio .field-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 60px;
+  height: 24px;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
+}
+.studio .phase-name {
+  color: var(--ink);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
+}
+.studio .field-meta .formation-estimate {
+  display: inline-flex;
+  gap: var(--s1);
+  align-items: baseline;
+  justify-self: end;
+  width: auto;
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+}
+.studio .formation-estimate strong {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  min-width: 7ch;
+}
+.studio .field-meta .direction {
+  width: auto;
+  text-align: right;
+  font: inherit;
+  white-space: nowrap;
+}
+.studio .match-panel .pitch-slot {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 76 / 114;
+  margin: 0;
+  border-radius: var(--radius-control, 6px);
+  border: 0;
+}
+.studio .pitch-slot canvas.pitch {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.tracking-status {
+  position: absolute;
+  top: 50%;
+  inset-inline: var(--s2);
+  margin: 0;
+  padding: var(--s2);
+  background: #ffffffed;
+  text-align: center;
+  color: var(--ink);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
+}
+.studio .pitch-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: var(--s3);
+  width: 100%;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pitch-legend .line-keys,
+.studio .pitch-legend .marker-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--s2);
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.studio .pitch-legend button,
+.studio .pitch-legend .symbol-key {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--s1);
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+  font-weight: 400;
+}
+.studio .pitch-legend button[aria-pressed="true"] {
+  background: #dcebe2;
+  color: #163e2e;
+  font-weight: 600;
+}
+.studio .pitch-legend button:hover,
+.studio .pitch-legend .symbol-key:hover {
+  color: var(--ink);
+}
+.studio .match-panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+  color: var(--muted);
+}
+.opponent-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+.opponent-key i {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--team-ink);
+  border-radius: 50%;
+  background: var(--team-ink);
+  flex: none;
+}
+.opponent-key i.outlined {
+  background: transparent;
+}
+.studio .match-panel footer > .attribution {
+  width: auto;
+  white-space: normal;
+}
+.pitch-inspection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  border-top: 1px solid var(--edge);
+  padding-top: var(--s2);
+  height: 48px;
+}
+.studio .possession-readout {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--s2);
+  border-top: 1px solid var(--edge);
+  height: 48px;
+  margin: 0;
+}
+.studio.simple .possession-readout {
+  display: grid;
+}
+.possession-readout dt {
+  color: var(--muted);
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+}
+.possession-readout dd {
+  margin: 0;
+  font-size: var(--t13);
+  font-weight: 500;
+  line-height: var(--leading-label);
+}
+.studio .pitch-inspection .playerselect {
+  flex: 1;
+  height: 32px;
+}
+.studio .pitch-slot .selected-roster {
+  position: absolute;
+  inset-inline-end: var(--s2);
+  inset-block-end: var(--s2);
+  width: auto;
+  max-width: calc(100% - var(--s3));
+  height: auto;
+  margin: 0;
+}
+.studio .selected-roster button {
+  min-height: 24px;
+  font-size: var(--t12);
+  line-height: var(--leading-label);
+  font-weight: 500;
+  border-radius: var(--radius-control);
+}
+.studio.simple .pitch-inspection {
+  display: none;
+}
+@media (max-width: 700px) {
+  .workspace-nav {
+    height: 40px;
+  }
+  .scoreboard {
+    padding-inline: var(--s2);
+  }
+  .scoreboard h1 {
+    gap: var(--s2);
+  }
+  .scoreboard .score-club,
+  .scoreboard .score-club.away {
+    gap: var(--s1);
+  }
+  .scoreboard .score-club .club-name {
+    font-size: var(--t12);
+    line-height: var(--leading-label);
+    max-height: 48px;
+  }
+  .scoreboard .crest-well {
+    width: 24px;
+    height: 24px;
+  }
+  .scoreboard .score-box {
+    min-width: 48px;
+    font-size: var(--t16);
+    line-height: var(--leading-body);
+  }
+  .studio .pitch-card .match-panel {
+    padding: var(--s2);
+  }
+  .studio .match-panel .panel-head {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: end;
+    height: 96px;
+    gap: var(--s1);
+  }
+  .studio .match-panel .team-key {
+    flex: none;
+    height: 52px;
+    align-items: center;
+  }
+  .studio .team-key .focal-side {
+    font-size: var(--t13);
+    line-height: var(--leading-label);
+  }
+  .pitch-actions {
+    height: 32px;
+    justify-content: space-between;
+  }
+  .studio .panel-head output {
+    text-align: left;
+  }
+  .studio .field-meta {
+    grid-template-columns: 1fr;
+    grid-template-rows: 32px 16px 16px;
+    height: 72px;
+    gap: var(--s1);
+  }
+  .studio .field-meta .formation-estimate,
+  .studio .field-meta .direction {
+    justify-self: start;
+  }
+  .studio .match-panel footer {
+    flex-direction: column;
+    height: 64px;
+    align-items: start;
+    justify-content: start;
+  }
+  .studio .pitch-inspection {
+    flex-direction: column;
+    align-items: stretch;
+    height: 96px;
+  }
+  .studio .possession-readout {
+    grid-template-columns: minmax(0, 1fr);
+    height: 96px;
+  }
+  .studio .pitch-inspection .playerselect {
+    width: 100%;
+  }
+}
+
+.pitch-legend .depth-abbr {
+  display: none;
+}
+.pitch-inspection .trim-control {
+  position: relative;
+  width: auto;
+  flex: none;
+}
+.trim-control .surface-head,
+.trim-control .surface-head h2 button {
+  min-height: 32px;
+}
+.trim-control .surface-head h2 button {
+  gap: var(--s2);
+  padding-inline: var(--s2);
+  line-height: var(--leading-body);
+  font-size: var(--t13);
+  font-weight: 500;
+}
+.trim-control .ui-reveal {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--s1));
+  z-index: 3;
+  width: min(224px, 100% + 80px);
+  background: white;
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    var(--elevation-dialog);
+}
+.trim-control .surface-body {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+}
+.trim-control label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--s2);
+}
+.trim-control label input {
+  grid-column: 1/-1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+}
+.trim-control output {
+  grid-column: 2;
+  grid-row: 1;
+}
+@media (max-width: 700px) {
+  .studio .pitch-legend {
+    flex-direction: column;
+    justify-content: start;
+    align-items: start;
+    height: 52px;
+    gap: var(--s1);
+  }
+  .studio .pitch-legend .line-keys {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .pitch-legend .depth-name {
+    display: none;
+  }
+  .pitch-legend .depth-abbr {
+    display: inline;
+    text-decoration: none;
+  }
+  .studio .pitch-legend .line-keys button {
+    gap: var(--s1);
+  }
+  .studio .pitch-legend .line-keys svg {
+    width: 8px;
+    flex: none;
+  }
+  .studio .match-panel .panel-head {
+    height: 80px;
+  }
+  .studio .match-panel .team-key {
+    height: 44px;
+  }
+  .studio .field-meta {
+    height: 64px;
+    grid-template-rows: 24px 16px 16px;
+  }
+}

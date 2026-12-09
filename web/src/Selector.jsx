@@ -1,4 +1,6 @@
 import React from "react";
+import { SectionHeading, Select } from "./ui";
+import SettingRow from "./SettingRow";
 import { accepts } from "./view";
 import { clock } from "./data";
 
@@ -36,9 +38,9 @@ function Selector({
     );
   };
   const control = (key, label, choices, all) => (
-    <label>
-      {label}
-      <select
+    <SettingRow title={label} htmlFor={key + "-" + side}>
+      <Select
+        id={key + "-" + side}
         aria-label={label + " " + side}
         value={filters[key]}
         title={choices.find(([v]) => v === filters[key])?.[1] || all}
@@ -50,8 +52,8 @@ function Selector({
             {text}
           </option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </SettingRow>
   );
   const countRows = rows.filter((r) => accepts(r, { ...filters, match: "" }));
   const matchChoices = matches.map((m) => [
@@ -67,11 +69,14 @@ function Selector({
     return [...new Set(items)].sort().map((v) => [v, v]);
   }
   return (
-    <section className="selector" aria-label={"Segment selection " + side}>
-      <b>{side}</b>
-      <div className="selection-fields">
+    <section
+      className="settings-selector"
+      aria-label={"Segment selection " + side}
+    >
+      <SectionHeading as="h3">Pitch {side}</SectionHeading>
+      <div className="filter-rows">
         {control("match", "Match", matchChoices, "All matches")}
-        <div className="facets">
+        <>
           {control(
             "team",
             "Team",
@@ -103,11 +108,13 @@ function Selector({
             ),
             "All types",
           )}
-        </div>
-        <label>
-          Clip · {filtered.length} {unit}
-          {filtered.length !== 1 && "s"}
-          <select
+        </>
+        <SettingRow
+          htmlFor={"clip-" + side}
+          title={`Clip · ${filtered.length} ${unit}${filtered.length === 1 ? "" : "s"}`}
+        >
+          <Select
+            id={"clip-" + side}
             aria-label={"Clip " + side}
             value={id}
             title={description || "No matching segments"}
@@ -129,8 +136,8 @@ function Selector({
                 )
               );
             })}
-          </select>
-        </label>
+          </Select>
+        </SettingRow>
       </div>
     </section>
   );

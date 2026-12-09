@@ -113,6 +113,7 @@ export default function Pitch({
     const canvas = node.current,
       g = canvas.getContext("2d", { alpha: false });
     const paint = colors(clip.groups.length);
+    const shirtFont = getComputedStyle(canvas).fontFamily;
     const memberships = clip.players.map((_, i) =>
       groups.findIndex((line) => line.includes(i)),
     );
@@ -206,7 +207,7 @@ export default function Pitch({
       const frame = clip.frames[idx],
         carrier = data.carriers[idx];
       if (options.players) {
-        g.font = "600 " + radius * 1.3 + "px 'IBM Plex Sans',sans-serif";
+        g.font = "600 " + radius * 1.3 + "px " + shirtFont;
         g.textAlign = "center";
         g.textBaseline = "middle";
         const drawPlayer = (i) => {

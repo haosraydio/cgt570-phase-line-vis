@@ -1,16 +1,31 @@
 import React, { useMemo } from "react";
+import Card, { Disclosure } from "./Card";
+import {
+  Button,
+  Chip,
+  IconButton,
+  SectionHeading,
+  Select,
+  Slider,
+  Tooltip,
+} from "./ui";
 import { clock } from "./data";
-import { StateReadout } from "./Timeline";
+import { phaseAt } from "./Timeline";
+import LineLegend from "./LineLegend";
 import Pitch from "./Pitch";
 
 export default function Panel({
   side,
+  row,
   clip,
   cursor,
   clockRef,
   options,
   isolate,
   activeLine,
+  lineCount,
+  activeDepth,
+  chooseLine,
   selected,
   bounds,
   recovery,
@@ -21,12 +36,13 @@ export default function Panel({
   onPlayer,
   onLine,
   onBoundary,
+  onRemove,
   remove,
-  seek,
 }) {
   const frame = clip?.frames[Math.round(cursor * (clip.frames.length - 1))];
-  const opponent = clip?.players.find((p) => !p.own)?.team;
-  const focalInk = inks[fixture?.teamKeys[clip?.team]];
+  const team = clip?.team ?? row?.team;
+  const opponent = fixture?.teams.find((name) => name !== team);
+  const focalInk = inks[fixture?.teamKeys[team]];
   const opponentInk = inks[fixture?.teamKeys[opponent]];
   const paint = useMemo(
     () => ({
@@ -38,202 +54,196 @@ export default function Panel({
     }),
     [options, isolate, focalInk, opponentInk],
   );
-  const teamInk = (p) => (p.own ? paint.homeColor : paint.awayColor);
-  const visible =
-    clip?.players.map((p) => p.own || options.opponent !== "Hide") || [];
-  const drawn = (i) => options.players && visible[i] && frame?.p[i];
-  const missing = frame?.p.filter((p, i) => !p && visible[i]).length || 0;
-  const direction = clip
-    ? "Attack ↑" +
-      (clip.groupNote ? " · " + clip.groupNote : "") +
-      (!frame.p.some(Boolean) ? " · Tracking unavailable at this time" : "")
-    : "";
-  const phase = clip?.label || "—";
+  const state = clip && phaseAt(clip, cursor);
+  const missing = frame?.p.filter(
+    (p, i) => !p && (clip.players[i].own || options.opponent !== "Hide"),
+  ).length;
   const valid = selected.filter((i) => clip?.players[i]);
+  const trackingUnavailable = frame && !frame.p.some(Boolean);
+  const formationHint = [
+    "Closest standard shape across the clip, estimated from ten outfield positions.",
+    clip?.groupNote,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const phase = clip?.label || row?.label;
+  const matchClock = clip ? clock(clip.start + cursor * clip.duration) : null;
+
   return (
-    <article aria-label={"Pitch " + side} className="match-panel">
-      <div className="sectionhead panel-head">
-        <h3 title={phase}>{phase}</h3>
-        <output title="Half and match recording time at the current cursor." style={{ visibility: clip ? "visible" : "hidden" }}>
-          {clip
-            ? "H" + clip.half + " " + clock(clip.start + cursor * clip.duration)
-            : "—"}
-        </output>
-      </div>
-      <div className="team-key" aria-label={"Team colors " + side}>
-        {[
-          [clip?.team, paint.homeColor, true],
-          [opponent, paint.awayColor, false],
-        ].map(
-          ([name, color, own]) =>
-            name &&
-            (own || options.opponent !== "Hide") && (
-              <span
-                key={name}
-                title={(own ? "Focal team · " : "Opponent · ") + name}
-                className={own ? "focal-side" : "other-side"}
-                style={{ "--team-ink": color }}
-              >
-                <i
-                  className={
-                    !own && options.opponent === "Fade" ? "outlined" : ""
-                  }
-                />
-                {name}
-              </span>
-            ),
-        )}
-      </div>
-      <div className="pitch-fixture" title={fixture?.match}>
-        {[fixture?.competition || fixture?.match, fixture?.date].filter(Boolean).join(" · ")}
-      </div>
-      <StateReadout {...{ clip, cursor }} />
-      <div className="field-meta">
-        <div
-          className="formation-estimate"
-          aria-label={"Estimated clip shape " + side}
-          title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently."
-        >
-          <span>Est. shape</span>
-          <strong>{clip ? clip.detectedFormation || "Unresolved" : "—"}</strong>
-        </div>
-        <div
-          className="direction"
-          title={direction + ". The focal team attacks toward the top on this pitch."}
-        >
-          {direction}
-        </div>
-      </div>
-      <div className="pitch-slot">
-        {clip ? (
-          <Pitch
-            {...{ clip, activeLine, selected, onPlayer, onLine }}
-            options={paint}
-            clock={clockRef}
-          />
-        ) : (
-          <div className="pitch-placeholder" role="status">
-            {status}
+    <Card
+      collapsible={false}
+      className="pitch-card"
+      aria-label={"Pitch " + side}
+    >
+      <article aria-label={"Pitch " + side} className="match-panel">
+        <div className="panel-head">
+          <div className="team-key" aria-label={"Team colors " + side}>
+            <Chip className="clip-letter" style={{ "--team-ink": focalInk }}>
+              {side}
+            </Chip>
+            <SectionHeading as="h2" className="focal-side">
+              {team || "No clip"}
+            </SectionHeading>
           </div>
-        )}
-      </div>
-      <div className="marker-key" aria-label={"Marker legend " + side}>
-        <span title="The square marks the goalkeeper.">
-          <i className="keeper-symbol" />Keeper
-        </span>
-        <span title="The triangle marks the player carrying the ball.">
-          <i className="carrier-symbol" />Carrier
-        </span>
-        <span title="The small circle marks the ball.">
-          <i className="ball-symbol" />Ball
-        </span>
-        {frame?.det?.some((d, i) => d === false && drawn(i)) && (
-          <span title="Broadcast-extrapolated player position">
-            <i className="estimate-symbol" />Estimated
-          </span>
-        )}
-        {valid.some(drawn) && (
-          <span title="A ring marks the selected player">
-            <i className="selected-symbol" />
-            Selected
-          </span>
-        )}
-        {options.players && missing > 0 && (
-          <span
-            className="missing"
-            title="Players without a position at this time"
-          >
-            {missing} missing
-          </span>
-        )}
-      </div>
-      <footer>
-        <span className="attribution" title={disclosure}>
-          {disclosure}
-        </span>
-        <span title="Duration of the visible clip in seconds" style={{ visibility: clip ? "visible" : "hidden" }}>
-          {clip ? clip.duration.toFixed(1) + " s" : "—"}
-        </span>
-      </footer>
-      <label className="playerselect">
-        Player{" "}
-        <select
-          aria-label={"Inspect player " + side}
-          value=""
-          disabled={!clip?.players.length}
-          onChange={(e) => {
-            if (e.target.value !== "") onPlayer(+e.target.value);
-          }}
-        >
-          <option value="">Inspect player…</option>
-          {clip?.players.map((p, j) => (
-            <option key={p.id} value={j}>
-              {p.team} · #{p.no} {p.name}
-              {frame.p[j] ? "" : " · No position"}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="selected-roster">
-        {valid.length > 0 ? (
-          <>
-            <span>Selected</span>
-            {valid.map((j) => (
-              <button
-                key={j}
-                title={
-                  "Remove " + (clip.players[j].name || "#" + clip.players[j].no)
-                }
-                style={{ borderLeft: "4px solid " + teamInk(clip.players[j]) }}
-                onClick={() => remove(j)}
+          <div className="pitch-actions">
+            <output
+              aria-label={"Match clock " + side}
+              style={{ visibility: clip ? "visible" : "hidden" }}
+            >
+              {clip ? `H${clip.half} ${matchClock}` : "—"}
+            </output>
+            {onRemove && (
+              <IconButton
+                aria-label={"Remove pitch " + side}
+                onClick={onRemove}
               >
-                #{clip.players[j].no} ×
-              </button>
-            ))}
-          </>
-        ) : (
-          (options.playerHeat || (options.trails && options.selectedOnly)) && (
-            <span title="Choose a player to display their layer.">
-              Choose a player to display their layer.
+                ×
+              </IconButton>
+            )}
+          </div>
+        </div>
+        <div className="field-meta">
+          <span className="phase-name">{phase}</span>
+          <Tooltip text={formationHint}>
+            <span
+              tabIndex="0"
+              className="formation-estimate"
+              aria-label={"Estimated clip shape " + side}
+              aria-description={formationHint}
+            >
+              Est. shape{" "}
+              <strong>
+                {clip?.detectedFormation || (clip ? "Unresolved" : "—")}
+              </strong>
             </span>
-          )
-        )}
-      </div>
-      {recovery ? (
-        <small
-          aria-description="Event type, half and time when this team won the ball."
-          className="bounds recovery-note"
-          title={clip?.anchor.source}
-        >
-          {clip &&
-            `Recovery · ${clip.anchor.kind.replaceAll("_", " ")} · H${clip.half} ${clock(clip.start + clip.anchor.t)}`}
-        </small>
-      ) : (
-        <details className="bounds">
-          <summary title="Trim the phase clip at either end. Line membership stays fixed.">
-            Clip boundaries
-          </summary>
-          <div>
-            {["Start", "End"].map((s, j) => (
-              <label key={s}>
-                {s}
-                <input
-                  aria-label={side + " " + s}
-                  type="range"
-                  min="0"
-                  max="50"
-                  value={bounds[j]}
-                  disabled={!clip}
-                  onChange={(e) => onBoundary(j, +e.target.value)}
+          </Tooltip>
+          <span className="direction">Attack ↑</span>
+        </div>
+        <div className="pitch-slot">
+          {clip ? (
+            <Pitch
+              {...{ clip, activeLine, selected, onPlayer, onLine }}
+              options={paint}
+              clock={clockRef}
+            />
+          ) : (
+            <div className="pitch-placeholder" role="status">
+              {status}
+            </div>
+          )}
+          {valid.length > 0 && (
+            <div className="selected-roster">
+              {valid.map((j) => (
+                <Button
+                  key={j}
+                  aria-label={"Remove " + clip.players[j].name}
+                  onClick={() => remove(j)}
+                >
+                  #{clip.players[j].no} ×
+                </Button>
+              ))}
+            </div>
+          )}
+          {trackingUnavailable && (
+            <p className="tracking-status">Tracking unavailable at this time</p>
+          )}
+        </div>
+        <LineLegend
+          {...{ side, activeDepth, state }}
+          count={lineCount}
+          choose={chooseLine}
+        />
+        <footer>
+          <span className="opponent-key">
+            {opponent && options.opponent !== "Hide" && (
+              <>
+                <i
+                  className={options.opponent === "Fade" ? "outlined" : ""}
+                  style={{ "--team-ink": opponentInk }}
                 />
-                <output title="Half and match recording time at the current cursor.">
-                  {clip ? clock(clip.start + (j ? clip.duration : 0)) : "—"}
-                </output>
-              </label>
-            ))}
+                <span>vs {opponent}</span>
+              </>
+            )}
+          </span>
+          <Tooltip
+            text={[
+              fixture?.match,
+              disclosure,
+              missing ? missing + " players without a position." : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          >
+            <span
+              tabIndex="0"
+              className="attribution"
+              aria-description={disclosure}
+            >
+              {disclosure?.split(" · ")[0]}
+            </span>
+          </Tooltip>
+        </footer>
+        <dl className="possession-readout">
+          <div>
+            <dt>Possession</dt>
+            <dd>{state?.team || "—"}</dd>
           </div>
-        </details>
-      )}
-    </article>
+          <div>
+            <dt>{state?.estimated ? "Est. carrier" : "Carrier"}</dt>
+            <dd>{state?.player ? `#${state.player.no} ${state.player.name}` : "Unresolved"}</dd>
+          </div>
+        </dl>
+        <div className="pitch-inspection">
+          <label className="playerselect">
+            <span>Player</span>
+            <Select
+              aria-label={"Inspect player " + side}
+              value=""
+              disabled={!clip?.players.length}
+              onChange={(e) => {
+                if (e.target.value !== "") onPlayer(+e.target.value);
+              }}
+            >
+              <option value="">Inspect player…</option>
+              {clip?.players.map((p, j) => (
+                <option key={p.id} value={j}>
+                  {p.team} · #{p.no} {p.name}
+                  {frame.p[j] ? "" : " · No position"}
+                </option>
+              ))}
+            </Select>
+          </label>
+          {recovery ? (
+            <span className="recovery-note" title={clip?.anchor.source}>
+              {clip &&
+                `${clip.anchor.kind.replaceAll("_", " ")} · H${clip.half} ${clock(clip.start + clip.anchor.t)}`}
+            </span>
+          ) : (
+            <Disclosure
+              className="trim-control"
+              title="Clip boundaries"
+              initialOpen={false}
+            >
+              {["Start", "End"].map((name, j) => (
+                <label key={name}>
+                  {name}
+                  <Slider
+                    aria-label={side + " " + name}
+                    min="0"
+                    max="50"
+                    value={bounds[j]}
+                    disabled={!clip}
+                    onChange={(e) => onBoundary(j, +e.target.value)}
+                  />
+                  <output>
+                    {clip ? clock(clip.start + (j ? clip.duration : 0)) : "—"}
+                  </output>
+                </label>
+              ))}
+            </Disclosure>
+          )}
+        </div>
+      </article>
+    </Card>
   );
 }

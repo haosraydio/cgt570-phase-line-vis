@@ -1,6 +1,16 @@
 import React, { useMemo } from "react";
 import { clock, lineNames } from "./data";
 import "./charts.css";
+import {
+  Button,
+  Chip,
+  IconButton,
+  Legend,
+  SectionHeading,
+  Select,
+  Slider,
+  Tooltip,
+} from "./ui";
 import { geometry } from "./Metrics";
 import Card from "./Card";
 
@@ -95,11 +105,11 @@ const BallProfile = React.memo(function BallProfile({ runs, dashed }) {
     >
       {runs.map((points, i) => (
         <g key={i}>
-          <path d={fillFor(points, 40)} fill="currentColor" opacity=".16" />
+          <path d={fillFor(points, 40)} fill="currentColor" opacity=".36" />
           <path
             d={pathFor(points)}
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="2.5"
             strokeDasharray={dashed ? "5 3" : undefined}
             vectorEffect="non-scaling-stroke"
             fill="none"
@@ -121,13 +131,13 @@ function stamp(fraction, duration, percent, recovery) {
 function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
   const local = Math.min(1, cursor / span);
   return (
-    <div className="lane" style={{ "--clip-color": color }}>
+    <div className="lane" data-side={side} style={{ "--clip-color": color }}>
       <div className="lane-meta">
-        <b className="clip-letter">{side}</b>
+        <Chip className="clip-letter">{side}</Chip>
         <strong title={clip.team}>{clip.team}</strong>
         <span className="lane-phase">{clip.label}</span>
         {pro && data.marks.length > 0 && (
-          <select
+          <Select
             className="event-jump"
             aria-label={"Jump to event on pitch " + side}
             value=""
@@ -144,7 +154,7 @@ function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
                 {clock(clip.start + mark.t)} · {mark.text}
               </option>
             ))}
-          </select>
+          </Select>
         )}
         <span className="lane-clock">
           H{clip.half} {clock(clip.start + local * clip.duration)} ·{" "}
@@ -265,69 +275,66 @@ export function Transport({
   }
   return (
     <Card title="Timeline" className="time studio-time">
-      <div className="transport">
-        <div className="transport-group">
-          <button
-            className="transport-play"
-            disabled={playing || !clips.some(Boolean)}
-            onClick={toggle}
-          >
-            <i aria-hidden="true" />
-            Play
-          </button>
-          <button
-            className="transport-pause"
-            disabled={!playing}
-            onClick={toggle}
-          >
-            <i aria-hidden="true" />
-            Pause
-          </button>
+      <div className="time-tools">
+        <div className="transport">
+          <div className="transport-group">
+            <Button
+              className="transport-play"
+              disabled={playing || !clips.some(Boolean)}
+              onClick={toggle}
+            >
+              <i aria-hidden="true" />
+              Play
+            </Button>
+            <Button
+              className="transport-pause"
+              disabled={!playing}
+              onClick={toggle}
+            >
+              <i aria-hidden="true" />
+              Pause
+            </Button>
+          </div>
+          {pro && (
+            <>
+              <div className="transport-group step-group">
+                <IconButton
+                  aria-label="Previous frame"
+                  title="Previous frame"
+                  onClick={() => step(-1)}
+                >
+                  ‹
+                </IconButton>
+                <IconButton
+                  aria-label="Next frame"
+                  title="Next frame"
+                  onClick={() => step(1)}
+                >
+                  ›
+                </IconButton>
+              </div>
+              <label className="speed-control">
+                <span className="speed-label">Speed</span>
+                <Slider
+                  aria-label="Playback speed"
+                  min="0"
+                  max={speeds.length - 1}
+                  value={speeds.indexOf(speed)}
+                  onChange={(e) => setSpeed(speeds[e.target.value])}
+                />
+                <b>{speed}×</b>
+              </label>
+            </>
+          )}
+          <output aria-label="Playback position">
+            {percent
+              ? Math.round(cursor * 100) + "%"
+              : (cursor * duration - (recovery ? 5 : 0)).toFixed(1) + " s"}
+          </output>
         </div>
-        {pro && (
-          <>
-            <div className="transport-group step-group">
-              <button
-                aria-label="Previous frame"
-                title="Previous frame"
-                onClick={() => step(-1)}
-              >
-                ‹
-              </button>
-              <button
-                aria-label="Next frame"
-                title="Next frame"
-                onClick={() => step(1)}
-              >
-                ›
-              </button>
-            </div>
-            <label className="speed-control">
-              Speed
-              <input
-                type="range"
-                aria-label="Playback speed"
-                min="0"
-                max={speeds.length - 1}
-                value={speeds.indexOf(speed)}
-                onChange={(e) => setSpeed(speeds[e.target.value])}
-              />
-              <b>{speed}×</b>
-            </label>
-          </>
-        )}
-        <output aria-label="Playback position">
-          {percent
-            ? Math.round(cursor * 100) + "%"
-            : (cursor * duration - (recovery ? 5 : 0)).toFixed(1) + " s"}
-        </output>
+        {alignment}
       </div>
-      {alignment}
       <div className="timeline-board">
-        <div className="board-heading">
-          <strong>Ball progression</strong>
-          <span>Higher is closer to the attacking goal</span>
-        </div>
         {clips.map((c, i) =>
           c ? (
             <Lane
@@ -348,8 +355,7 @@ export function Transport({
             <span key={p}>{stamp(p, duration, percent, recovery)}</span>
           ))}
         </div>
-        <input
-          type="range"
+        <Slider
           aria-label="Shared time"
           aria-valuetext={stamp(cursor, duration, percent, recovery)}
           min="0"
@@ -359,9 +365,16 @@ export function Transport({
           onChange={(e) => seek(+e.target.value)}
         />
       </div>
-      {pro && symbols.size > 0 && (
-        <div className="timeline-key" aria-label="Event symbols">
-          {Object.entries(symbolLabels)
+      <Legend className="timeline-key" aria-label="Timeline legend">
+        <Tooltip text="Each filled strip tracks the ball along the pitch. A higher line is closer to the attacking goal.">
+          <span tabIndex={0}>
+            <i className="progression-mark" aria-hidden="true" />
+            Ball progression
+          </span>
+        </Tooltip>
+        {pro &&
+          symbols.size > 0 &&
+          Object.entries(symbolLabels)
             .filter(([id]) => symbols.has(id))
             .map(([id, label]) => (
               <span key={id}>
@@ -369,8 +382,7 @@ export function Transport({
                 {label}
               </span>
             ))}
-        </div>
-      )}
+      </Legend>
     </Card>
   );
 }
@@ -417,7 +429,7 @@ function buildPlot(samples) {
         .map(([x, , b]) => [x, y(b)]),
     ].join(" "),
   );
-  return { lo, hi, strokes, between, y };
+  return { lo, hi, strokes, between, zero: y(0), y };
 }
 const PlotInk = React.memo(function PlotInk({ plot, a, b, dual }) {
   return (
@@ -433,13 +445,19 @@ const PlotInk = React.memo(function PlotInk({ plot, a, b, dual }) {
           vectorEffect="non-scaling-stroke"
         />
       ))}
-      {!dual &&
-        plot.strokes[0].map((points, i) => (
-          <path key={i} d={fillFor(points, 50)} fill={a} opacity=".14" />
-        ))}
+      {plot.strokes.map((runs, i) =>
+        runs.map((points, j) => (
+          <path
+            key={i + "-" + j}
+            d={fillFor(points, plot.zero)}
+            fill={i ? b : a}
+            opacity={dual ? ".12" : ".24"}
+          />
+        )),
+      )}
       {dual &&
         plot.between.map((points, i) => (
-          <polygon key={i} points={points} fill="#bed0c8" opacity=".7" />
+          <polygon key={i} points={points} fill="#53697d" opacity=".28" />
         ))}
       {plot.strokes.map((runs, i) =>
         runs.map((points, j) => (
@@ -494,18 +512,16 @@ export function Measures({
     }
     return {
       value,
-      plots: pro
-        ? names.map((_, m) =>
-            buildPlot(
-              Array.from({ length: 101 }, (_, j) => [
-                value(0, m, j / 100),
-                value(1, m, j / 100),
-              ]),
-            ),
-          )
-        : [],
+      plots: names.map((_, m) =>
+        buildPlot(
+          Array.from({ length: 101 }, (_, j) => [
+            value(0, m, j / 100),
+            value(1, m, j / 100),
+          ]),
+        ),
+      ),
     };
-  }, [clips[0], clips[1], spans[0], spans[1], focus[0], focus[1], delta, pro]);
+  }, [clips[0], clips[1], spans[0], spans[1], focus[0], focus[1], delta]);
   const { value, plots } = model;
   const line = (side) => {
     const clip = clips[side];
@@ -539,7 +555,7 @@ export function Measures({
     <Card
       title="Shape metrics"
       id="metrics"
-      actions={!pro && <button onClick={more}>More detail</button>}
+      actions={!pro && <Button onClick={more}>More detail</Button>}
     >
       <p className="difference">{summary}</p>
       <div className="metric-grid">
@@ -547,71 +563,68 @@ export function Measures({
           const plot = plots[m];
           return (
             <section className="metric-cell" key={name} title={help[m]}>
-              <h3>{name}</h3>
+              <SectionHeading as="h3">
+                <Tooltip text={help[m]}>
+                  <span tabIndex={0}>{name}</span>
+                </Tooltip>
+              </SectionHeading>
               <div className="readings">
                 {clips.map((c, i) => {
                   const v = value(i, m, cursor);
                   return (
                     <strong key={i} style={{ "--clip-color": colors[i] }}>
-                      <small className="reading-side">{i ? "B" : "A"}</small>
+                      <Chip className="reading-side">{i ? "B" : "A"}</Chip>
                       <span>{Number.isFinite(v) ? v.toFixed(1) : "—"}</span>
                       <small className="reading-unit">m</small>
                     </strong>
                   );
                 })}
               </div>
-              {pro && (
-                <div className="metric-plot">
-                  <div className="metric-scale" aria-hidden="true">
-                    <span>{plot.hi}</span>
-                    <span>{plot.lo}</span>
-                  </div>
-                  <svg
-                    role="img"
-                    aria-label={
-                      name +
-                      " comparison, " +
-                      plot.lo +
-                      " to " +
-                      plot.hi +
-                      " meters"
-                    }
-                    viewBox="0 0 100 52"
-                    preserveAspectRatio="none"
-                    onPointerMove={(e) => {
-                      const r = e.currentTarget.getBoundingClientRect();
-                      seek(
-                        Math.max(
-                          0,
-                          Math.min(1, (e.clientX - r.left) / r.width),
-                        ),
-                      );
-                    }}
-                  >
-                    <PlotInk
-                      plot={plot}
-                      a={colors[0]}
-                      b={colors[1]}
-                      dual={clips.length === 2}
-                    />
-                    <line
-                      x1={cursor * 100}
-                      x2={cursor * 100}
-                      y2="52"
-                      stroke="#334b40"
-                      strokeWidth="1.25"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                  <div className="metric-times" aria-hidden="true">
-                    {[0, 0.5, 1].map((p) => (
-                      <span key={p}>
-                        {stamp(p, duration, percent, recovery)}
-                      </span>
-                    ))}
-                  </div>
+              <div className={"metric-plot" + (pro ? "" : " mini-plot")}>
+                <div className="metric-scale" aria-hidden="true">
+                  <span>{plot.hi}</span>
+                  <span>{plot.lo}</span>
                 </div>
-              )}
+                <svg
+                  role="img"
+                  aria-label={
+                    name +
+                    " comparison, " +
+                    plot.lo +
+                    " to " +
+                    plot.hi +
+                    " meters"
+                  }
+                  viewBox="0 0 100 52"
+                  preserveAspectRatio="none"
+                  onPointerMove={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    seek(
+                      Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+                    );
+                  }}
+                >
+                  <PlotInk
+                    plot={plot}
+                    a={colors[0]}
+                    b={colors[1]}
+                    dual={clips.length === 2}
+                  />
+                  <line
+                    x1={cursor * 100}
+                    x2={cursor * 100}
+                    y2="52"
+                    stroke="#203729"
+                    strokeWidth="1.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+                <div className="metric-times" aria-hidden="true">
+                  {[0, 0.5, 1].map((p) => (
+                    <span key={p}>{stamp(p, duration, percent, recovery)}</span>
+                  ))}
+                </div>
+              </div>
             </section>
           );
         })}

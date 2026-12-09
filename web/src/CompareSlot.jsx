@@ -1,6 +1,8 @@
+import {Button,IconButton,Dialog,Select,TabViews,SectionHeading} from "./ui";
 import React, { useMemo, useRef, useState } from "react";
 import { clock } from "./data";
 
+const clipCount = n => n + (n === 1 ? " clip" : " clips");
 const sorted = (xs) =>
   [...new Set(xs)].filter(Boolean).sort((a, b) => a.localeCompare(b, "en"));
 const league = (m) =>
@@ -77,7 +79,7 @@ function recommend(anchor, index) {
 
 function ClipChoice({ row, reason, match, pick }) {
   return (
-    <button type="button" className="pick-row" onClick={() => pick(row)}>
+    <Button type="button" className="pick-row" onClick={() => pick(row)}>
       <span>
         <strong>{row.team}</strong>
         <span className="pick-phase">{row.label}</span>
@@ -88,7 +90,7 @@ function ClipChoice({ row, reason, match, pick }) {
       {(reason || match) && (
         <small>{[match, reason].filter(Boolean).join(" · ")}</small>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -128,7 +130,7 @@ function Browser({ index, anchor, pick }) {
           (!phase || r.label === phase) &&
           (fixtureHit || fold(r.label + " " + r.team).includes(term)),
       );
-    return rows.length || (!phase && !team && fixtureHit) ? [{ m, rows }] : [];
+    return rows.length ? [{ m, rows }] : [];
   });
   return (
     <>
@@ -146,7 +148,7 @@ function Browser({ index, anchor, pick }) {
           {criteria.map(([value, change, name, choices]) => (
             <label key={name}>
               {name}
-              <select
+              <Select
                 aria-label={name}
                 value={value}
                 onChange={(e) => change(e.target.value)}
@@ -155,18 +157,18 @@ function Browser({ index, anchor, pick }) {
                 {choices.map((v) => (
                   <option key={v}>{v}</option>
                 ))}
-              </select>
+              </Select>
             </label>
           ))}
         </div>
       </div>
       <p className="result-count" role="status">
         {results.length} {results.length === 1 ? "match" : "matches"} ·{" "}
-        {results.reduce((n, r) => n + r.rows.length, 0)} clips
+        {clipCount(results.reduce((n, r) => n + r.rows.length, 0))}
       </p>
       {results.map(({ m, rows }) => (
         <div className="fixture-choice" key={m.key}>
-          <button
+          <Button
             type="button"
             disabled={!rows.length}
             aria-expanded={expanded === m.key}
@@ -177,8 +179,8 @@ function Browser({ index, anchor, pick }) {
               <strong>{m.match}</strong>
               <small>{[league(m), m.date].filter(Boolean).join(" · ")}</small>
             </span>
-            <span>{rows.length} clips</span>
-          </button>
+            <span>{clipCount(rows.length)}</span>
+          </Button>
           <div id={"clips-" + m.key} hidden={expanded !== m.key}>
             {expanded === m.key &&
               rows.map((row) => <ClipChoice key={row.id} {...{ row, pick }} />)}
@@ -191,8 +193,7 @@ function Browser({ index, anchor, pick }) {
 }
 
 export default function CompareSlot({ index, anchor, pick, pro }) {
-  const dialog = useRef(null),
-    results = useRef(null);
+  const searchPanel = useRef(null);
   const [tab, setTab] = useState("suggested"),
     [open, setOpen] = useState(false);
   const groups = useMemo(() => recommend(anchor, index), [anchor, index]);
@@ -200,83 +201,37 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
   function launch(tab) {
     setTab(tab);
     setOpen(true);
-    dialog.current.showModal();
+
   }
   function choose(row) {
-    dialog.current.close();
+    setOpen(false);
     pick(row);
   }
   function changeTab(next) {
     setTab(next);
-    results.current.scrollTop = 0;
+
   }
   return (
     <div className="compare-empty">
       <div className="comparison-invite">
-        <span className="empty-pitch-key" aria-hidden="true">
-          B
-        </span>
-        <h2>Add a comparison</h2>
-        {first && (
-          <>
-            <p>
-              {first.row.team} · {first.row.label}
-            </p>
-            <small>
-              H{first.row.half} {clock(first.row.start)} · {first.reason}
-            </small>
-          </>
-        )}
-        <button
-          disabled={!first}
-          onClick={() => (pro ? launch("suggested") : pick(first.row))}
-        >
-          + Add comparison
-        </button>
-        <button className="browse-link" onClick={() => launch("browse")}>
-          Browse all matches
-        </button>
+        <div className="compare-slot-heading"><span className="empty-pitch-key" aria-hidden="true">B</span><SectionHeading>Comparison</SectionHeading></div>
+        {first && <div className="recommend-preview">
+          <p className="recommend-label">Recommended clip</p>
+          <h3>{first.row.team}</h3>
+          <p>{first.row.label}</p>
+          <div className="recommend-times"><span>Half {first.row.half}</span><span>{clock(first.row.start)}–{clock(first.row.start+first.row.duration)}</span><span>{first.row.duration.toFixed(1)} s</span></div>
+          <small>{first.reason}</small>
+        </div>}
+        <div className="compare-slot-actions">
+          <Button disabled={!first} onClick={() => pro ? launch("suggested") : pick(first.row)}>+ Add comparison</Button>
+          <Button className="browse-link" onClick={() => launch("browse")}>Browse all matches</Button>
+        </div>
       </div>
-      <dialog
-        aria-labelledby="compare-heading"
-        ref={dialog}
-        className="clip-picker"
-        onClose={() => setOpen(false)}
-      >
-        <div className="picker-heading">
-          <h2 id="compare-heading">Compare clips</h2>
-          <button
-            className="icon-close"
-            aria-label="Close clip browser"
-            onClick={() => dialog.current.close()}
-          >
-            ×
-          </button>
-        </div>
-        <div
-          className="picker-tabs"
-          role="group"
-          aria-label="Clip browser views"
-        >
-          {[
-            ["suggested", "Recommended"],
-            ["browse", "All matches"],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              aria-pressed={tab === id}
-              onClick={() => changeTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="picker-content" ref={results}>
-          {open &&
-            (tab === "browse" ? (
-              <Browser {...{ index, anchor }} pick={choose} />
-            ) : (
-              <>
+      {open && <Dialog className="clip-picker" aria-labelledby="compare-heading" onDismiss={() => setOpen(false)}>
+        <div className="picker-heading"><SectionHeading id="compare-heading" tabIndex={-1} autoFocus>Compare clips</SectionHeading>
+          <IconButton aria-label="Close clip browser" onClick={() => setOpen(false)}>×</IconButton></div>
+        <TabViews className="picker-tabs" label="Clip browser views" value={tab} onChange={changeTab} items={[
+          {id:"suggested",label:"Recommended",content:<div className="picker-content">
                 {groups.map(
                   (group, i) =>
                     group.length > 0 && (
@@ -295,21 +250,12 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
                       </section>
                     ),
                 )}
-                <button
-                  className="browse-footer"
-                  onClick={() => {
-                    changeTab("browse");
-                    requestAnimationFrame(() =>
-                      dialog.current.querySelector("input")?.focus(),
-                    );
-                  }}
-                >
-                  Browse all matches
-                </button>
-              </>
-            ))}
-        </div>
-      </dialog>
+
+            <Button className="browse-footer" onClick={()=>{ changeTab("browse"); requestAnimationFrame(()=>searchPanel.current?.querySelector("input")?.focus()); }}>Browse all matches</Button>
+          </div>},
+          {id:"browse",label:"All matches",content:<div className="picker-content" ref={searchPanel}><Browser {...{index,anchor}} pick={choose}/></div>}
+        ]}/>
+      </Dialog>}
     </div>
   );
 }

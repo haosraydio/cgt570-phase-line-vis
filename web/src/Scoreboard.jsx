@@ -33,12 +33,6 @@ export default function Scoreboard({ fixture }) {
     fixture?.source !== "Metrica" && fixture?.teamKeys?.[name];
   return (
     <div className="scoreboard">
-      <p className="match-meta">
-        <span>
-          {fixture?.competition || fixture?.match || "Match analysis"}
-        </span>
-        {fixture?.date && <time dateTime={fixture.date}>{fixture.date}</time>}
-      </p>
       <h1 aria-label={fixture?.match || "Match analysis"}>
         <Club key={home || "home"} name={home} file={file(home)} />
         <span
@@ -53,6 +47,12 @@ export default function Scoreboard({ fixture }) {
         </span>
         <Club key={away || "away"} name={away} file={file(away)} away />
       </h1>
+      <p className="match-meta">
+        <span>
+          {fixture?.competition || fixture?.match || "Match analysis"}
+        </span>
+        {fixture?.date && <time dateTime={fixture.date}>{fixture.date}</time>}
+      </p>
     </div>
   );
 }
