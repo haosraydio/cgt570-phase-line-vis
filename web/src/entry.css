@@ -189,6 +189,7 @@ main:has(.tutorial[open]) > header {
 }
 .tutorial-panel {
   position: absolute;
+  inset: 0 auto auto 0;
   width: min(320px, calc(100% - 16px));
   padding: var(--space-3);
   border: 1px solid var(--accent);

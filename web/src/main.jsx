@@ -6,9 +6,7 @@ import React, {
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
+import "./fonts.css";
 import { depths, depthIndex } from "./markers";
 import { fixtureColors } from "./teamColors";
 import Selector from "./Selector";

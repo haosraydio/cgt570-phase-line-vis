@@ -36,12 +36,17 @@ export default function Tutorial({ onClose, recovery }) {
   const [selector, title, instruction] = steps[step];
 
   useLayoutEffect(() => {
+    // The guide brings its target into view on each fresh analysis visit.
+    // A later native history restoration would pull that target off screen.
+    const restoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
     const el = dialog.current;
     const y = window.scrollY;
     el.show();
     next.current.focus({ preventScroll: true });
     return () => {
       el.close();
+      history.scrollRestoration = restoration;
       window.scrollTo({ top: y, behavior: "instant" });
     };
   }, []);
@@ -58,10 +63,9 @@ export default function Tutorial({ onClose, recovery }) {
       const below = r.bottom + 8;
       const top =
         below + height <= viewport.height - 8 ? below : r.top - height - 8;
-      box.style.top =
-        Math.max(8, Math.min(top, viewport.height - height - 8)) + "px";
-      box.style.left =
-        Math.max(8, Math.min(r.left, viewport.width - width - 8)) + "px";
+      const x = Math.max(8, Math.min(r.left, viewport.width - width - 8));
+      const y = Math.max(8, Math.min(top, viewport.height - height - 8));
+      box.style.transform = `translate(${x}px, ${y}px)`;
     }
     target.scrollIntoView({
       block: "center",

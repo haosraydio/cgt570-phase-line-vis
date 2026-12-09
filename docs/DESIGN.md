@@ -15,3 +15,5 @@ The directory supports finding a match. Stories share one dismissible region abo
 | Tertiary | Help and metadata | The guide stays with the mode switch. Event provenance belongs to its marker, pitch provenance to its field, and metric definitions to their readings. |
 
 Proximity connects controls with their effects. Common regions separate selecting clips, reading the field, moving time and measuring shape. Similar placement, lettering, color and stroke carry the same clip identity across these regions. Simple and Pro share their pitch geometry.
+
+The page preloads IBM Plex Sans and Mono. If a face misses first paint, the browser can retain its fallback for that visit. The tutorial positions itself against the visible target and controls scroll restoration while open. Both choices keep a shared link stable on a cold connection.

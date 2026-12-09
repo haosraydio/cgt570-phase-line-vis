@@ -28,6 +28,32 @@ def cls(entries):
     return worst
 
 
+def cold_guide(browser, url, width):
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    page.add_init_script(OBSERVE)
+    held_fonts = []
+    page.route("**/*.woff2", lambda route: held_fonts.append(route))
+    page.goto(analysis_url(url), wait_until="domcontentloaded")
+    page.get_by_role("dialog", name="Read the pitch").wait_for()
+    # Give Chrome a first paint before releasing any of the three preloaded faces.
+    page.wait_for_timeout(350)
+    assert held_fonts
+    for route in held_fonts:
+        route.continue_()
+    page.unroute("**/*.woff2")
+    page.evaluate("document.fonts.ready")
+    page.wait_for_timeout(200)
+    assert cls(page.evaluate("window.shifts")) == 0
+    page.get_by_role("button", name="Skip", exact=True).click()
+    page.evaluate("scrollTo(0, 1600)")
+    page.reload(wait_until="networkidle")
+    pitch = page.locator(".pitch-slot").first.bounding_box()
+    guide = page.locator(".tutorial-panel").bounding_box()
+    assert pitch["y"] < 900 and pitch["y"] + pitch["height"] > 0
+    assert 0 <= guide["y"] <= 900 - guide["height"] + 1
+    page.close()
+
+
 def verify(browser, url, width):
     page = browser.new_page(
         viewport={"width": width, "height": 900 if width > 400 else 844}
@@ -189,4 +215,6 @@ if __name__ == "__main__":
                 sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/",
                 width,
             )
+        for width in (390, 1280):
+            cold_guide(browser, sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/", width)
         browser.close()
