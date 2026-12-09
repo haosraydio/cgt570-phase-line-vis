@@ -119,6 +119,8 @@ All twelve browser suites default to `http://127.0.0.1:4173/` and accept a URL a
 
 ## Validation record
 
+The classroom site runs Sites version 15. The timeline identifies clips with a crest and team chip, labels the playhead and uses one keyboard-operable play/pause button. Comparison recommendations include a reason for the pairing. The player picker displays the selected name and offers **Clear selection**. All 40 desktop audit states matched the local production build, including the loaded Inter face and the settings control alignment. [Live measurements and screenshots](PIXEL_AUDIT.md#round-5-classroom-release)
+
 The 9 December workspace release passed the production build, processed-data validator, 11 JavaScript unit tests, four Python recovery tests and 12 Playwright suites on macOS. At viewport widths of 390, 1280, 1440 and 1920 px, delayed loads, filter changes and player inspection produced 0.000 px measured slot movement and 0.000000 cumulative layout shift. Playback measured 60.0 canvas draws/s at 0.5×, 1× and 2×. The comparison browser regression selects a SkillCorner clip beside an IDSSE clip, restores both from the URL, then opens recovery windows and promotes B to A. The desktop [pixel audit](PIXEL_AUDIT.md) covers 20 interaction states at 1280 and 1440 px, including guide hit testing, shared header and pitch edges, full-width fields, inline trimming and typography. See [the workspace design](DESIGN.md).
 
 The original Step 4 validation ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.

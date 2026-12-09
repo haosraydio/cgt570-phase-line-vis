@@ -4,6 +4,28 @@ The audit follows a classroom visit in a fresh Chrome context at 1280 × 900 and
 
 The test inventories computed font sizes, weights, line heights and families for painted text and form controls, tabular settings on numeric text, nonzero corner radii, and nonzero flex/grid gaps. Bounding boxes independently measure section and pitch alignment, true inter-card gutters, title-to-lane and canvas-to-legend alignment, field width, dialog width, and disclosure hit areas. For each guide step, the center of every guide button must hit that button through `document.elementFromPoint`. The test also clicks Back and Next at the mode switch, where the previous scoreboard intercepted input.
 
+## Round 5 classroom release
+
+Sites version 15 and the local production preview returned identical measurements for all 20 states at both viewport widths. Fresh Chrome sessions reported no console errors. The font check inspects the first computed family on the page body and a player metric, the font request’s HTTP status and the face Chrome used to draw the metric’s glyphs.
+
+| Measured on the classroom site | 1280 px | 1440 px |
+| --- | ---: | ---: |
+| Navigation / match bar height | 48 / 56 px | 48 / 56 px |
+| Pitches start at | 128 px | 128 px |
+| Header and pitch grid edge drift | 0 px | 0 px |
+| Score size / weight | 20 px / 600 | 20 px / 600 |
+| Two-lane Pro timeline height | 352 px | 352 px |
+| Timeline title-to-lane left edge drift | 0 px | 0 px |
+| Settings control alignment / slider width spread | 0 / 0 px | 0 / 0 px |
+| Body / player metric computed first family | Inter / Inter | Inter / Inter |
+| Self-hosted Inter response / rendered metric face | 200 / Inter | 200 / Inter |
+
+Live playback measured 60.0 moving canvas draws/s at 0.5×, 1× and 2×. Median draw intervals ranged from 16.6 to 16.7 ms. At 390, 1280, 1440 and 1920 px, the layout suite measured 0.000 px maximum slot movement and 0.000000 cumulative layout shift.
+
+The comparison dialog test covers selection with the pointer and keyboard, as well as focus returning to the invitation on dismissal. The dark strip in the previous release was part of the underlying **Add comparison** button. The button now stays hidden for the duration of the modal. The player test checks that selecting a shirt updates the picker and clearing it removes the highlight and card.
+
+[Measured values for all states](figures/round5/measurements.json) · [1280 px timeline](figures/round5/pro-timeline-1280.png) · [1440 px comparison dialog](figures/round5/compare-suggestions-1440.png) · [Expanded settings](figures/round5/pro-settings-expanded-1440.png) · [Player selection](figures/round5/player-card-1280.png) · [All 40 live screenshots](figures/round5/)
+
 ## Round 4 classroom release
 
 Version 14 uses two header rows. Both rows share the outside edges of the pitch grid. All five interactive targets are 32 px tall and vertically centered. The tutorial button measures 32 × 32 px with a 50% radius. [1280 px match view](figures/round4/simple-single-1280.png) · [1440 px match view](figures/round4/simple-single-1440.png)

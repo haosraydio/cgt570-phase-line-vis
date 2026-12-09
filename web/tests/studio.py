@@ -41,7 +41,22 @@ def check(browser, url, width):
     expect(page.locator(".lane")).to_have_count(2)
     rail_widths=page.locator(".lane-active").evaluate_all("(nodes)=>nodes.map(n=>parseFloat(n.style.width))")
     assert min(rail_widths)<100 and max(rail_widths)==100
+    toggle = page.locator(".transport-toggle")
+    expect(toggle).to_have_count(1)
+    expect(toggle).to_have_accessible_name("Play")
+    toggle.press("Space")
+    expect(toggle).to_have_accessible_name("Pause")
+    toggle.press("Space")
+    expect(toggle).to_have_accessible_name("Play")
     page.get_by_label("Shared time").fill("0.1")
+    # Both lanes share the same horizontal playhead; the label follows it.
+    heads = page.locator(".lane .cursor-mark")
+    expect(heads).to_have_count(2)
+    assert abs(heads.first.bounding_box()["x"] - heads.last.bounding_box()["x"]) <= 0.5
+    expect(page.get_by_label("Playback position")).to_have_text("3.0 s")
+    for mark in page.locator(".lane-meta .directory-mark img").all():
+        expect(mark).to_be_visible()
+        assert mark.evaluate("img=>img.naturalWidth > 0")
     for stamp in page.locator(".lane-meta span:last-child").all_text_contents():
         assert "H" in stamp and " s" in stamp
     page.get_by_role("button",name="% of clip",exact=True).click()

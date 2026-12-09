@@ -9,6 +9,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from browser import launch_browser
@@ -27,6 +28,7 @@ INVENTORY = r"""() => {
     const key = prop + '=' + value + ' on ' + describe(e);
     if (!issues.has(key)) issues.set(key, (e.textContent || '').trim().slice(0, 40));
   }
+  const smallMeta = '.story-competition,.fixture-details,.fixture-score,.match-meta,.result-count,.pick-fixture,.clip-stamp,.attribution,.pitch-actions output,.trim-control output,.lane-clock,.playhead-label,.anchor-mark,.axis-labels,.metric-scale,.metric-times';
   const nodes = document.querySelectorAll('body *');
   for (const e of nodes) {
     if (e.closest('[hidden],[inert],select, [aria-hidden=true][data-state=closed]') && e.tagName !== 'SELECT') continue;
@@ -40,6 +42,7 @@ INVENTORY = r"""() => {
       typeCounts[cs.fontSize] = (typeCounts[cs.fontSize] || 0) + 1;
       styles.add([cs.fontSize,cs.fontWeight,cs.lineHeight].join('/'));
       if (![12,13,14,16,20,24,32].includes(parseFloat(cs.fontSize))) flag(e,'font-size',cs.fontSize);
+      if (cs.fontSize === '12px' && !e.closest(smallMeta)) flag(e,'12px reading text',cs.fontSize);
       if (!['400','500','600'].includes(cs.fontWeight)) flag(e,'font-weight',cs.fontWeight);
       const leading = {12:16,13:20,14:20,16:24,20:24,24:32,32:36};
       if (parseFloat(cs.lineHeight) !== leading[parseFloat(cs.fontSize)]) flag(e,'line-height', cs.lineHeight);
@@ -66,8 +69,8 @@ INVENTORY = r"""() => {
   // Table/list rows and connected controls may touch. Auto-distributed free space
   // between toolbar actions is deliberate and is not a component gutter.
   const measuredGaps = new Set();
-  const stacks = '.entry,.studio,.directory-section,.comparison-invite,.setting-sections';
-  const columns = '.story-grid,.match-browser,.pitch-grid,.metric-grid';
+  const stacks = '.entry,.studio,.directory-section,.comparison-invite,.setting-column';
+  const columns = '.story-grid,.match-browser,.pitch-grid,.metric-grid,.setting-sections,.settings-selectors';
   for (const group of document.querySelectorAll(stacks + ',' + columns)) {
     const vertical = group.matches(stacks);
     const children = [...group.children].filter(e =>
@@ -189,11 +192,13 @@ def check_workspace(a, count):
     names = p.locator(".scoreboard .club-name").evaluate_all(
         "xs => xs.map(e => [getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight])"
     )
-    a.record("club names", names, names == [["16px", "600"]] * 2)
+    a.record("club names", names, names == [["16px", "500"]] * 2)
     score = p.locator(".score-box").evaluate(
-        "e => [getComputedStyle(e).fontSize, getComputedStyle(e).fontVariantNumeric]"
+        "e => { const s = getComputedStyle(e); return [s.fontSize,s.fontVariantNumeric,s.fontWeight,parseFloat(s.letterSpacing)]; }"
     )
-    a.record("score type", score, score[0] == "20px" and "tabular-nums" in score[1])
+    a.record("score type", score, score[:3] == ["20px", "tabular-nums", "600"] and score[3] < 0)
+    divider = p.locator(".scoreboard").evaluate("e=>getComputedStyle(e).boxShadow")
+    a.record("match bar has one divider", divider, divider.count("inset") == 1)
     a.record("match bar height", bar["height"], 56 <= bar["height"] <= 64)
     a.record("pitches top", grid["y"], abs(grid["y"] - 128) <= HALF_PIXEL)
     rails = [grid["x"], grid["x"] + grid["width"]]
@@ -281,6 +286,12 @@ def audit_guide(a):
 def audit_width(browser, width, url, folder):
     page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     errors = []
+    font_responses = []
+    def record_font(response):
+        path = urlsplit(response.url).path
+        if path.endswith(".woff2") and "inter-latin" in path:
+            font_responses.append([path, response.status])
+    page.on("response", record_font)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     a = Audit(page, width, folder)
@@ -357,6 +368,14 @@ def audit_width(browser, width, url, folder):
     dialog = page.get_by_role("dialog", name="Compare clips")
     expect(dialog).to_be_visible()
     a.snapshot("compare-suggestions")
+    opacity = page.locator(".comparison-invite").evaluate("e=>getComputedStyle(e).opacity")
+    a.record("invitation hidden beneath modal", opacity, opacity == "0")
+    recommendations = dialog.locator(".suggestion-list .pick-row")
+    assert recommendations.count() > 0
+    for row in recommendations.all():
+        expect(row).to_have_role("button")
+        expect(row.locator(".directory-mark")).to_be_visible()
+        expect(row.locator(".clip-reason")).to_be_visible()
     dw = box(dialog)["width"]
     a.record("dialog width", dw, 640 <= dw <= 720)
     close = dialog.get_by_role("button", name="Close clip browser")
@@ -404,7 +423,37 @@ def audit_width(browser, width, url, folder):
         handle.click(trial=True)
     trim.click()
     a.aligned("timeline after editing boundaries", box(page.locator(".studio-time"))["y"] + page.evaluate("scrollY"), timeline_y)
-    a.snapshot("pro-timeline", page.locator(".studio-time"))
+    timeline = page.locator(".studio-time")
+    toggle = timeline.locator(".transport-toggle")
+    expect(toggle).to_have_count(1)
+    expect(toggle).to_have_accessible_name("Play")
+    expect(timeline.locator(".lane-meta .directory-mark img")).to_have_count(2)
+    timeline.get_by_label("Shared time").fill("0.5")
+    expect(timeline.locator(".playhead-label")).to_have_text("15.0 s")
+    a.snapshot("pro-timeline", timeline)
+    ticks = timeline.locator(".axis-labels > span")
+    for tick in ticks.all():
+        expect(tick).to_have_css("font-size", "12px")
+        expect(tick).to_have_css("font-variant-numeric", "tabular-nums")
+        assert box(tick)["height"] <= box(timeline.locator(".axis-labels"))["height"] + HALF_PIXEL
+    label = box(timeline.locator(".playhead-label"))
+    for lane in timeline.locator(".lane").all():
+        rail, cursor = box(lane.locator(".lane-rail")), box(lane.locator(".cursor-mark"))
+        a.aligned("playhead center " + lane.get_attribute("data-side"), cursor["x"] + cursor["width"]/2, rail["x"] + rail["width"]/2, label["x"] + label["width"]/2)
+        assert rail["height"] == cursor["height"]
+        colors = lane.evaluate("""lane => {
+          const ctx = document.createElement('canvas').getContext('2d');
+          function rgb(selector, property) {
+            ctx.fillStyle = getComputedStyle(lane.querySelector(selector))[property];
+            ctx.fillRect(0,0,1,1);
+            return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);
+          }
+          return [rgb('.profile-fill','fill'),rgb('.profile-stroke','stroke')];
+        }""")
+        fill, stroke = colors
+        # Both audited lanes use Bayern's resolved blue. Test the painted result.
+        a.record("progression RGB " + lane.get_attribute("data-side"), colors, max(fill)-min(fill)>50 and sum(fill)>sum(stroke))
+    timeline.get_by_label("Shared time").fill("0")
     event_marks = page.locator(".lane .lane-mark:not(.event-turn)")
     mark_insets = event_marks.evaluate_all("xs=>[...new Set(xs.map(e=>getComputedStyle(e).bottom))]")
     a.record("event marker inset", mark_insets, mark_insets == ["4px"])
@@ -415,12 +464,27 @@ def audit_width(browser, width, url, folder):
         == "false"
     ):
         settings.get_by_role("button", name="Display settings", exact=True).click()
-    groups = settings.locator(".setting-sections .surface-head button[aria-expanded]")
+    groups = settings.locator(".settings-section .surface-head button[aria-expanded]")
     assert groups.count() >= 4
     for trigger in groups.all():
         if trigger.get_attribute("aria-expanded") == "false":
             trigger.click()
     a.snapshot("pro-settings-expanded", settings.get_by_role("button", name="Exposure", exact=True))
+    surfaces = settings.locator(".settings-section")
+    expect(surfaces).to_have_count(7)
+    for surface in surfaces.all():
+        style = surface.evaluate("e=>{const s=getComputedStyle(e); return [s.borderRadius,s.padding,s.backgroundColor]}")
+        a.record(surface.get_attribute("aria-label") + " surface", style,
+                 style[:2] == ["10px","16px"] and style[2] not in ("transparent","rgba(0, 0, 0, 0)","rgb(255, 255, 255)"))
+    for column in settings.locator(".setting-column, .settings-selector").all():
+        columns = column.locator(".setting-control:visible").evaluate_all("""cells => cells.map(cell => {
+            const input = cell.querySelector('button,select,input,[role="combobox"]');
+            return [cell.getBoundingClientRect().left, input.getBoundingClientRect().left];
+        })""")
+        if columns:
+            a.aligned("settings rail at " + str(round(columns[0][0],1)), *(x for pair in columns for x in pair))
+    sliders = settings.locator("input[type=range]:visible").evaluate_all("xs=>xs.map(e=>e.getBoundingClientRect().width)")
+    a.aligned("slider width spread", *sliders)
     rows = settings.locator(".setting-row:visible")
     widths = rows.evaluate_all("xs=>xs.map(e=>e.getBoundingClientRect().width)")
     a.record("maximum settings row width", max(widths), max(widths) <= 560 + HALF_PIXEL)
@@ -441,6 +505,26 @@ def audit_width(browser, width, url, folder):
     player = page.get_by_role("dialog")
     expect(player.get_by_text("Distance", exact=True)).to_be_visible()
     a.snapshot("player-card")
+    expect(player.get_by_role("button", name="Matches", exact=True)).to_have_count(0)
+    picker = page.get_by_label("Inspect player A", exact=True)
+    expect(picker.locator("option:checked")).to_contain_text(player.get_by_role("heading").first.inner_text())
+    cell = player.locator(".card-measures dd").first
+    families = [part.evaluate("e=>getComputedStyle(e).fontFamily") for part in (page.locator("body"), cell)]
+    a.record("body and data-cell font families", families, all(f.split(",")[0].strip() == "Inter" for f in families))
+    a.record("Inter font responses", font_responses, any(status == 200 for _,status in font_responses))
+    # Inspect the glyphs Chrome actually painted. A computed stack alone can hide a fallback.
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("DOM.enable")
+    cdp.send("CSS.enable")
+    root = cdp.send("DOM.getDocument")["root"]["nodeId"]
+    node = cdp.send("DOM.querySelector", {"nodeId":root, "selector":".card-measures dd"})["nodeId"]
+    fonts = cdp.send("CSS.getPlatformFontsForNode", {"nodeId":node})["fonts"]
+    painted = [f["familyName"] for f in fonts if f["isCustomFont"] and f["glyphCount"] > 0]
+    a.record("rendered data-cell fonts", painted, any("Inter" in name for name in painted))
+    cdp.detach()
+    picker.select_option(label="Clear selection")
+    expect(player).to_have_count(0)
+    expect(picker).to_have_value("")
     a.record("console errors", errors, not errors)
     page.close()
     return a
