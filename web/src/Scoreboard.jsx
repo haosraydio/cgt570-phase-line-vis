@@ -1,5 +1,9 @@
 import React, { useState } from "react";
 
+const matchDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+
 function Club({ name, file, away }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -51,7 +55,7 @@ export default function Scoreboard({ fixture }) {
         <span>
           {fixture?.competition || fixture?.match || "Match analysis"}
         </span>
-        {fixture?.date && <time dateTime={fixture.date}>{fixture.date}</time>}
+        {fixture?.date && <time dateTime={fixture.date}>{matchDate.format(new Date(fixture.date))}</time>}
       </p>
     </div>
   );

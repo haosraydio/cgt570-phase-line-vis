@@ -28,11 +28,20 @@
 .display-card .surface-body .surface-body {
   padding: 0 0 var(--s2);
 }
+.display-card {
+  container-type: inline-size;
+}
+.setting-sections .surface-body {
+  display: grid;
+  grid-template-columns: minmax(0, 560px);
+  column-gap: var(--s5);
+}
 .setting-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   height: 40px;
+  width: min(100%, 560px);
   gap: var(--s3);
   box-shadow: inset 0 -1px #ebefed;
 }
@@ -83,8 +92,14 @@
 }
 .settings-selectors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
-  gap: var(--s4);
+  grid-template-columns: minmax(0, 560px);
+  gap: var(--s3) var(--s5);
+}
+@container (min-width: 920px) {
+  .setting-sections .surface-body,
+  .settings-selectors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .settings-selector {
   min-width: 0;

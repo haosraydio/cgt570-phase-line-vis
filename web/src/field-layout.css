@@ -11,23 +11,64 @@
   align-items: center;
   gap: var(--s2);
   min-height: 0;
-  height: 40px;
+  height: 48px;
   border-bottom: 0;
 }
 .workspace-nav .back {
+  margin: 0;
+  padding-inline: var(--s2);
+  font-size: var(--t14);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+.workspace-nav .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
   margin-right: auto;
+  color: var(--ink);
+  font-size: var(--t16);
+  line-height: var(--leading-title);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.workspace-nav .brand::before {
+  content: "";
+  height: 16px;
+  border-left: 1px solid var(--border);
+}
+.workspace-nav :is(.brand, .ui-button), .workspace-nav .mode-switch {
+  height: 32px;
+  min-height: 32px;
+}
+.workspace-nav .mode-switch {
+  gap: 0;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.workspace-nav .mode-switch .ui-button {
+  padding-inline: var(--s3);
+}
+.workspace-nav .mode-switch [aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px #9eafa5, 0 1px 2px #18342512;
+}
+.workspace-nav .guide-button {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .scoreboard {
   display: grid;
   place-content: center stretch;
   gap: var(--s1);
-  height: 64px;
+  height: 56px;
   min-width: 0;
   padding: var(--s1) var(--s3);
   border: 0;
-  border-radius: var(--radius-card, 10px);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  background: #f5f7f6;
+  border-radius: 0;
+  box-shadow: inset 0 1px var(--border), inset 0 -1px var(--border);
+  background: white;
 }
 .scoreboard h1 {
   display: grid;
@@ -35,7 +76,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--s3);
   width: 100%;
-  height: 32px;
+  height: 24px;
   max-width: none;
   margin: 0;
 }
@@ -66,16 +107,16 @@
   text-align: left;
 }
 .scoreboard .crest-well {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 .scoreboard .score-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 72px;
-  padding: var(--s1) var(--s2);
-  background: #e3eae5;
+  min-width: 64px;
+  padding: 0 var(--s2);
+  background: transparent;
   color: #17372c;
   font-family: inherit;
   font-weight: 500;
@@ -177,6 +218,7 @@
   background: #edf1ef;
   color: #263b33;
   font-size: var(--t13);
+  line-height: var(--leading-body);
   font-weight: 600;
   box-shadow: inset 0 -3px var(--team-ink, #536259);
 }
@@ -219,8 +261,8 @@
   align-items: baseline;
   justify-self: end;
   width: auto;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
 }
 .studio .formation-estimate strong {
   font: inherit;
@@ -309,8 +351,8 @@
   color: var(--muted);
   white-space: nowrap;
   font-family: inherit;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   font-weight: 400;
 }
 .studio .pitch-legend button[aria-pressed="true"] {
@@ -337,6 +379,8 @@
 }
 .opponent-key {
   display: inline-flex;
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   align-items: center;
   gap: var(--s1);
   min-width: 0;
@@ -379,14 +423,14 @@
 }
 .possession-readout dt {
   color: var(--muted);
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
 }
 .possession-readout dd {
   margin: 0;
   font-size: var(--t13);
   font-weight: 500;
-  line-height: var(--leading-label);
+  line-height: var(--leading-body);
 }
 .studio .pitch-inspection .playerselect {
   flex: 1;
@@ -403,8 +447,8 @@
 }
 .studio .selected-roster button {
   min-height: 24px;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   font-weight: 500;
   border-radius: var(--radius-control);
 }
@@ -412,13 +456,14 @@
   display: none;
 }
 @media (max-width: 700px) {
-  .workspace-nav {
-    height: 40px;
-  }
+  .workspace-nav .brand { gap: var(--s2); }
+  .workspace-nav .mode-switch .ui-button { padding-inline: var(--s2); }
+  .workspace-nav .back { padding-inline: var(--s1); }
   .scoreboard {
     padding-inline: var(--s2);
   }
   .scoreboard h1 {
+    height: 24px;
     gap: var(--s2);
   }
   .scoreboard .score-club,
@@ -426,9 +471,11 @@
     gap: var(--s1);
   }
   .scoreboard .score-club .club-name {
-    font-size: var(--t12);
-    line-height: var(--leading-label);
-    max-height: 48px;
+    font-size: var(--t13);
+    line-height: var(--leading-body);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .scoreboard .crest-well {
     width: 24px;
@@ -437,7 +484,7 @@
   .scoreboard .score-box {
     min-width: 48px;
     font-size: var(--t16);
-    line-height: var(--leading-body);
+    line-height: var(--leading-title);
   }
   .studio .pitch-card .match-panel {
     padding: var(--s2);
@@ -456,7 +503,7 @@
   }
   .studio .team-key .focal-side {
     font-size: var(--t13);
-    line-height: var(--leading-label);
+    line-height: var(--leading-body);
   }
   .pitch-actions {
     height: 32px;
@@ -498,10 +545,26 @@
 .pitch-legend .depth-abbr {
   display: none;
 }
-.pitch-inspection .trim-control {
-  position: relative;
-  width: auto;
-  flex: none;
+/* Inspecting a player and trimming the clip use the same fixed editing rail. */
+.studio.pro .pitch-inspection:has(.trim-control) {
+  display: grid;
+  grid-template-areas: "editor toggle";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.trim-control,
+.trim-control > [data-state] {
+  display: contents;
+}
+.pitch-inspection .playerselect,
+.trim-control .ui-reveal {
+  grid-area: editor;
+}
+.pitch-inspection:has(.trim-control [aria-expanded="true"]) .playerselect,
+.trim-control .ui-reveal[data-state="closed"] {
+  visibility: hidden;
+}
+.trim-control .surface-head {
+  grid-area: toggle;
 }
 .trim-control .surface-head,
 .trim-control .surface-head h2 button {
@@ -514,22 +577,11 @@
   font-size: var(--t13);
   font-weight: 500;
 }
-.trim-control .ui-reveal {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--s1));
-  z-index: 3;
-  width: min(224px, 100% + 80px);
-  background: white;
-  border-radius: var(--radius-card);
-  box-shadow:
-    inset 0 0 0 1px var(--border),
-    var(--elevation-dialog);
-}
 .trim-control .surface-body {
   display: grid;
-  gap: var(--s2);
-  padding: var(--s3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  padding: 0;
 }
 .trim-control label {
   display: grid;
@@ -542,12 +594,24 @@
   grid-row: 2;
   min-width: 0;
   width: 100%;
+  margin: 0;
+}
+.trim-control input:focus-visible {
+  outline-offset: -2px;
 }
 .trim-control output {
   grid-column: 2;
   grid-row: 1;
 }
 @media (max-width: 700px) {
+  .trim-control .surface-body {
+    gap: var(--s2);
+  }
+  .studio.pro .pitch-inspection:has(.trim-control) {
+    grid-template-areas: "editor" "toggle";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 32px;
+  }
   .studio .pitch-legend {
     flex-direction: column;
     justify-content: start;

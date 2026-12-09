@@ -27,7 +27,7 @@ import { forNewClip, groupClip, requestedCount } from "./formations";
 import { stories } from "./stories";
 import FormationEditor from "./FormationEditor";
 import Panel from "./Panel";
-import Landing from "./Landing";
+import Landing, { Brand } from "./Landing";
 import Tutorial from "./Tutorial";
 import Card, { Disclosure } from "./Card";
 import CompareSlot, { comparisonIndex } from "./CompareSlot";
@@ -514,10 +514,11 @@ function Analysis({
   return (
     <main className={"studio " + (pro ? "pro" : "simple")}>
       <header className="studio-header">
-        <div className="workspace-nav">
+        <nav className="workspace-nav" aria-label="Analysis navigation">
           <Button className="back" onClick={onMatches}>
             ← Matches
           </Button>
+          <Brand onHome={onMatches} />
           <SegmentedControl className="mode-switch" label="Workspace mode" value={pro} onChange={switchMode}
             options={[{value:false,label:"Simple"},{value:true,label:"Pro"}]} />
           <IconButton
@@ -531,7 +532,7 @@ function Analysis({
           >
             ?
           </IconButton>
-        </div>
+        </nav>
         <Scoreboard fixture={fixtures[0]} />
       </header>
       <div className="pitch-grid">

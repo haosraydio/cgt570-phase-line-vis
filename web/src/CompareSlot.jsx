@@ -213,6 +213,13 @@ export default function CompareSlot({ index, anchor, pick, pro }) {
   }
   return (
     <div className="compare-empty">
+      <svg className="vacant-field" viewBox="0 0 68 105" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" strokeWidth=".35">
+          <rect x="1" y="1" width="66" height="103" />
+          <path d="M1 52.5h66 M14 1v16h40V1 M25 1v5h18V1 M14 104V88h40v16 M25 104v-5h18v5" />
+          <circle cx="34" cy="52.5" r="9" />
+        </g>
+      </svg>
       <div className="comparison-invite">
         <div className="compare-slot-heading"><span className="empty-pitch-key" aria-hidden="true">B</span><SectionHeading>Comparison</SectionHeading></div>
         {first && <div className="recommend-preview">

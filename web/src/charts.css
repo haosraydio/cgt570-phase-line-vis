@@ -122,8 +122,8 @@
 }
 .lane-meta .lane-phase {
   color: var(--muted);
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
 }
 .lane-meta .lane-clock {
   font-family: var(--mono);
@@ -137,8 +137,8 @@
 .lane-meta .ui-select {
   margin-left: auto;
   width: 112px;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
 }
 .lane-meta > :has(.event-jump) {
   margin-left: auto;
@@ -153,7 +153,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: var(--leading-label);
   width: 24px;
   height: 20px;
   border-radius: var(--radius-control);
@@ -161,8 +160,8 @@
   background: color-mix(in srgb, var(--clip-color) 12%, white);
   border-bottom: 2px solid var(--clip-color);
   font-family: inherit;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -201,7 +200,7 @@
 .studio-time .lane-mark {
   position: absolute;
   z-index: 1;
-  bottom: 3px;
+  bottom: var(--s1);
   width: 2px;
   height: 8px;
   border: 0;
@@ -218,7 +217,6 @@
 .studio-time .event-turn {
   width: 7px;
   height: 7px;
-  bottom: 4px;
   background: #9b4c04;
   transform: rotate(45deg);
   outline: 1px solid #fff;
@@ -271,8 +269,8 @@
   height: 16px;
 }
 .timeline-key {
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
   color: var(--muted);
   margin-top: var(--s2);
   display: flex;
@@ -339,7 +337,7 @@
   white-space: nowrap;
 }
 .metric-cell .readings strong .reading-side {
-  line-height: var(--leading-label);
+  line-height: var(--leading-body);
   align-self: center;
 }
 .metric-cell .readings .reading-unit {
@@ -415,6 +413,7 @@
   }
   .metric-cell .readings strong {
     font-size: var(--t20);
+    line-height: var(--leading-title);
   }
   .metric-plot {
     grid-template-rows: 80px auto;
@@ -439,8 +438,8 @@
   height: 24px;
   min-height: 24px;
   padding-block: 0;
-  font-size: var(--t12);
-  line-height: var(--leading-label);
+  font-size: var(--t13);
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 700px) {

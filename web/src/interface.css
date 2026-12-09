@@ -8,8 +8,12 @@
 :where(h2) { font-size: var(--t20); line-height: var(--leading-title); }
 :where(h3) { font-size: var(--t16); line-height: var(--leading-title); }
 :where(strong,b) { font-weight: 600; }
-:where(small,.note,.fixture-details,.story-competition,.result-count,.clip-stamp,.match-meta) {
+:where(small,.fixture-details,.story-competition,.result-count,.clip-stamp,.match-meta) {
   font-size: var(--t12); line-height: var(--leading-label); color: var(--muted);
+}
+/* Keep instructions and clip recommendations at reading size. */
+:where(.drawer .note,.recommend-preview small,.pick-row small) {
+  font-size: var(--t13); line-height: var(--leading-body); color: var(--muted);
 }
 :where(button,select,input) { font: inherit; letter-spacing: normal; font-variant-numeric: tabular-nums; }
 :where(button,select,input:not([type=checkbox],[type=range]),.ui-chip,.mark-initials) { border-radius: var(--radius-control); }
@@ -82,7 +86,7 @@
 .team-directory { padding-right: 16px; }
 .fixture-heading { min-height: var(--leading-title); }
 .team-list { max-height: none; min-height: 0; overflow: visible; margin-top: 8px; }
-.team-list h3 { margin: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; min-height: 32px; padding: 4px 8px; }
+.team-list h3 { margin: 0; background: transparent; color: var(--muted); font-size: var(--t13); line-height: var(--leading-body); font-weight: 500; min-height: 32px; padding: 4px 8px; }
 .team-list button { min-height: 32px; border: 0; border-radius: var(--radius-control); box-shadow: none; background-color: white; font-weight: 400; }
 .team-list button:hover { background-color: var(--quiet); }
 .team-list button[aria-pressed=true] { background: #e6f0e9; color: var(--forest); box-shadow: none; font-weight: 600; }
@@ -144,21 +148,30 @@
   .match-browser { column-gap: var(--s3); }
 }
 .compare-empty {
-  display: block; align-self: start; justify-items: stretch; padding: 0; text-align: left;
+  position: relative; display: grid; align-self: stretch; place-items: center;
+  padding: var(--s4); text-align: left; min-width: 0;
   background: #f7f9f7; border: 0; box-shadow: inset 0 0 0 1px var(--border), var(--elevation-card);
 }
-.comparison-invite { display: grid; width: 100%; margin: 0; max-width: none; justify-items: stretch; gap: 16px; padding: 16px; }
+.vacant-field { position: absolute; inset: var(--s3); width: calc(100% - 32px); height: calc(100% - 32px); color: #dce5dd; pointer-events: none; }
+.comparison-invite {
+  position: relative; display: grid; width: 100%; max-width: 344px; min-width: 0;
+  justify-items: stretch; gap: var(--s3); margin: 0; padding: var(--s4);
+  border-radius: var(--radius-card); background: white;
+  box-shadow: inset 0 0 0 1px var(--border), var(--elevation-card);
+}
+.catalog-tools + .result-count { margin-block: var(--s3) var(--s2); }
 .compare-slot-heading,.compare-slot-actions,.recommend-times { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .compare-slot-heading h2 { font-size: var(--t16); line-height: var(--leading-title); }
 .empty-pitch-key { margin: 0; height: 24px; width: 24px; border-radius: var(--radius-control); font-size: var(--t13); }
-.recommend-preview { display: grid; gap: 4px; padding: 16px; border-radius: var(--radius-control); background: #e9efea; }
-.recommend-label { font-size: var(--t12); line-height: var(--leading-label); font-weight: 500; color: var(--muted); }
+.recommend-preview { display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--border); }
+.recommend-label { font-size: var(--t13); line-height: var(--leading-body); font-weight: 500; color: var(--muted); }
 .recommend-preview h3 { font-size: var(--t20); }
 .recommend-times { font-size: var(--t13); }
 .recommend-preview small { margin-top: 4px; }
 .compare-slot-actions > button:first-child { background: var(--forest); color: #fff; border-color: var(--forest); }
 @media(max-width:700px) {
- .comparison-invite { padding: 8px; gap: 8px; }
- .recommend-preview { padding: 8px; }
+ .compare-empty, .comparison-invite { padding: var(--s2); }
+ .comparison-invite { gap: var(--s2); }
+ .recommend-preview { padding-top: var(--s2); }
  .recommend-preview h3 { font-size: var(--t16); }
 }
