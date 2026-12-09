@@ -48,16 +48,13 @@ export default function Panel({
       (clip.groupNote ? " · " + clip.groupNote : "") +
       (!frame.p.some(Boolean) ? " · Tracking unavailable at this time" : "")
     : "";
-  const phase = side + " / " + (clip?.label || "—");
+  const phase = clip?.label || "—";
   const valid = selected.filter((i) => clip?.players[i]);
   return (
     <article aria-label={"Pitch " + side} className="match-panel">
       <div className="sectionhead panel-head">
-        <div>
-          <small title={phase}>{phase}</small>
-          <h2 title={clip?.team}>{clip?.team || "—"}</h2>
-        </div>
-        <output title="Half and match recording time at the current cursor.">
+        <h3 title={phase}>{phase}</h3>
+        <output title="Half and match recording time at the current cursor." style={{ visibility: clip ? "visible" : "hidden" }}>
           {clip
             ? "H" + clip.half + " " + clock(clip.start + cursor * clip.duration)
             : "—"}
@@ -74,6 +71,7 @@ export default function Panel({
               <span
                 key={name}
                 title={(own ? "Focal team · " : "Opponent · ") + name}
+                className={own ? "focal-side" : "other-side"}
                 style={{ "--team-ink": color }}
               >
                 <i
@@ -86,22 +84,25 @@ export default function Panel({
             ),
         )}
       </div>
-      <StateReadout {...{ clip, cursor }} />
-      <div
-        className="direction"
-        title={
-          direction + ". The focal team attacks toward the top on this pitch."
-        }
-      >
-        {direction}
+      <div className="pitch-fixture" title={fixture?.match}>
+        {[fixture?.competition || fixture?.match, fixture?.date].filter(Boolean).join(" · ")}
       </div>
-      <div
-        className="formation-estimate"
-        aria-label={"Estimated clip shape " + side}
-        title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently."
-      >
-        <span>Est. shape</span>
-        <strong>{clip ? clip.detectedFormation || "Unresolved" : "—"}</strong>
+      <StateReadout {...{ clip, cursor }} />
+      <div className="field-meta">
+        <div
+          className="formation-estimate"
+          aria-label={"Estimated clip shape " + side}
+          title="Closest standard formation across this full clip, using ten outfield positions. Auto and manual lines can group players differently."
+        >
+          <span>Est. shape</span>
+          <strong>{clip ? clip.detectedFormation || "Unresolved" : "—"}</strong>
+        </div>
+        <div
+          className="direction"
+          title={direction + ". The focal team attacks toward the top on this pitch."}
+        >
+          {direction}
+        </div>
       </div>
       <div className="pitch-slot">
         {clip ? (
@@ -117,28 +118,18 @@ export default function Panel({
         )}
       </div>
       <div className="marker-key" aria-label={"Marker legend " + side}>
-        {clip?.players.some((p, i) => p.keeper && drawn(i)) && (
-          <span title="The square marks the goalkeeper.">
-            <i className="keeper-symbol" />
-            Keeper
-          </span>
-        )}
-        {clip?.players.some((p, i) => p.id === frame.carrier && drawn(i)) && (
-          <span title="The pennant marks the player carrying the ball.">
-            <i className="carrier-symbol" />
-            Carrier
-          </span>
-        )}
+        <span title="The square marks the goalkeeper.">
+          <i className="keeper-symbol" />Keeper
+        </span>
+        <span title="The triangle marks the player carrying the ball.">
+          <i className="carrier-symbol" />Carrier
+        </span>
+        <span title="The small circle marks the ball.">
+          <i className="ball-symbol" />Ball
+        </span>
         {frame?.det?.some((d, i) => d === false && drawn(i)) && (
           <span title="Broadcast-extrapolated player position">
-            <i className="estimate-symbol" />
-            Estimated
-          </span>
-        )}
-        {options.ball && frame?.b && (
-          <span title="Current ball position">
-            <i className="ball-symbol" />
-            Ball
+            <i className="estimate-symbol" />Estimated
           </span>
         )}
         {valid.some(drawn) && (
@@ -160,7 +151,7 @@ export default function Panel({
         <span className="attribution" title={disclosure}>
           {disclosure}
         </span>
-        <span title="Duration of the visible clip in seconds">
+        <span title="Duration of the visible clip in seconds" style={{ visibility: clip ? "visible" : "hidden" }}>
           {clip ? clip.duration.toFixed(1) + " s" : "—"}
         </span>
       </footer>

@@ -96,8 +96,7 @@ export function urlView() {
 export function readView(library, input = urlView()) {
   const { catalog, matches, examples, recovery } = library;
   const source = Object.hasOwn(examples, input.source) ? input.source : "IDSSE";
-  const rows = catalog.filter((r) => r.source === source),
-    ms = matches.filter((m) => m.source === source);
+
   const options = { ...defaults };
   for (const k of Object.keys(defaults))
     if (k !== "teamColors" && validSetting(k, input.options?.[k]))
@@ -107,6 +106,12 @@ export function readView(library, input = urlView()) {
     const saved = input.slots?.[i],
       filters = filtersFor(saved?.id ?? fallback, catalog);
     const f = saved?.filters;
+    const slotSource =
+      catalog.find((r) => r.id === saved?.id)?.source ||
+      matches.find((m) => m.key === f?.match)?.source ||
+      source;
+    const ms = matches.filter((m) => m.source === slotSource);
+    const rows = catalog.filter((r) => r.source === slotSource);
     if (f) {
       for (const [k, values] of Object.entries({
         match: ms.map((m) => m.key),
@@ -152,7 +157,7 @@ export function readView(library, input = urlView()) {
     };
   });
   const stored = input.options ?? {};
-  const selectedRows = slots.map((s) => rows.find((r) => r.id === s.id));
+  const selectedRows = slots.map((s) => catalog.find((r) => r.id === s.id));
   const first = selectedRows[0];
   if (first) {
     // Old spacing counted stored frames; migrate using the first pitch as reference.
@@ -193,7 +198,7 @@ export function readView(library, input = urlView()) {
   const overrides = {};
   const validHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
   const keys = selectedRows.map((r) => r?.matchKey);
-  const legacy = teamAssignments(ms, ...keys);
+  const legacy = teamAssignments(matches, ...keys);
   for (const m of allMatches) {
     for (const [name, id] of Object.entries(m.teamKeys)) {
       const oldColor =

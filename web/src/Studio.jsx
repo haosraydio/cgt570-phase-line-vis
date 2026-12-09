@@ -1,96 +1,24 @@
-import React, { useMemo, useRef } from "react";
-import { clock } from "./data";
+import React, { useMemo } from "react";
+import { clock, lineNames } from "./data";
+import "./charts.css";
 import { geometry } from "./Metrics";
 import Card from "./Card";
 
 export const speeds = [0.25, 0.5, 1, 1.5, 2, 3, 4];
-export function recommendations(anchor, rows, unavailable) {
-  if (!anchor) return [];
-  return rows
-    .filter(
-      (r) =>
-        r.matchKey === anchor.matchKey &&
-        r.id !== anchor.id &&
-        !unavailable?.includes(r.id),
-    )
-    .map((row) => {
-      const same = row.label === anchor.label;
-      const rank =
-        same && row.team === anchor.team && row.half !== anchor.half
-          ? 0
-          : same && row.team !== anchor.team
-            ? 1
-            : 2;
-      return {
-        row,
-        rank,
-        reason: [
-          "Same team and phase in the other half",
-          "Opponent in the same phase",
-          "Closest available duration",
-        ][rank],
-      };
-    })
-    .sort(
-      (a, b) =>
-        a.rank - b.rank ||
-        Math.abs(a.row.duration - anchor.duration) -
-          Math.abs(b.row.duration - anchor.duration) ||
-        a.row.start - b.row.start,
-    );
+
+function eventSymbol(text) {
+  if (/largest/i.test(text)) return "turn";
+  if (/shot|^goal$/i.test(text)) return "shot";
+  if (/pass/i.test(text)) return "pass";
+  return "event";
 }
-export function CompareSlot({ items, pick, pro }) {
-  const dialog = useRef(null);
-  const first = items[0];
-  return (
-    <div className="compare-empty">
-      <div>
-        <h2>Add a comparison</h2>
-        {first && (
-          <>
-            <p>
-              {first.row.team} · {first.row.label}
-            </p>
-            <small>
-              H{first.row.half} {clock(first.row.start)} · {first.reason}
-            </small>
-          </>
-        )}
-        <button
-          disabled={!first}
-          onClick={() => (pro ? dialog.current.showModal() : pick(first.row))}
-        >
-          + Add comparison
-        </button>
-        {!first && <small>No second clip in this fixture.</small>}
-      </div>
-      <dialog ref={dialog} className="clip-picker">
-        <div className="surface-head">
-          <h2>Compare clips</h2>
-          <button onClick={() => dialog.current.close()}>Close</button>
-        </div>
-        {items.map(({ row, reason }) => (
-          <button
-            key={row.id}
-            className="pick-row"
-            onClick={() => {
-              dialog.current.close();
-              pick(row);
-            }}
-          >
-            <strong>
-              {row.team} · {row.label}
-            </strong>
-            <span>
-              H{row.half} {clock(row.start)} · {row.duration.toFixed(1)} s
-            </span>
-            <small>{reason}</small>
-          </button>
-        ))}
-      </dialog>
-    </div>
-  );
-}
+const symbolLabels = {
+  event: "Event",
+  pass: "Pass",
+  shot: "Shot / goal",
+  turn: "Back-line step",
+};
+
 function laneData(c) {
   const marks = c.events.map((e) => ({
     t: (e.f - c.startFrame) / c.hz,
@@ -98,22 +26,18 @@ function laneData(c) {
   }));
   const hasPass = c.events.some((e) => /pass/i.test(e.type));
   const teams = new Map(c.players.map((p) => [p.id, p.team]));
-  const paths = [];
-  let line = "",
+  // Each run is independent. Missing ball positions break both stroke and fill.
+  const runs = [];
+  let run = [],
     previous,
     biggest = 0,
     turn;
   for (const f of c.frames) {
     const t = (f.id - c.startFrame) / c.hz;
-    if (f.b)
-      line +=
-        (line ? " L" : "M") +
-        (100 * t) / c.duration +
-        "," +
-        (20 - (34 * f.b[0]) / c.size[0]);
-    else if (line) {
-      paths.push(line);
-      line = "";
+    if (f.b) run.push([(100 * t) / c.duration, 20 - (36 * f.b[0]) / c.size[0]]);
+    else if (run.length) {
+      runs.push(run);
+      run = [];
     }
     if (previous) {
       if (
@@ -121,136 +45,175 @@ function laneData(c) {
         f.carrier &&
         previous.carrier &&
         f.carrier !== previous.carrier &&
-        teams.get(f.carrier) &&
+        teams.has(f.carrier) &&
         teams.get(f.carrier) === teams.get(previous.carrier)
       ) {
         marks.push({ t, text: "Possible pass · inferred from carrier change" });
       }
-      for (const field of ["possession", "carrier"])
-        if (f[field] && previous[field] && f[field] !== previous[field])
+      for (const field of ["possession", "carrier"]) {
+        if (f[field] && previous[field] && f[field] !== previous[field]) {
           marks.push({
             t,
             text:
-              field === "carrier"
-                ? "Carrier change" + (f.estimated ? " · inferred" : "")
-                : "Possession change",
+              field === "possession"
+                ? "Possession change"
+                : "Carrier change" + (f.estimated ? " · inferred" : ""),
           });
+        }
+      }
       const players = c.groups[0].filter((i) => f.p[i] && previous.p[i]);
-      const shift = Math.abs(
-        players.reduce((sum, i) => sum + f.p[i][0] - previous.p[i][0], 0) /
-          players.length,
-      );
-      if (shift > biggest) {
-        biggest = shift;
-        turn = t;
+      if (players.length) {
+        const shift = Math.abs(
+          players.reduce((s, i) => s + f.p[i][0] - previous.p[i][0], 0) /
+            players.length,
+        );
+        if (shift > biggest) {
+          biggest = shift;
+          turn = t;
+        }
       }
     }
     previous = f;
   }
-  if (line) paths.push(line);
+  if (run.length) runs.push(run);
   if (turn != null)
     marks.push({ t: turn, text: "Largest back-line step · inferred" });
-  if (c.anchor) marks.push({ t: c.anchor.t, text: "Recovery" });
-  return { paths, marks };
+  return { runs, marks: marks.sort((a, b) => a.t - b.t) };
 }
-function Lane({ clip, span, cursor, seek, pro, color, side, phases }) {
-  const data = useMemo(() => laneData(clip), [clip]);
+const pathFor = (points) =>
+  "M" + points.map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" L");
+function fillFor(points, bottom) {
+  return pathFor(points) + " V" + bottom + " H" + points[0][0] + " Z";
+}
+const BallProfile = React.memo(function BallProfile({ runs, dashed }) {
+  return (
+    <svg
+      viewBox="0 0 100 40"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Ball position along the pitch, with the attacking goal at the top"
+    >
+      {runs.map((points, i) => (
+        <g key={i}>
+          <path d={fillFor(points, 40)} fill="currentColor" opacity=".16" />
+          <path
+            d={pathFor(points)}
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeDasharray={dashed ? "5 3" : undefined}
+            vectorEffect="non-scaling-stroke"
+            fill="none"
+          />
+        </g>
+      ))}
+    </svg>
+  );
+});
+function stamp(fraction, duration, percent, recovery) {
+  if (percent) return Math.round(fraction * 100) + "%";
+  const seconds = +(fraction * duration - (recovery ? 5 : 0)).toFixed(1);
+  return (
+    (recovery && seconds > 0 ? "+" : "") +
+    String(seconds).replace("-", "−") +
+    " s"
+  );
+}
+function Lane({ clip, data, span, cursor, seek, pro, color, side, phases }) {
   const local = Math.min(1, cursor / span);
   return (
-    <div className="lane">
-      <b>{side}</b>
-      <div>
-        <div className="lane-meta">
-          <span>{clip.label}</span>
-          <span>
-            H{clip.half} {clock(clip.start + local * clip.duration)} ·{" "}
-            {clip.duration.toFixed(1)} s
-          </span>
-        </div>
-        <div className="lane-rail">
-          <div
-            className="lane-active"
-            style={{ width: span * 100 + "%", color }}
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              seek((span * (e.clientX - r.left)) / r.width);
+    <div className="lane" style={{ "--clip-color": color }}>
+      <div className="lane-meta">
+        <b className="clip-letter">{side}</b>
+        <strong title={clip.team}>{clip.team}</strong>
+        <span className="lane-phase">{clip.label}</span>
+        {pro && data.marks.length > 0 && (
+          <select
+            className="event-jump"
+            aria-label={"Jump to event on pitch " + side}
+            value=""
+            onChange={(e) => {
+              if (e.target.value !== "")
+                seek(
+                  (span * data.marks[Number(e.target.value)].t) / clip.duration,
+                );
             }}
           >
-            <svg
-              viewBox="0 0 100 40"
-              preserveAspectRatio="none"
-              aria-label="Ball progression toward the attacking goal"
-            >
-              {data.paths.map((p, i) => (
-                <path
-                  key={i}
-                  d={p}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
-            {pro &&
-              phases &&
-              !clip.anchor &&
-              clip.phases.map((phase, i) => (
-                <span
-                  key={i}
-                  className="phase-span"
-                  style={{
-                    left:
+            <option value="">Events ({data.marks.length})</option>
+            {data.marks.map((mark, i) => (
+              <option value={i} key={i}>
+                {clock(clip.start + mark.t)} · {mark.text}
+              </option>
+            ))}
+          </select>
+        )}
+        <span className="lane-clock">
+          H{clip.half} {clock(clip.start + local * clip.duration)} ·{" "}
+          {clip.duration.toFixed(1)} s
+        </span>
+      </div>
+      <div className="lane-rail">
+        <div
+          className="lane-active"
+          style={{ width: span * 100 + "%", color }}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            seek((span * (e.clientX - r.left)) / r.width);
+          }}
+        >
+          <BallProfile runs={data.runs} dashed={side === "B"} />
+          {pro &&
+            phases &&
+            !clip.anchor &&
+            clip.phases.map((phase, i) => (
+              <span
+                key={i}
+                className="phase-span"
+                style={{
+                  left:
+                    100 *
                       Math.max(
                         0,
                         (phase.a - clip.startFrame) /
                           (clip.endFrame - clip.startFrame),
-                      ) *
-                        100 +
-                      "%",
-                    width:
-                      ((Math.min(phase.b, clip.endFrame) -
-                        Math.max(phase.a, clip.startFrame)) /
-                        (clip.endFrame - clip.startFrame)) *
-                        100 +
-                      "%",
-                    background:
-                      phase.team === clip.team ? "#477855" : "#786889",
-                  }}
-                  title={phase.name + " · " + (phase.team || clip.team)}
-                />
-              ))}
-            {pro &&
-              data.marks.map(({ t, text }, i) => (
-                <i
-                  key={i}
-                  className={
-                    "lane-mark" +
-                    (text.includes("Largest")
-                      ? " turning-point"
-                      : /shot/i.test(text)
-                        ? " shot-mark"
-                        : "")
-                  }
-                  style={{ left: (100 * t) / clip.duration + "%" }}
-                  title={clock(clip.start + t) + " · " + text}
-                />
-              ))}
-            {clip.anchor && (
-              <b
-                className="anchor-mark"
-                title={clip.anchor.kind + " · " + clip.team}
-              >
-                0
-              </b>
-            )}
-            <i className="cursor-mark" style={{ left: local * 100 + "%" }} />
-          </div>
+                      ) +
+                    "%",
+                  width:
+                    (100 *
+                      (Math.min(phase.b, clip.endFrame) -
+                        Math.max(phase.a, clip.startFrame))) /
+                      (clip.endFrame - clip.startFrame) +
+                    "%",
+                  background:
+                    phase.team === clip.team ? "currentColor" : "#655974",
+                }}
+                title={phase.name + " · " + (phase.team || clip.team)}
+              />
+            ))}
+          {pro &&
+            data.marks.map(({ t, text }, i) => (
+              <i
+                key={i}
+                className={"lane-mark event-" + eventSymbol(text)}
+                style={{ left: (100 * t) / clip.duration + "%" }}
+                title={clock(clip.start + t) + " · " + text}
+              />
+            ))}
+          {clip.anchor && (
+            <b
+              className="anchor-mark"
+              style={{ left: (100 * clip.anchor.t) / clip.duration + "%" }}
+              title={clip.anchor.kind + " · " + clip.team}
+            >
+              0
+            </b>
+          )}
         </div>
+        <i className="cursor-mark" style={{ left: 100 * cursor + "%" }} />
       </div>
     </div>
   );
 }
+
 export function Transport({
   clips,
   spans,
@@ -266,10 +229,23 @@ export function Transport({
   recovery,
   percent,
   phases,
+  alignment,
 }) {
-  const first = clips[0];
+  const lanes = useMemo(
+    () => clips.map((c) => c && laneData(c)),
+    [clips[0], clips[1]],
+  );
+  const symbols = useMemo(
+    () =>
+      new Set(
+        lanes.flatMap(
+          (data) => data?.marks.map((m) => eventSymbol(m.text)) || [],
+        ),
+      ),
+    [lanes],
+  );
   function step(direction) {
-    if (!first) return;
+    if (!clips.some(Boolean)) return;
     const times = clips
       .flatMap((c, i) =>
         c
@@ -290,22 +266,44 @@ export function Transport({
   return (
     <Card title="Timeline" className="time studio-time">
       <div className="transport">
-        <button disabled={playing || !first} onClick={toggle}>
-          Play
-        </button>
-        <button disabled={!playing} onClick={toggle}>
-          Pause
-        </button>
+        <div className="transport-group">
+          <button
+            className="transport-play"
+            disabled={playing || !clips.some(Boolean)}
+            onClick={toggle}
+          >
+            <i aria-hidden="true" />
+            Play
+          </button>
+          <button
+            className="transport-pause"
+            disabled={!playing}
+            onClick={toggle}
+          >
+            <i aria-hidden="true" />
+            Pause
+          </button>
+        </div>
         {pro && (
           <>
-            <button aria-label="Previous frame" onClick={() => step(-1)}>
-              ‹
-            </button>
-            <button aria-label="Next frame" onClick={() => step(1)}>
-              ›
-            </button>
-            <label>
-              Speed{" "}
+            <div className="transport-group step-group">
+              <button
+                aria-label="Previous frame"
+                title="Previous frame"
+                onClick={() => step(-1)}
+              >
+                ‹
+              </button>
+              <button
+                aria-label="Next frame"
+                title="Next frame"
+                onClick={() => step(1)}
+              >
+                ›
+              </button>
+            </div>
+            <label className="speed-control">
+              Speed
               <input
                 type="range"
                 aria-label="Playback speed"
@@ -314,55 +312,152 @@ export function Transport({
                 value={speeds.indexOf(speed)}
                 onChange={(e) => setSpeed(speeds[e.target.value])}
               />
-              {speed}×
+              <b>{speed}×</b>
             </label>
           </>
         )}
-        <output>
+        <output aria-label="Playback position">
           {percent
             ? Math.round(cursor * 100) + "%"
             : (cursor * duration - (recovery ? 5 : 0)).toFixed(1) + " s"}
         </output>
       </div>
-      {clips.map((c, i) =>
-        !c ? (
-          <div key={i} className="lane-skeleton" aria-hidden="true" />
-        ) : (
-          <Lane
-            key={i}
-            clip={c}
-            span={spans[i]}
-            side={i ? "B" : "A"}
-            {...{ cursor, seek, pro, phases }}
-            color={colors[i]}
-          />
-        ),
-      )}
-      <div className="axis-labels">
-        <span>{recovery ? "−5 s" : percent ? "0%" : "0 s"}</span>
-        <span>
-          {recovery ? "+15 s" : percent ? "100%" : duration.toFixed(1) + " s"}
-        </span>
+      {alignment}
+      <div className="timeline-board">
+        <div className="board-heading">
+          <strong>Ball progression</strong>
+          <span>Higher is closer to the attacking goal</span>
+        </div>
+        {clips.map((c, i) =>
+          c ? (
+            <Lane
+              key={i}
+              clip={c}
+              data={lanes[i]}
+              span={spans[i]}
+              side={i ? "B" : "A"}
+              {...{ cursor, seek, pro, phases }}
+              color={colors[i]}
+            />
+          ) : (
+            <div key={i} className="lane-skeleton" aria-hidden="true" />
+          ),
+        )}
+        <div className="axis-labels" aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((p) => (
+            <span key={p}>{stamp(p, duration, percent, recovery)}</span>
+          ))}
+        </div>
+        <input
+          type="range"
+          aria-label="Shared time"
+          aria-valuetext={stamp(cursor, duration, percent, recovery)}
+          min="0"
+          max="1"
+          step="any"
+          value={cursor}
+          onChange={(e) => seek(+e.target.value)}
+        />
       </div>
-      <input
-        type="range"
-        aria-label="Shared time"
-        min="0"
-        max="1"
-        step="any"
-        value={cursor}
-        onChange={(e) => seek(+e.target.value)}
-      />
+      {pro && symbols.size > 0 && (
+        <div className="timeline-key" aria-label="Event symbols">
+          {Object.entries(symbolLabels)
+            .filter(([id]) => symbols.has(id))
+            .map(([id, label]) => (
+              <span key={id}>
+                <i className={"lane-mark event-" + id} />
+                {label}
+              </span>
+            ))}
+        </div>
+      )}
     </Card>
   );
 }
+
 const names = ["Line height", "Line width", "Compactness", "Spacing"];
 const help = [
-  "Mean distance of the focused line from its own goal",
-  "Distance between its widest players",
-  "Spread around the outfield center. Smaller is tighter.",
-  "Distance to the next line center",
+  "Mean distance of the focused line from its own goal. A higher value means the line has moved upfield.",
+  "Distance between the widest players in the focused line. A higher value means a wider line.",
+  "Root-mean-square distance of outfield players from their center. A lower value means a tighter team.",
+  "Gap between the focused line and the next line center, or the previous center for the forwards. A larger gap separates the lines more.",
 ];
+function runsOf(samples, valid) {
+  const runs = [];
+  let current = [];
+  samples.forEach((sample, index) => {
+    if (valid(sample)) current.push([index, ...sample]);
+    else if (current.length) {
+      runs.push(current);
+      current = [];
+    }
+  });
+  if (current.length) runs.push(current);
+  return runs;
+}
+function buildPlot(samples) {
+  const numbers = samples.flat().filter(Number.isFinite);
+  const min = Math.min(0, ...numbers),
+    max = Math.max(0, ...numbers);
+  const tick = max - min > 20 ? 10 : max - min > 8 ? 5 : 1;
+  const lo = tick * Math.floor(min / tick),
+    hi = Math.max(lo + tick, tick * Math.ceil(max / tick));
+  const y = (v) => 50 - (48 * (v - lo)) / (hi - lo);
+  const strokes = [0, 1].map((i) =>
+    runsOf(samples, (s) => Number.isFinite(s[i])).map((run) =>
+      run.map((p) => [p[0], y(p[i + 1])]),
+    ),
+  );
+  const between = runsOf(samples, (s) => s.every(Number.isFinite)).map((run) =>
+    [
+      ...run.map(([x, a]) => [x, y(a)]),
+      ...run
+        .slice()
+        .reverse()
+        .map(([x, , b]) => [x, y(b)]),
+    ].join(" "),
+  );
+  return { lo, hi, strokes, between, y };
+}
+const PlotInk = React.memo(function PlotInk({ plot, a, b, dual }) {
+  return (
+    <>
+      {[2, 26, 50].map((y) => (
+        <line
+          key={y}
+          x2="100"
+          y1={y}
+          y2={y}
+          stroke="#d7e0db"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {!dual &&
+        plot.strokes[0].map((points, i) => (
+          <path key={i} d={fillFor(points, 50)} fill={a} opacity=".14" />
+        ))}
+      {dual &&
+        plot.between.map((points, i) => (
+          <polygon key={i} points={points} fill="#bed0c8" opacity=".7" />
+        ))}
+      {plot.strokes.map((runs, i) =>
+        runs.map((points, j) => (
+          <path
+            key={i + "-" + j}
+            d={pathFor(points)}
+            fill="none"
+            stroke={i ? b : a}
+            strokeWidth="2"
+            strokeDasharray={i ? "5 3" : undefined}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        )),
+      )}
+    </>
+  );
+});
 export function Measures({
   clips,
   spans,
@@ -373,133 +468,151 @@ export function Measures({
   more,
   focus,
   delta,
+  duration,
+  percent,
+  recovery,
 }) {
-  const series = useMemo(
-    () =>
-      clips.map((c, i) =>
-        c?.frames.map((f) =>
-          geometry(f, c).map(
-            (vs, m) => vs[Math.min(focus[i] ?? 0, vs.length - 1)],
-          ),
-        ),
+  const model = useMemo(() => {
+    const series = clips.map((c, i) =>
+      c?.frames.map((f) =>
+        geometry(f, c).map((vs) => vs[Math.min(focus[i] ?? 0, vs.length - 1)]),
       ),
-    [clips[0], clips[1], focus[0], focus[1]],
-  );
-  function value(i, m, t) {
-    const vs = series[i];
-    if (!vs || t > spans[i] + 1e-8) return NaN;
-    const j = Math.min(
-      vs.length - 1,
-      Math.round((t / spans[i]) * (vs.length - 1)),
     );
-    return (
-      vs[j][m] -
-      (delta && clips[i].anchor ? vs[clips[i].anchor.t * clips[i].hz][m] : 0)
-    );
+    function value(i, m, t) {
+      const vs = series[i];
+      if (!vs || t > spans[i] + 1e-8) return NaN;
+      const j = Math.min(
+        vs.length - 1,
+        Math.round((t / spans[i]) * (vs.length - 1)),
+      );
+      return (
+        vs[j][m] -
+        (delta && clips[i].anchor
+          ? vs[Math.round(clips[i].anchor.t * clips[i].hz)][m]
+          : 0)
+      );
+    }
+    return {
+      value,
+      plots: pro
+        ? names.map((_, m) =>
+            buildPlot(
+              Array.from({ length: 101 }, (_, j) => [
+                value(0, m, j / 100),
+                value(1, m, j / 100),
+              ]),
+            ),
+          )
+        : [],
+    };
+  }, [clips[0], clips[1], spans[0], spans[1], focus[0], focus[1], delta, pro]);
+  const { value, plots } = model;
+  const line = (side) => {
+    const clip = clips[side];
+    const label = clip && lineNames(clip.groups.length)?.[focus[side]];
+    return (side ? "B’s " : "A’s ") + (label?.toLowerCase() || "line");
+  };
+  const heights = [value(0, 0, cursor), value(1, 0, cursor)];
+  const diff = heights[0] - heights[1];
+  let summary = "No line height at this moment.";
+  if (delta) {
+    const changes = heights.flatMap((h, i) => {
+      if (!Number.isFinite(h)) return [];
+      if (Math.abs(h) < 0.05) return [line(i) + " is at its recovery height"];
+      return [
+        `${line(i)} has moved ${Math.abs(h).toFixed(1)} m ${h > 0 ? "upfield" : "downfield"}`,
+      ];
+    });
+    if (changes.length)
+      summary = "Since the ball was won, " + changes.join(" and ") + ".";
+  } else if (Number.isFinite(diff)) {
+    summary =
+      Math.abs(diff) < 0.05
+        ? `${line(0)} and ${line(1)} are level.`
+        : `${line(0)} is ${Math.abs(diff).toFixed(1)} m ${diff > 0 ? "higher" : "deeper"} than ${line(1)}.`;
+  } else {
+    const side = heights.findIndex(Number.isFinite);
+    if (side >= 0)
+      summary = `${line(side)} sits ${heights[side].toFixed(1)} m from its goal.`;
   }
-  const diff = value(0, 0, cursor) - value(1, 0, cursor),
-    height = value(0, 0, cursor);
-  const summary = Number.isFinite(diff)
-    ? Math.abs(diff) < 0.05
-      ? "Both lines are level."
-      : `The line on pitch A is ${Math.abs(diff).toFixed(1)} m ${diff > 0 ? "higher" : "deeper"} than on B.`
-    : Number.isFinite(height)
-      ? `The line on pitch A sits ${height.toFixed(1)} m from its goal.`
-      : "No line height at this moment.";
   return (
     <Card
       title="Shape metrics"
       id="metrics"
       actions={!pro && <button onClick={more}>More detail</button>}
     >
-      <p className="difference">
-        {delta ? "Change since recovery. " : null}
-        {delta
-          ? "Values are relative to the moment the ball was won."
-          : summary}
-      </p>
+      <p className="difference">{summary}</p>
       <div className="metric-grid">
         {names.slice(0, pro ? 4 : 3).map((name, m) => {
-          const samples = Array.from({ length: 101 }, (_, j) => [
-            value(0, m, j / 100),
-            value(1, m, j / 100),
-          ]);
-          const numbers = samples.flat().filter(Number.isFinite),
-            lo = Math.min(0, ...numbers),
-            hi = Math.max(lo + 1, ...numbers);
-          const y = (v) => 48 - (44 * (v - lo)) / (hi - lo);
+          const plot = plots[m];
           return (
-            <div className="metric-cell" key={name} title={help[m]}>
+            <section className="metric-cell" key={name} title={help[m]}>
               <h3>{name}</h3>
               <div className="readings">
-                {clips.map((c, i) => (
-                  <strong key={i} style={{ color: colors[i] }}>
-                    <small>{i ? "B" : "A"}</small>{" "}
-                    {Number.isFinite(value(i, m, cursor))
-                      ? value(i, m, cursor).toFixed(1)
-                      : "—"}
-                    <small> m</small>
-                  </strong>
-                ))}
+                {clips.map((c, i) => {
+                  const v = value(i, m, cursor);
+                  return (
+                    <strong key={i} style={{ "--clip-color": colors[i] }}>
+                      <small className="reading-side">{i ? "B" : "A"}</small>
+                      <span>{Number.isFinite(v) ? v.toFixed(1) : "—"}</span>
+                      <small className="reading-unit">m</small>
+                    </strong>
+                  );
+                })}
               </div>
               {pro && (
-                <svg
-                  aria-label={name + " comparison"}
-                  viewBox="0 0 100 52"
-                  preserveAspectRatio="none"
-                  onPointerMove={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    seek(
-                      Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
-                    );
-                  }}
-                >
-                  {samples.slice(1).map(
-                    ([a, b], j) =>
-                      [a, b, ...samples[j]].every(Number.isFinite) && (
-                        <polygon
-                          key={j}
-                          points={[
-                            [j, y(samples[j][0])],
-                            [j + 1, y(a)],
-                            [j + 1, y(b)],
-                            [j, y(samples[j][1])],
-                          ].join(" ")}
-                          fill="#dce7df"
-                        />
-                      ),
-                  )}
-                  {clips.map((c, i) => (
-                    <path
-                      key={i}
-                      d={samples
-                        .map((s, j) =>
-                          Number.isFinite(s[i])
-                            ? (j && Number.isFinite(samples[j - 1][i])
-                                ? "L"
-                                : "M") +
-                              j +
-                              "," +
-                              y(s[i])
-                            : "",
-                        )
-                        .join(" ")}
-                      stroke={colors[i]}
-                      fill="none"
-                      strokeDasharray={i ? "4 2" : undefined}
+                <div className="metric-plot">
+                  <div className="metric-scale" aria-hidden="true">
+                    <span>{plot.hi}</span>
+                    <span>{plot.lo}</span>
+                  </div>
+                  <svg
+                    role="img"
+                    aria-label={
+                      name +
+                      " comparison, " +
+                      plot.lo +
+                      " to " +
+                      plot.hi +
+                      " meters"
+                    }
+                    viewBox="0 0 100 52"
+                    preserveAspectRatio="none"
+                    onPointerMove={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      seek(
+                        Math.max(
+                          0,
+                          Math.min(1, (e.clientX - r.left) / r.width),
+                        ),
+                      );
+                    }}
+                  >
+                    <PlotInk
+                      plot={plot}
+                      a={colors[0]}
+                      b={colors[1]}
+                      dual={clips.length === 2}
+                    />
+                    <line
+                      x1={cursor * 100}
+                      x2={cursor * 100}
+                      y2="52"
+                      stroke="#334b40"
+                      strokeWidth="1.25"
                       vectorEffect="non-scaling-stroke"
                     />
-                  ))}
-                  <line
-                    x1={cursor * 100}
-                    x2={cursor * 100}
-                    y2="52"
-                    stroke="#455"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
+                  </svg>
+                  <div className="metric-times" aria-hidden="true">
+                    {[0, 0.5, 1].map((p) => (
+                      <span key={p}>
+                        {stamp(p, duration, percent, recovery)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               )}
-            </div>
+            </section>
           );
         })}
       </div>

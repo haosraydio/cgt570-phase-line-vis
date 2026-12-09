@@ -4,27 +4,27 @@ const steps = [
   [
     ".pitch-slot",
     "Read the pitch",
-    "Read each pitch from bottom to top: the team attacks up, and its colored lines connect the backs, midfielders and forwards as they move.",
+    "The team attacks up, and each colored line connects players at the same depth.",
   ],
   [
     ".time",
     "Shared timeline",
-    "Press Play or scrub to follow each clip from its start.",
+    "Press Play or move the scrubber to see where each team is at that moment.",
   ],
   [
     ".mode-switch",
     "Simple and Pro",
-    "Simple shows the essentials. Switch to Pro for clip choices, event marks and display settings.",
+    "Switch to Pro to choose comparison clips, inspect event markers and adjust the display.",
   ],
   [
     "#metrics",
     "The numbers",
-    "Drag across a chart to read line height, width and gaps at one moment. Smaller compactness means the team is tighter.",
+    "Line height measures distance from goal, and smaller compactness means the players are closer together.",
   ],
   [
     ".pitch-slot",
     "One player",
-    "Choose a shirt to highlight its line and read distance and sprints from kickoff to the cursor or across the full match.",
+    "Choose a player to highlight their line and compare their movement so far with their full match.",
   ],
 ];
 
@@ -128,7 +128,7 @@ export default function Tutorial({ onClose, recovery }) {
         </div>
         <p id="tutorial-text">
           {recovery && step === 1
-            ? "Zero is when each team wins the ball. Drag to compare the same number of seconds before or after each recovery."
+            ? "Zero is when each team wins the ball, so the lanes show seconds before and after recovery."
             : instruction}
         </p>
         <div className="tutorial-actions">

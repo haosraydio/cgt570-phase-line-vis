@@ -55,11 +55,6 @@ export default function Controls({
   }
   return (
     <section className="settings" id="layers">
-      <div className="settings-head">
-        <button title={help.reset} onClick={reset}>
-          Reset settings
-        </button>
-      </div>
       <div className="settinggrid">
         <Card title="Formation grouping" initialOpen={false}>
           {toggle("formation", "Formation lines")}
@@ -213,6 +208,11 @@ export default function Controls({
           {toggle("fadeTrail", "Fade by time")}
           {slider("Stroke width", "trailWidth", 0.16, 0.96, 0.08, " m")}
         </Card>
+      </div>
+      <div className="settings-head">
+        <button title={help.reset} onClick={reset}>
+          Reset settings
+        </button>
       </div>
     </section>
   );

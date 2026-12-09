@@ -105,8 +105,8 @@ export default function PlayerCard({
       <div className="sectionhead">
         <small>Player card</small>
         <button onClick={onMatches}>Matches</button>
-        <button onClick={onClose} autoFocus aria-label="Close player card">
-          Close ×
+        <button className="icon-close" onClick={onClose} autoFocus aria-label="Close player card">
+          ×
         </button>
       </div>
       <p

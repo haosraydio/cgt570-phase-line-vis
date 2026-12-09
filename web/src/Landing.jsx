@@ -94,6 +94,26 @@ function TeamMark({ team }) {
   );
 }
 
+const latest = matches
+  .filter((match) => match.date && match.segments.length >= 2)
+  .sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key))
+  .slice(0, 4);
+
+function StoryCompetition({ story }) {
+  const key = story.recovery
+    ? story.ids[0].split("-r-")[0]
+    : catalog.find((r) => r.id === story.ids[0])?.matchKey;
+  const match = matches.find((m) => m.key === key);
+  if (!match?.competition) return null;
+  const group = match.competition + " · " + match.source;
+  return (
+    <div className="story-competition">
+      <DirectoryMark name={match.competition} file={leagueMarks.get(group)} />
+      {match.competition}
+    </div>
+  );
+}
+
 function comparison(match, team) {
   const rows = catalog.filter(
     (r) => r.matchKey === match.key && !match.unavailable?.includes(r.id),
@@ -176,6 +196,7 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
           <div className="story-grid">
             {stories.map((story) => (
               <article key={story.key}>
+                <StoryCompetition story={story} />
                 <h3>{story.title}</h3>
                 <p>{story.takeaway}</p>
                 <a
@@ -239,82 +260,76 @@ export default function Landing({ teamKey, setTeamKey, onHome, onDive }) {
             </div>
           </section>
           <section className="fixtures" aria-label="Available matches">
-            {team ? (
-              <>
-                <div className="fixture-heading">
-                  <h2>
-                    <TeamMark team={team} />
-                    {team.label}
-                  </h2>
-                  <span>
-                    {fixtures.length}{" "}
-                    {fixtures.length === 1 ? "match" : "matches"}
-                  </span>
-                </div>
-                <ul>
-                  {fixtures.map((m) => {
-                    const home = team.name === m.home;
-                    const venue = home
-                      ? "Home"
-                      : team.name === m.away
-                        ? "Away"
-                        : "";
-                    const opponent = m.teams.find((n) => n !== team.name);
-                    const pair = comparison(m, team.name);
-                    const goals =
-                      m.score && (home ? m.score : [...m.score].reverse());
-                    return (
-                      <li key={m.key}>
-                        <div>
-                          <h3>
-                            <TeamMark
-                              team={teamsByKey.get(keyForTeam(m, opponent))}
-                            />
-                            {opponent}
-                          </h3>
-                          <div className="fixture-details">
-                            {venue && <span>{venue}</span>}
-                            {m.date && <time dateTime={m.date}>{m.date}</time>}
-                            {m.competition && <span>{m.competition}</span>}
-                          </div>
-                        </div>
-                        {goals && (
-                          <span
-                            className="fixture-score"
-                            title={team.name + " vs " + opponent}
-                          >
-                            {goals[0] > goals[1]
-                              ? "W"
-                              : goals[0] < goals[1]
-                                ? "L"
-                                : "D"}{" "}
-                            {goals.join("–")}
-                          </span>
-                        )}
-                        <button
-                          disabled={pair.length < 2}
-                          onClick={() => onDive(m.source, pair)}
-                        >
-                          Deep dive
-                        </button>
-                        {pair.length < 2 && (
-                          <span className="no-pair">
-                            Too few tracked segments to compare.
-                          </span>
-                        )}
-                        {pair.length === 2 && pair[0].team !== team.name && (
-                          <span className="no-pair">
-                            Both clips follow {pair[0].team}.
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            ) : (
-              <p className="choose-team">Select a team to see its matches.</p>
-            )}
+            <div className="fixture-heading">
+              <h2>
+                {team && <TeamMark team={team} />}
+                {team?.label || "Latest matches"}
+              </h2>
+              <span>
+                {team && (fixtures.length + (fixtures.length === 1 ? " match" : " matches"))}
+              </span>
+            </div>
+            <ul>
+              {(team ? fixtures : latest).map((m) => {
+                const focal = team?.name || m.home || m.teams[0];
+                const home = focal === m.home;
+                const venue = home
+                  ? "Home"
+                  : focal === m.away
+                    ? "Away"
+                    : "";
+                const opponent = m.teams.find((n) => n !== focal);
+                const pair = comparison(m, focal);
+                const goals =
+                  m.score && (home ? m.score : [...m.score].reverse());
+                return (
+                  <li key={m.key}>
+                    <div>
+                      <h3>
+                        {!team && <>
+                          <TeamMark team={teamsByKey.get(keyForTeam(m, focal))} />
+                          {focal}<span className="fixture-versus">vs</span>
+                        </>}
+                        <TeamMark
+                          team={teamsByKey.get(keyForTeam(m, opponent))}
+                        />
+                        {opponent}
+                      </h3>
+                      <div className="fixture-details">
+                        {team && venue && <span>{venue}</span>}
+                        {m.date && <time dateTime={m.date}>{m.date}</time>}
+                        {m.competition && <span>{m.competition}</span>}
+                      </div>
+                    </div>
+                    {goals && (
+                      <span
+                        className="fixture-score"
+                        title={focal + " vs " + opponent}
+                      >
+                        {team && (goals[0] > goals[1] ? "W " : goals[0] < goals[1] ? "L " : "D ")}
+                        {goals.join("–")}
+                      </span>
+                    )}
+                    <button
+                      disabled={pair.length < 2}
+                      onClick={() => onDive(m.source, pair)}
+                    >
+                      Deep dive
+                    </button>
+                    {pair.length < 2 && (
+                      <span className="no-pair">
+                        Too few tracked segments to compare.
+                      </span>
+                    )}
+                    {team && pair.length === 2 && pair[0].team !== focal && (
+                      <span className="no-pair">
+                        Both clips follow {pair[0].team}.
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         </div>
       </Card>
