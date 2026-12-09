@@ -52,7 +52,8 @@ def main(url):
                     ).to_be_visible()
                     continue
                 assert clips.locator("option").count() == len(m["segments"])
-                expect(page.locator("article h2")).to_be_visible()
+                expect(page.locator("article .focal-side")).to_be_visible()
+                assert page.locator("article .focal-side").inner_text() in m["teams"]
                 expect(page.locator("canvas.pitch")).to_have_count(1)
                 page.get_by_label("Inspect player A").select_option(index=1)
                 dialog = page.get_by_role("dialog")

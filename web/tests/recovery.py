@@ -45,7 +45,7 @@ def check(browser, url, width):
     held = []
     page.route("**/recovery/index.json", lambda route: held.append(route))
     with page.expect_request("**/recovery/index.json"):
-        page.get_by_role("button", name="Recovery",exact=True).click()
+        page.get_by_role("button", name="Ball won",exact=True).click()
     expect(page.locator(".pitch-placeholder")).to_have_count(2)
     # Disclosure state resets when a new clip library is mounted.
     held[0].continue_()
@@ -114,7 +114,7 @@ def check(browser, url, width):
 
     if width == 1280:
         visit_fixture(page,url,"SkillCorner")
-        page.get_by_role("button", name="Recovery",exact=True).click()
+        page.get_by_role("button", name="Ball won",exact=True).click()
         open_pro_settings(page)
         expect(page.locator(".recovery-note").first).to_have_attribute(
             "title", "SkillCorner dynamic_events.csv"
@@ -143,12 +143,12 @@ def check(browser, url, width):
         page.get_by_role("button", name="Skip", exact=True).click()
         open_pro_settings(page)
         assert label("Match A").input_value() != label("Match B").input_value()
-    page.get_by_role("button",name="Start",exact=True).click()
+    page.get_by_role("button",name="Phase start",exact=True).click()
     expect(page.locator("canvas.pitch")).to_have_count(2)
 
     assert saved(page).get("align") != "recovery"
     visit_fixture(page,url,"Metrica")
-    expect(page.get_by_role("button",name="Recovery",exact=True)).to_be_disabled()
+    expect(page.get_by_role("button",name="Ball won",exact=True)).to_be_disabled()
     assert not errors, errors
     page.close()
     print(

@@ -21,9 +21,11 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 
 ## Analysis workspace
 
+The match scoreboard sits above the pitches. Each timeline lane shows ball progression, a match clock and event marks in Pro. Metric plots share the timeline scale, label their bounds and shade the difference wherever both clips have data. The disclosure header toggles by click, Enter or Space and honors reduced motion. [Information architecture](DESIGN.md)
+
 | Capability | Current behavior | Implementation history |
 | --- | --- | --- |
-| Compare | One pitch and a recommended comparison slot, or two equal pitches. Attack points up. Pro filters the selected source by match, team, half and segment type. Trim a pre-cut interval to at least 10 s. Start aligns elapsed seconds. Pro can also align elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
+| Compare | One pitch and a recommended comparison slot, or two equal pitches. Attack points up. The comparison browser searches all fixtures in the active phase or recovery catalog, with competition, focal-team and phase filters. Recommendations distinguish the same fixture, the same club in another fixture and other fixtures. Both pitches retain their own match metadata and source in shared URLs. Trim a pre-cut interval to at least 10 s. Start aligns elapsed seconds. Pro can also align elapsed percentage. Recovery windows share seconds from the annotated event. | Metrica `bc036d5`, SkillCorner `e6b86a7`, IDSSE `dae5023`, expanded catalog `3e9120e` |
 | Inspect shape | Lock 3 or 4 lines from outfielders' median depth. Connect members in start order with an optional current-position order. Current only, Fade over time and Persist all exposures control line history. Phase and recovery both sample every 0.5 s by default. Fade retains all traces with a 3 s half-life and 14% minimum. History can limit each pitch to the latest 1–60 traces. Linked plots give line height, width, team compactness and spacing in meters. | `dae5023`, `3e9120e` |
 | Follow time and space | A shared animation clock interpolates between timestamped samples at seven speeds from 0.25× to 4×. Scrubbing the timeline or a plot pauses playback. Phase bands and event ticks accompany possession, carrier and optional pressure. Heatmaps accumulate observed residence from the window start through the cursor. Whole-team and ball paths grow from the clip or recovery-window start to the cursor by default. | `f550261`, `3e9120e` |
 | Inspect players | Click a jersey or use the keyboard-accessible picker. The card shows role/line, distance, sprints, peak speed, event touches, passes and density. To cursor accumulates from kickoff. Full match covers the player's observed playing time. Map/trace actions isolate their clip layer. | `365fcde`, `f550261`, `078fd7f` |
@@ -32,7 +34,7 @@ The separate recovery release contains 320 SkillCorner and 112 IDSSE windows. Me
 
 On Matches, both the left directory and the mobile picker list 2. Bundesliga, Bundesliga, A-League and Anonymized in that order. Teams sort alphabetically by display label within each group. The competition comes from the catalog fixture. The directory uses 18 px local marks for all three named leagues and 23 named clubs. A missing image shows initials in the same slot. The six anonymous sample teams use neutral initials. [Asset credits](../DATA.md#matches-directory-logos) Deep dive prefers the chosen team’s same-label clips in different halves, then the same half. If needed, it takes two remaining usable clips in match order, prioritizing the chosen team. The five-step guide opens on every Deep dive and fresh shared analysis URL. Matches and the Phase Line brand return to the unselected Teams list. The “?” button reopens the guide.
 
-**Recovery alignment.** Align → Recovery opens two 20-second windows at the annotated possession win. Seek from −5 to +15 s or brush either metric plot. Both pitches follow the same event-relative time while their headers retain individual match clocks. Change since event shows each metric relative to its own value at zero. Shared links restore the window IDs, paused cursor and display settings. Deep dive opens phase mode.
+**Recovery alignment.** Timeline → Line up by → Ball won opens 20-second windows at the annotated possession win. Seek from −5 to +15 s or brush either metric plot. Both pitches follow the same event-relative time while their headers retain individual match clocks. Change since event shows each metric relative to its own value at zero. Shared links restore the window IDs, paused cursor and display settings. Deep dive opens phase mode.
 
 **Line grouping.** Each pitch supports the shared Auto setting, independent Auto 3 or Auto 4, 13 start-position templates, and custom counts and player swaps. Pitch, legend, chart and player-card focus use the effective membership. Templates use the source-clip start in phase mode and the annotated recovery frame in recovery mode. [Grouping rules](DECISIONS.md#per-pitch-line-grouping)
 
@@ -89,6 +91,7 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 ./.venv/bin/python web/tests/trajectories.py
 ./.venv/bin/python web/tests/stories.py
 ./.venv/bin/python web/tests/studio.py
+./.venv/bin/python web/tests/comparison_browser.py
 ```
 
 **Validate on Windows** in a second PowerShell terminal:
@@ -107,13 +110,16 @@ node --test web/tests/formations.test.js web/tests/display.test.js
 .\.venv\Scripts\python.exe web/tests/trajectories.py
 .\.venv\Scripts\python.exe web/tests/stories.py
 .\.venv\Scripts\python.exe web/tests/studio.py
+.\.venv\Scripts\python.exe web/tests/comparison_browser.py
 ```
 
 All ten browser scripts default to `http://127.0.0.1:4173/` and accept a URL as their first argument. Offline validation uses committed data. To audit extraction coverage against provider records, populate the complete ignored raw cache and add `--with-raw` to the validator command. [Reproduction instructions](../DATA.md)
 
 ## Validation record
 
-Step 4 ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
+The 9 December workspace release passed the production build, processed-data validator, 11 JavaScript unit tests, four Python recovery tests and 11 Playwright suites on macOS. At viewport widths of 390, 1280, 1440 and 1920 px, delayed loads, filter changes and player inspection produced 0.000 px measured slot movement and 0.000000 cumulative layout shift. Playback measured 60.0 canvas draws/s at 0.5×, 1× and 2×. The comparison browser regression selects a SkillCorner clip beside an IDSSE clip, restores both from the URL, then opens recovery windows and promotes B to A. See [the workspace design](DESIGN.md).
+
+The original Step 4 validation ran on Apple Silicon using the existing repo venv (Python 3.13.7, kloppy 3.19.1, Playwright 1.65.3), Node 22.22.3 and installed Chrome against the Vite production preview.
 
 | Check | Mac result |
 | --- | --- |

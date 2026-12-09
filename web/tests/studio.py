@@ -34,11 +34,11 @@ def check(browser, url, width):
     page.get_by_label("Shared time").fill("0.1")
     for stamp in page.locator(".lane-meta span:last-child").all_text_contents():
         assert "H" in stamp and " s" in stamp
-    page.get_by_role("button",name="Normalized %",exact=True).click()
+    page.get_by_role("button",name="Clip progress",exact=True).click()
     assert page.locator(".lane-active").evaluate_all("(nodes)=>nodes.every(n=>n.style.width==='100%')")
     expect(page.locator(".metric-cell svg")).to_have_count(4)
     assert page.locator(".metric-cell polygon").count()>0
-    page.get_by_role("button",name="Start",exact=True).click()
+    page.get_by_role("button",name="Phase start",exact=True).click()
     before=page.get_by_label("Shared time").input_value()
     page.get_by_label("Next frame").click()
     assert page.get_by_label("Shared time").input_value()!=before
@@ -50,7 +50,7 @@ def check(browser, url, width):
     page.get_by_role("button",name="Simple",exact=True).click()
     assert page.get_by_label("Shared time").input_value()==cursor
     page.get_by_role("button",name="More detail").click()
-    page.get_by_role("button",name="Recovery",exact=True).click()
+    page.get_by_role("button",name="Ball won",exact=True).click()
     expect(page.locator(".anchor-mark")).to_have_count(2)
     expect(page.locator("canvas.pitch")).to_have_count(2)
     page.reload(wait_until="networkidle")

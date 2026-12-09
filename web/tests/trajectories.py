@@ -124,7 +124,7 @@ if __name__ == "__main__":
         open_pro_settings(page)
         expect(page.locator("canvas.pitch")).to_have_count(2)
         check(page, False)
-        page.get_by_role("button", name="Recovery", exact=True).click()
+        page.get_by_role("button", name="Ball won", exact=True).click()
         open_pro_settings(page)
         expect(page.locator(".anchor-mark")).to_have_count(2)
         check(page, True)

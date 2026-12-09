@@ -63,6 +63,18 @@ def verify(browser, url, width):
         for label, slot in zip(page.locator(".formation-estimate").all(), slots):
             assert abs(label.bounding_box()["x"] - slot["x"]) < 0.01
         assert abs(slots[0]["y"] - slots[1]["y"]) <= 0.5
+        for panel, slot in zip(page.locator(".match-panel").all(), slots):
+            team = panel.locator(".team-key").bounding_box()
+            assert abs(team["x"] - slot["x"]) < 0.01
+            markers = panel.locator(".marker-key > span").evaluate_all(
+                """items => items.slice(0, 3).map(item => {
+                    const {x, y, right} = item.getBoundingClientRect()
+                    return [item.textContent, x, y, right]
+                })"""
+            )
+            assert [m[0] for m in markers] == ["Keeper", "Carrier", "Ball"]
+            assert len({m[2] for m in markers}) == 1
+            assert all(a[3] <= b[1] for a, b in zip(markers, markers[1:]))
         for canvas in page.locator("canvas.pitch").all():
             assert canvas.evaluate(
                 """c=>{const a=c.getBoundingClientRect(),b=c.parentElement.getBoundingClientRect();return ['left','top','width','height'].every(k=>Math.abs(a[k]-b[k])<=.5)}"""

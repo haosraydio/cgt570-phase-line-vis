@@ -63,6 +63,21 @@ def main(url):
             == "rgb(255, 255, 255)"
         )
 
+        # Choosing a listed event puts the shared cursor on its visible lane marker.
+        lane = page.locator(".lane").first
+        event = page.get_by_label("Jump to event on pitch A")
+        expect(event).to_be_visible()
+        assert event.locator("option").count() == lane.locator(".lane-active .lane-mark").count() + 1
+        expected_cursor = lane.locator(".lane-active .lane-mark").first.evaluate(
+            "(el) => parseFloat(el.style.left) / 100"
+        )
+        event.select_option(index=1)
+        slider = page.get_by_label("Shared time")
+        assert abs(float(slider.input_value()) - expected_cursor) < 0.0001
+        expect(page.locator(".metric-times").first).to_have_text("0%50%100%")
+        assert page.locator(".metric-cell svg polygon").count() > 0
+        slider.press("End")
+
         def pixels():
             return hashlib.sha256(chart.screenshot(animations="disabled")).digest()
 
@@ -209,7 +224,7 @@ def main(url):
         expect(page.get_by_label("Away color")).to_have_value("#543210")
         page.get_by_label("Min. opacity").fill("0.22")
         page.get_by_label("Home color").fill("#346633")
-        page.get_by_role("button", name="Recovery", exact=True).click()
+        page.get_by_role("button", name="Ball won", exact=True).click()
         open_pro_settings(page)
         expect(page.locator(".anchor-mark")).to_have_count(2)
         page.get_by_label("History", exact=True).press("End")
@@ -220,7 +235,7 @@ def main(url):
         expect(page.get_by_label("Min. opacity")).to_have_value("0.22")
         expect(page.get_by_label("Home color")).to_have_value("#346633")
         expect(page.get_by_label("Spacing", exact=True)).to_have_value("1.2")
-        page.get_by_role("button", name="Start", exact=True).click()
+        page.get_by_role("button", name="Phase start", exact=True).click()
         open_pro_settings(page)
         expect(page.get_by_label("History", exact=True)).to_have_attribute("aria-valuetext", "All")
         saved = json.loads(parse_qs(urlsplit(page.url).query)["view"][0])["options"]

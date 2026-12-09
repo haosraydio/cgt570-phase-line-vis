@@ -35,7 +35,10 @@ def inspect_guide(browser, url, width):
     requests = []
     page.on("request", lambda req: requests.append(req.url))
     page.goto(url, wait_until="networkidle")
-    expect(page.get_by_role("heading", name="Matches")).to_be_visible()
+    expect(page.get_by_role("heading", name="Matches", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Latest matches", exact=True)).to_be_visible()
+    latest = page.locator(".fixtures li time").all_text_contents()
+    assert len(latest) == 4 and latest == sorted(latest, reverse=True)
     assert not any("/segments/" in u for u in requests)
     pick(page, BAYERN, mobile)
     row = page.get_by_role("listitem")
