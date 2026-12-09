@@ -1,0 +1,973 @@
+{
+  "idsse-J03WMX": {
+    "url": "https://www.bundesliga.com/en/bundesliga/matchday/2022-2023/34/1-fc-koeln-vs-fc-bayern-muenchen/stats",
+    "values": {
+      "accuracy": [
+        82,
+        83
+      ],
+      "corners": [
+        7,
+        3
+      ],
+      "fouls": [
+        11,
+        8
+      ],
+      "onTarget": [
+        3,
+        4
+      ],
+      "possession": [
+        46,
+        54
+      ],
+      "shots": [
+        9,
+        12
+      ],
+      "xg": [
+        1.33,
+        1.18
+      ]
+    }
+  },
+  "idsse-J03WN1": {
+    "url": "https://www.bundesliga.com/en/bundesliga/matchday/2022-2023/34/vfl-bochum-1848-vs-bayer-04-leverkusen/stats",
+    "values": {
+      "accuracy": [
+        78,
+        68
+      ],
+      "corners": [
+        2,
+        5
+      ],
+      "fouls": [
+        12,
+        12
+      ],
+      "onTarget": [
+        5,
+        2
+      ],
+      "possession": [
+        53,
+        47
+      ],
+      "shots": [
+        10,
+        11
+      ],
+      "xg": [
+        1.79,
+        0.78
+      ]
+    }
+  },
+  "idsse-J03WOH": {
+    "url": "https://www.bundesliga.com/en/2bundesliga/matchday/2022-2023/6/fortuna-duesseldorf-vs-ssv-jahn-regensburg/stats",
+    "values": {
+      "accuracy": [
+        81,
+        74
+      ],
+      "corners": [
+        3,
+        3
+      ],
+      "fouls": [
+        16,
+        15
+      ],
+      "onTarget": [
+        9,
+        2
+      ],
+      "possession": [
+        54,
+        46
+      ],
+      "shots": [
+        15,
+        12
+      ],
+      "xg": [
+        2.66,
+        0.52
+      ]
+    }
+  },
+  "idsse-J03WOY": {
+    "url": "https://www.bundesliga.com/en/2bundesliga/matchday/2022-2023/8/fortuna-duesseldorf-vs-fc-hansa-rostock/stats",
+    "values": {
+      "accuracy": [
+        75,
+        74
+      ],
+      "corners": [
+        1,
+        1
+      ],
+      "fouls": [
+        13,
+        11
+      ],
+      "onTarget": [
+        4,
+        3
+      ],
+      "possession": [
+        50,
+        50
+      ],
+      "shots": [
+        12,
+        10
+      ],
+      "xg": [
+        2.14,
+        0.43
+      ]
+    }
+  },
+  "idsse-J03WPY": {
+    "url": "https://www.bundesliga.com/de/2bundesliga/spieltag/2022-2023/12/fortuna-duesseldorf-vs-1-fc-nuernberg/stats",
+    "values": {
+      "accuracy": [
+        87,
+        72
+      ],
+      "corners": [
+        7,
+        4
+      ],
+      "fouls": [
+        6,
+        12
+      ],
+      "onTarget": [
+        1,
+        5
+      ],
+      "possession": [
+        63,
+        37
+      ],
+      "shots": [
+        16,
+        10
+      ],
+      "xg": [
+        1.01,
+        1.78
+      ]
+    }
+  },
+  "idsse-J03WQQ": {
+    "url": "https://www.bundesliga.com/en/2bundesliga/matchday/2022-2023/15/fortuna-duesseldorf-vs-fc-st-pauli/stats",
+    "values": {
+      "accuracy": [
+        81,
+        82
+      ],
+      "corners": [
+        5,
+        10
+      ],
+      "fouls": [
+        9,
+        10
+      ],
+      "onTarget": [
+        6,
+        6
+      ],
+      "possession": [
+        44,
+        56
+      ],
+      "shots": [
+        13,
+        14
+      ],
+      "xg": [
+        1.25,
+        1.09
+      ]
+    }
+  },
+  "idsse-J03WR9": {
+    "url": "https://www.bundesliga.com/de/2bundesliga/spieltag/2022-2023/17/fortuna-duesseldorf-vs-1-fc-kaiserslautern/stats",
+    "values": {
+      "accuracy": [
+        86,
+        75
+      ],
+      "corners": [
+        3,
+        3
+      ],
+      "fouls": [
+        13,
+        12
+      ],
+      "onTarget": [
+        8,
+        3
+      ],
+      "possession": [
+        62,
+        38
+      ],
+      "shots": [
+        18,
+        9
+      ],
+      "xg": [
+        1.16,
+        1.31
+      ]
+    }
+  },
+  "sc-1874553": {
+    "url": "https://aleagues.com.au/match/a-league-men/brisbane-roar-vs-adelaide-united-23-11-2024/",
+    "values": {
+      "accuracy": [
+        77,
+        87
+      ],
+      "fouls": [
+        8,
+        10
+      ],
+      "onTarget": [
+        2,
+        6
+      ],
+      "passes": [
+        337,
+        536
+      ],
+      "possession": [
+        39,
+        61
+      ],
+      "shots": [
+        11,
+        17
+      ],
+      "xg": [
+        1.36,
+        3.37
+      ],
+      "yellow": [
+        1,
+        1
+      ]
+    }
+  },
+  "sc-1886347": {
+    "url": "https://aleagues.com.au/match/a-league-men/auckland-vs-newcastle-jets-30-11-2024/",
+    "values": {
+      "accuracy": [
+        84,
+        83
+      ],
+      "fouls": [
+        9,
+        18
+      ],
+      "onTarget": [
+        6,
+        3
+      ],
+      "passes": [
+        483,
+        405
+      ],
+      "possession": [
+        55,
+        45
+      ],
+      "shots": [
+        17,
+        8
+      ],
+      "xg": [
+        1.37,
+        0.91
+      ],
+      "yellow": [
+        2,
+        3
+      ]
+    }
+  },
+  "sc-1899585": {
+    "url": "https://aleagues.com.au/match/a-league-men/auckland-vs-wellington-phoenix-07-12-2024/",
+    "values": {
+      "accuracy": [
+        79,
+        73
+      ],
+      "fouls": [
+        14,
+        18
+      ],
+      "onTarget": [
+        4,
+        3
+      ],
+      "passes": [
+        417,
+        429
+      ],
+      "possession": [
+        50,
+        50
+      ],
+      "shots": [
+        20,
+        6
+      ],
+      "xg": [
+        1.03,
+        1.07
+      ],
+      "yellow": [
+        1,
+        5
+      ]
+    }
+  },
+  "sc-1925299": {
+    "url": "https://aleagues.com.au/match/a-league-men/brisbane-roar-vs-perth-glory-21-12-2024/",
+    "values": {
+      "accuracy": [
+        86,
+        75
+      ],
+      "fouls": [
+        6,
+        12
+      ],
+      "onTarget": [
+        4,
+        6
+      ],
+      "passes": [
+        617,
+        360
+      ],
+      "possession": [
+        63,
+        37
+      ],
+      "shots": [
+        14,
+        9
+      ],
+      "xg": [
+        0.94,
+        0.49
+      ],
+      "yellow": [
+        0,
+        3
+      ]
+    }
+  },
+  "sc-1927964": {
+    "url": "https://aleagues.com.au/match/a-league-men/western-sydney-wanderers-vs-wellington-phoenix-22-12-2024/",
+    "values": {
+      "accuracy": [
+        90,
+        87
+      ],
+      "fouls": [
+        19,
+        7
+      ],
+      "onTarget": [
+        8,
+        4
+      ],
+      "passes": [
+        581,
+        490
+      ],
+      "possession": [
+        54,
+        46
+      ],
+      "shots": [
+        22,
+        13
+      ],
+      "xg": [
+        2.53,
+        2.81
+      ],
+      "yellow": [
+        0,
+        0
+      ]
+    }
+  },
+  "sc-1953632": {
+    "url": "https://aleagues.com.au/match/a-league-men/central-coast-mariners-vs-melbourne-city-31-12-2024/",
+    "values": {
+      "accuracy": [
+        77,
+        88
+      ],
+      "fouls": [
+        11,
+        10
+      ],
+      "onTarget": [
+        2,
+        3
+      ],
+      "passes": [
+        318,
+        606
+      ],
+      "possession": [
+        34,
+        66
+      ],
+      "shots": [
+        6,
+        11
+      ],
+      "xg": [
+        0.81,
+        0.54
+      ],
+      "yellow": [
+        2,
+        1
+      ]
+    }
+  },
+  "sc-1959846": {
+    "url": "https://aleagues.com.au/match/a-league-men/melbourne-victory-vs-western-united-10-01-2025/",
+    "values": {
+      "accuracy": [
+        82,
+        83
+      ],
+      "fouls": [
+        11,
+        14
+      ],
+      "onTarget": [
+        6,
+        7
+      ],
+      "passes": [
+        445,
+        408
+      ],
+      "possession": [
+        51,
+        49
+      ],
+      "shots": [
+        19,
+        18
+      ],
+      "xg": [
+        3.06,
+        1.97
+      ],
+      "yellow": [
+        3,
+        4
+      ]
+    }
+  },
+  "sc-1986691": {
+    "url": "https://aleagues.com.au/match/a-league-men/western-sydney-wanderers-vs-auckland-26-01-2025/",
+    "values": {
+      "accuracy": [
+        85,
+        84
+      ],
+      "fouls": [
+        11,
+        12
+      ],
+      "onTarget": [
+        6,
+        6
+      ],
+      "passes": [
+        400,
+        442
+      ],
+      "possession": [
+        47,
+        53
+      ],
+      "shots": [
+        15,
+        22
+      ],
+      "xg": [
+        1.29,
+        2.08
+      ],
+      "yellow": [
+        1,
+        1
+      ]
+    }
+  },
+  "sc-1996435": {
+    "url": "https://aleagues.com.au/match/a-league-men/sydney-vs-adelaide-united-01-02-2025/",
+    "values": {
+      "accuracy": [
+        83,
+        84
+      ],
+      "fouls": [
+        12,
+        5
+      ],
+      "onTarget": [
+        7,
+        7
+      ],
+      "passes": [
+        509,
+        427
+      ],
+      "possession": [
+        54,
+        46
+      ],
+      "shots": [
+        19,
+        15
+      ],
+      "xg": [
+        2.35,
+        3.27
+      ],
+      "yellow": [
+        3,
+        1
+      ]
+    }
+  },
+  "sc-1996436": {
+    "url": "https://aleagues.com.au/match/a-league-men/auckland-vs-macarthur-01-02-2025/",
+    "values": {
+      "accuracy": [
+        80,
+        74
+      ],
+      "fouls": [
+        11,
+        8
+      ],
+      "onTarget": [
+        5,
+        3
+      ],
+      "passes": [
+        367,
+        341
+      ],
+      "possession": [
+        53,
+        47
+      ],
+      "shots": [
+        20,
+        13
+      ],
+      "xg": [
+        3.35,
+        1.44
+      ],
+      "yellow": [
+        1,
+        2
+      ]
+    }
+  },
+  "sc-2006229": {
+    "url": "https://aleagues.com.au/match/a-league-men/melbourne-city-vs-macarthur-07-03-2025/",
+    "values": {
+      "accuracy": [
+        85,
+        78
+      ],
+      "fouls": [
+        12,
+        17
+      ],
+      "onTarget": [
+        4,
+        2
+      ],
+      "passes": [
+        559,
+        372
+      ],
+      "possession": [
+        60,
+        40
+      ],
+      "shots": [
+        14,
+        4
+      ],
+      "xg": [
+        2.56,
+        0.26
+      ],
+      "yellow": [
+        2,
+        2
+      ]
+    }
+  },
+  "sc-2006363": {
+    "url": "https://aleagues.com.au/match/a-league-men/melbourne-victory-vs-central-coast-mariners-08-03-2025/",
+    "values": {
+      "accuracy": [
+        84,
+        79
+      ],
+      "fouls": [
+        3,
+        12
+      ],
+      "onTarget": [
+        9,
+        0
+      ],
+      "passes": [
+        551,
+        367
+      ],
+      "possession": [
+        60,
+        40
+      ],
+      "shots": [
+        24,
+        1
+      ],
+      "xg": [
+        2.46,
+        0.04
+      ],
+      "yellow": [
+        2,
+        2
+      ]
+    }
+  },
+  "sc-2007448": {
+    "url": "https://aleagues.com.au/match/a-league-men/perth-glory-vs-brisbane-roar-15-03-2025/",
+    "values": {
+      "accuracy": [
+        81,
+        83
+      ],
+      "fouls": [
+        16,
+        6
+      ],
+      "onTarget": [
+        3,
+        3
+      ],
+      "passes": [
+        415,
+        416
+      ],
+      "possession": [
+        50,
+        50
+      ],
+      "shots": [
+        15,
+        15
+      ],
+      "xg": [
+        1.31,
+        1.15
+      ],
+      "yellow": [
+        3,
+        3
+      ]
+    }
+  },
+  "sc-2007721": {
+    "url": "https://aleagues.com.au/match/a-league-men/auckland-vs-central-coast-mariners-16-03-2025/",
+    "values": {
+      "accuracy": [
+        82,
+        79
+      ],
+      "fouls": [
+        6,
+        7
+      ],
+      "onTarget": [
+        5,
+        4
+      ],
+      "passes": [
+        428,
+        447
+      ],
+      "possession": [
+        50,
+        50
+      ],
+      "shots": [
+        13,
+        11
+      ],
+      "xg": [
+        0.95,
+        0.94
+      ],
+      "yellow": [
+        0,
+        1
+      ]
+    }
+  },
+  "sc-2010085": {
+    "url": "https://aleagues.com.au/match/a-league-men/melbourne-city-vs-central-coast-mariners-05-04-2025/",
+    "values": {
+      "accuracy": [
+        84,
+        69
+      ],
+      "fouls": [
+        7,
+        11
+      ],
+      "onTarget": [
+        5,
+        0
+      ],
+      "passes": [
+        602,
+        318
+      ],
+      "possession": [
+        65,
+        35
+      ],
+      "shots": [
+        12,
+        7
+      ],
+      "xg": [
+        1.88,
+        0.49
+      ],
+      "yellow": [
+        4,
+        3
+      ]
+    }
+  },
+  "sc-2011166": {
+    "url": "https://aleagues.com.au/match/a-league-men/wellington-phoenix-vs-melbourne-victory-12-04-2025/",
+    "values": {
+      "accuracy": [
+        75,
+        75
+      ],
+      "fouls": [
+        9,
+        8
+      ],
+      "onTarget": [
+        2,
+        10
+      ],
+      "passes": [
+        314,
+        387
+      ],
+      "possession": [
+        45,
+        55
+      ],
+      "shots": [
+        7,
+        22
+      ],
+      "xg": [
+        1.18,
+        1.82
+      ],
+      "yellow": [
+        0,
+        2
+      ]
+    }
+  },
+  "sc-2013725": {
+    "url": "https://aleagues.com.au/match/a-league-men/western-united-vs-sydney-27-04-2025/",
+    "values": {
+      "accuracy": [
+        77,
+        75
+      ],
+      "fouls": [
+        11,
+        9
+      ],
+      "onTarget": [
+        4,
+        3
+      ],
+      "passes": [
+        430,
+        455
+      ],
+      "possession": [
+        49,
+        51
+      ],
+      "shots": [
+        15,
+        14
+      ],
+      "xg": [
+        2.29,
+        0.48
+      ],
+      "yellow": [
+        3,
+        3
+      ]
+    }
+  },
+  "sc-2015213": {
+    "url": "https://aleagues.com.au/match/a-league-men/western-united-vs-auckland-03-05-2025/",
+    "values": {
+      "accuracy": [
+        74,
+        77
+      ],
+      "fouls": [
+        17,
+        13
+      ],
+      "onTarget": [
+        7,
+        3
+      ],
+      "passes": [
+        373,
+        481
+      ],
+      "possession": [
+        44,
+        56
+      ],
+      "shots": [
+        10,
+        12
+      ],
+      "xg": [
+        2.1,
+        1.62
+      ],
+      "yellow": [
+        3,
+        1
+      ]
+    }
+  },
+  "sc-2016236": {
+    "url": "https://aleagues.com.au/match/a-league-men/western-united-vs-adelaide-united-09-05-2025/",
+    "values": {
+      "accuracy": [
+        76,
+        76
+      ],
+      "fouls": [
+        16,
+        6
+      ],
+      "onTarget": [
+        10,
+        4
+      ],
+      "passes": [
+        422,
+        463
+      ],
+      "possession": [
+        48,
+        52
+      ],
+      "shots": [
+        16,
+        11
+      ],
+      "xg": [
+        1.69,
+        1.67
+      ],
+      "yellow": [
+        4,
+        2
+      ]
+    }
+  },
+  "sc-2017461": {
+    "url": "https://aleagues.com.au/match/a-league-men/melbourne-victory-vs-auckland-17-05-2025/",
+    "values": {
+      "accuracy": [
+        78,
+        66
+      ],
+      "fouls": [
+        10,
+        8
+      ],
+      "onTarget": [
+        0,
+        2
+      ],
+      "passes": [
+        443,
+        287
+      ],
+      "possession": [
+        60,
+        40
+      ],
+      "shots": [
+        10,
+        15
+      ],
+      "xg": [
+        0.31,
+        1.46
+      ],
+      "yellow": [
+        1,
+        1
+      ]
+    }
+  }
+}

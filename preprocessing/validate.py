@@ -59,6 +59,51 @@ def validate_metadata(match, team_names, team_ids):
             assert team_ids.setdefault((prefix, name), team_id) == team_id, (key, name)
 
 
+def validate_match_stats(manifests):
+    from match_stats import ORDER, shares
+
+    folder = OUT / "stats"
+    index = load(folder / "index.json")
+    assert set(index) == set(manifests)
+    assert {p.stem for p in folder.glob("*.json")} == {*index, "index"}
+    totals = Counter()
+    for key, expected in index.items():
+        match = manifests[key]
+        data = load(folder / (key + ".json"))
+        assert data["match"] == key and data["teams"] == [match["home"], match["away"]], key
+        rows = data["rows"]
+        names = [r["stat"] for r in rows]
+        assert type(expected) is int and len(rows) == expected, key
+        assert names == [name for name in ORDER if name in names], key
+        values = {}
+        for row in rows:
+            stat = row["stat"]
+            pair = row["values"]
+            assert isinstance(pair, list) and len(pair) == 2, (key, stat)
+            assert all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in pair), (key, stat)
+            if stat in ("possession", "accuracy"):
+                assert max(pair) <= 100, (key, stat)
+            elif stat != "xg":
+                assert all(type(v) is int for v in pair), (key, stat)
+            if stat == "possession":
+                assert abs(sum(pair) - 100) <= 0.01, key
+            assert row["shares"] == shares(*pair), (key, stat)
+            if row["shares"] is not None:
+                assert math.isclose(sum(row["shares"]), 100), (key, stat)
+            origin = row["origin"]
+            assert origin in ("official", "computed")
+            prefix = {"SkillCorner":"https://aleagues.com.au/match/", "IDSSE":"https://www.bundesliga.com/"}
+            if origin == "official":
+                assert row["source"].startswith(prefix[match["source"]]), key
+            else:
+                assert row["source"].startswith("data/raw/" + match["source"].lower() + "/"), key
+            values[stat] = pair
+            totals[origin] += 1
+        if "onTarget" in values:
+            assert all(a <= b for a, b in zip(values["onTarget"], values["shots"])), key
+    print(f"Match stats: {len(index)} fixtures, {totals['official']} published and {totals['computed']} computed rows.")
+
+
 def validate_card(card, targets):
     full = card["full"]
     assert len(full) == 7 and len(full[6]) == 48
@@ -342,6 +387,7 @@ def main(with_raw=False):
         if with_raw:
             audit_raw(match, actual)
             print("Audited", key, len(actual), flush=True)
+    validate_match_stats(manifests)
     validate_recoveries(manifests, with_raw)
     assert seen == {p.stem for p in OUT.glob("*.json")}
     for source, counts in sorted(coverage.items()):

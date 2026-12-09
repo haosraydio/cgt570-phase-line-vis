@@ -18,7 +18,7 @@ Bassek et al. (2025), [An integrated dataset of spatiotemporal and event data in
 
 ## Regenerating player cards
 
-After running all three source-specific download and clip commands above, run `python preprocessing/player_metrics.py` and `python preprocessing/validate.py`. Run the scripts sequentially from the project root. To preview the production build use `npm --prefix web run build` followed by `npm --prefix web run preview`. The processed examples and individual card summaries are sufficient for the web app. Rebuilding the source data requires network access and local disk space.
+After running all three source-specific download and clip commands above, run `python preprocessing/player_metrics.py`, `python preprocessing/match_stats.py` and `python preprocessing/validate.py`. Run the scripts sequentially from the project root. To preview the production build use `npm --prefix web run build` followed by `npm --prefix web run preview`. The processed examples and individual card summaries are sufficient for the web app. Rebuilding the source data requires network access and local disk space.
 
 ## Match metadata in the catalog
 
@@ -124,3 +124,9 @@ The 54 × 54 PNGs in `web/public/logos/` display in 18 px squares. They identify
 | `sc-867.png` | Wellington Phoenix | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/wellington-phoenix-logo.svg). Owner trademark. |
 | `sc-2902.png` | Western Sydney Wanderers | [A-Leagues](https://aleagues.com.au/wp-content/uploads/sites/17/2024/05/western-sydney-wanderes-logo.svg). Owner trademark. |
 | `sc-1803.png` | Western United | [Western United](https://wufc.com.au/wp-content/uploads/sites/12/2023/11/TTB20-WUFC-ID-SYMBOL-RGB-3D-V2-4.webp). Owner trademark. |
+
+## Full-match team stats
+
+The 30 comparison packs in `data/processed/stats/` range from 795 to 1,749 bytes each. The 462-byte index gives the row count per fixture so the browser can reserve space before requesting a pack. Each row stores a pair of home/away values, their shares, an origin of `official` or `computed`, and its public page URL or provider file path. An all-zero row has null shares. The fixture’s home and away fields determine the order.
+
+Published totals for 27 named fixtures are recorded in [the league snapshot](data/enrichment/published-match-stats.json). A-Leagues pages populate their figures after loading the public match centre and opening **All stats**. The snapshot retains the reported values so generating the packs works offline. DFL totals come from the public Bundesliga and 2. Bundesliga match statistics pages. Local Metrica, SkillCorner and DFL feeds supply the remaining 52 rows. Rebuild with the project venv using `python preprocessing/match_stats.py`. See the [definitions and source checks](docs/DECISIONS.md#full-match-team-statistics).
